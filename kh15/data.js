@@ -251,7 +251,16 @@ const RARE = [
   { id: "h80", st: 11, w: "Forteresse Oubliée", t: "Orichalque", d: "Rempart de l'emblème, à gauche, avant d'activer le cristal bleu." },
   { id: "h81", st: 12, w: "Forteresse Oubliée", t: "Bonus Défense", d: "Bas des Chutes montantes : saute dans la bulle face à l'arche de pierre, elle t'emmène sous l'eau." },
   { id: "h82", st: 13, w: "Fin du Monde", t: "Bonus PC", d: "Dimension du Néant, après les ennemis, derrière le coffre précédent." },
-  { id: "h83", st: 13, w: "Fin du Monde", t: "Bonus PC", d: "Pandémonium, pilier d'Atlantica : coffre posé au sol." }
+  { id: "h83", st: 13, w: "Fin du Monde", t: "Bonus PC", d: "Pandémonium, pilier d'Atlantica : coffre posé au sol." },
+  /* Tour de l'Horloge : une porte par heure du chrono de jeu (source unique : Gamer Guides). Seules les portes utiles sont listées. */
+  { id: "h84", st: 11, w: "Pays Imaginaire", t: "Horloge, porte de 1 h : Orichalque", d: "1, 13, 25, 37, 49 h… au chrono de jeu." },
+  { id: "h85", st: 11, w: "Pays Imaginaire", t: "Horloge, porte de 2 h : Bonus Attaque", d: "2, 14, 26, 38, 50 h… au chrono de jeu." },
+  { id: "h86", st: 11, w: "Pays Imaginaire", t: "Horloge, porte de 4 h : Bonus Attaque", d: "4, 16, 28, 40, 52 h… au chrono de jeu." },
+  { id: "h87", st: 11, w: "Pays Imaginaire", t: "Horloge, porte de 5 h : Bonus PC", d: "5, 17, 29, 41, 53 h… au chrono de jeu." },
+  { id: "h88", st: 11, w: "Pays Imaginaire", t: "Horloge, porte de 7 h : Bonus PC", d: "7, 19, 31, 43, 55 h… au chrono de jeu." },
+  { id: "h89", st: 11, w: "Pays Imaginaire", t: "Horloge, porte de 8 h : Bonus Défense", d: "8, 20, 32, 44, 56 h… au chrono de jeu." },
+  { id: "h90", st: 11, w: "Pays Imaginaire", t: "Horloge, porte de 9 h : Orichalque", d: "9, 21, 33, 45, 57 h… au chrono de jeu." },
+  { id: "h91", st: 11, w: "Pays Imaginaire", t: "Horloge, porte de 10 h : Bonus Défense", d: "10, 22, 34, 46, 58 h… au chrono de jeu." }
 ];
 
 /* Mini-jeux : score utile et récompense. La Forêt s'ouvre page par page. */
@@ -712,6 +721,28 @@ const LOC = {
   h57: "t34", v4: "t31", p3: "t35", h73: "t38", h74: "d40", h75: "t41", h76: "t44", h77: "t45", h79: "d94", h80: "t42", h81: "t46", x05: "d97", k02: "t45",
   c1: "t19", c1s: "t19", c1t: "t19", c2: "t19", c2s: "t19", c2t: "t19", c3: "t19", c3s: "t19", c3t: "t19", c4: "t19", c5: "t19", c5s: "t19", c5t: "t19", k03: "d61"
 };
+/* ---------------------------------------------------------------------------
+   7 quater. CAPTURES HD — Gamer Guides, version 1.5 HD du jeu.
+   Chaque fichier contient deux vues côte à côte : « #g » montre la gauche,
+   « #d » la droite (découpe faite par le CSS, voir index.html).
+   HD = la capture montre bien l'élément ; HDLOC = seulement le même endroit.
+   ------------------------------------------------------------------------- */
+const G = (n, t, v = "gd") => [...v].map(c => `https://www.gamerguides.com/assets/media/17/70/${n}-${t}.jpg#${c}`);
+const T1 = 1411945200, T2 = 1412204400, T3 = 1412377200, T4 = 1412550000, T5 = 1412809200, T6 = 1412895600, T7 = 1412982000;
+const HD = {
+  x06: G(80338, T3, "g"), h70: G(80317, T3, "g"), g1: G(82083, 1413586800),
+  f1: G(80394, T4), f2: G(80395, T4), f3: G(80396, T4, "g"), f4: G(80397, T4, "d"), f5: [...G(80399, T4), ...G(80400, T4)], f6: G(80401, T4),
+  b30: G(79441, T1), b31: G(79442, T1), b32: G(79447, T1), b33: G(79448, T1), b01: G(80175, T2), b02: G(80176, T2),
+  b03: G(80298, T3), b04: G(80299, T3), b05: G(80300, T3), b06: G(80307, T3), b07: G(80309, T3),
+  b08: G(80333, T3), b09: G(80339, T3), b10: G(80340, T3), b11: G(80341, T3),
+  b13: G(80962, T7), b14: [...G(80965, T7), ...G(80967, T7), ...G(80968, T7)],
+  b15: [...G(80796, T5), ...G(80797, T6)], b16: [...G(80794, T5), ...G(80795, T5)], b19: [...G(80799, T6), ...G(80801, T6)]
+};
+const CLOCK = ["h84", "h85", "h86", "h87", "h88", "h89", "h90", "h91"];
+const HDLOC = {
+  m01: ["Ravin de cristal", G(80961, T7)], h72: ["Place de la Guillotine", G(80319, T3, "g")],
+  ...Object.fromEntries(CLOCK.map(id => [id, ["Tour de l'Horloge", G(80310, T3)]]))
+};
 /* Keyblades : comment les obtenir, en détail (remplace la version courte du tableau KEYS) */
 const KEYHOW = {
   "Bonne étoile": "Ouvre le coffre chez Geppetto, une fois Monstro terminé.",
@@ -736,7 +767,15 @@ const BOLET = [
   "Mets les sorts demandés sur tes raccourcis avant d'entrer, et garde des Éthers.",
   "Ne vends aucun brevet : Merlin veut les sept dans ton inventaire en même temps."
 ];
+/* Portes de l'Horloge : même explication pour les huit */
+const HOUR = [
+  "Seule la porte qui correspond à l'heure de ton chrono de jeu s'ouvre. Regarde ton temps de jeu dans le menu et retire 12 autant de fois que possible : à 33 h, c'est la porte de 9 h.",
+  "Chaque porte reste ouverte une heure de jeu. Passe quand ton chrono tombe bien, inutile d'attendre sur place.",
+  "Les autres portes : 3 h et 11 h, Bout de mithril. 6 h, Mithril. 12 h, Mégalixir."
+];
 const MORE = {
+  ...Object.fromEntries(CLOCK.map(id => [id, HOUR])),
+  h72: ["Autre accès, avec Vol Plané : du rebord près de l'entrée du labo, plane jusqu'au rebord d'en face, puis saute dans la citrouille."],
   w01: BOLET, w02: BOLET, w03: BOLET, w04: BOLET, w05: BOLET, w06: BOLET, w07: BOLET, q06: BOLET,
   g1: [
     "Dix fruits par parcours. Il faut tous ceux des parcours précédents pour ouvrir le suivant : on refait donc le début à chaque fois.",

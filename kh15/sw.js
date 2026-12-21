@@ -17,13 +17,14 @@ self.addEventListener("fetch", e => {
   const url = new URL(e.request.url);
   if (e.request.method !== "GET") return;
 
-  if (["www.destinyislands.com", "universalsoluce.com"].includes(url.hostname)) {
+  if (["www.destinyislands.com", "universalsoluce.com", "www.gamerguides.com"].includes(url.hostname)) {
     e.respondWith(caches.open(IMG).then(async c => {
-      const hit = await c.match(e.request.url);
+      const key = e.request.url.split("#")[0];                // « #g » et « #d » : même fichier
+      const hit = await c.match(key);
       if (hit) return hit;
       const res = await fetch(e.request);
       /* Réponse « opaque » : le navigateur cache son statut, app.js retire les ratées */
-      if (res.ok || res.type === "opaque") e.waitUntil(c.put(e.request.url, res.clone()).catch(() => {}));
+      if (res.ok || res.type === "opaque") e.waitUntil(c.put(key, res.clone()).catch(() => {}));
       return res;
     }));
     return;

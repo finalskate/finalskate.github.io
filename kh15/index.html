@@ -5,7 +5,7 @@
   <!-- Le zoom au pincement reste autorisé : utile pour lire les captures -->
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <!-- Seules sources externes autorisées : les captures de Destiny Islands et d'Universal Soluce -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' https://www.destinyislands.com https://universalsoluce.com; connect-src 'self' https://www.destinyislands.com https://universalsoluce.com; style-src 'self' 'unsafe-inline'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' https://www.destinyislands.com https://universalsoluce.com https://www.gamerguides.com; connect-src 'self' https://www.destinyislands.com https://universalsoluce.com https://www.gamerguides.com; style-src 'self' 'unsafe-inline'">
   <meta name="robots" content="noindex">
   <meta name="theme-color" content="#0b1226">
   <title>Guide KH 1.5 Final Mix</title>
@@ -195,6 +195,11 @@
     .slide { position: relative; flex: 0 0 100%; scroll-snap-align: center; aspect-ratio: 1200 / 669; max-height: 56dvh; }
     .slide:not(:only-child) { flex-basis: 92%; margin-right: 4px; }
     .slide img { width: 100%; height: 100%; object-fit: contain; display: block; }
+    /* Double vue Gamer Guides : on ne montre que la moitié demandée (#g gauche, #d droite) */
+    .slide { display: grid; place-items: center; overflow: hidden; }
+    img[src$="#g"] { object-position: left; } img[src$="#d"] { object-position: right; }
+    .slide img[src*="#"], #view img[src*="#"] { object-fit: cover; aspect-ratio: 596 / 337; height: auto; width: min(100%, calc(78dvh * 1.768)); margin: auto; flex: none; }
+    .shots { display: flex; gap: 8px; overflow-x: auto; } .shots .thumb { margin: 0; width: 144px; height: 81px; }
     .slide em { position: absolute; left: 8px; top: 8px; background: #0b1226e6; padding: 2px 10px; border-radius: 99px; font-style: normal; font-size: 14px; font-weight: 700; }
     .slide.ko { display: grid; place-items: center; padding: 20px; color: var(--dim); text-align: center; }
     .txt { padding: 16px; font-size: 18px; max-width: 760px; margin: auto; }
@@ -216,7 +221,7 @@
     dialog::backdrop { background: #03060fe0; }
     #view { width: 100vw; height: 100dvh; max-width: none; max-height: none; background: #000; }
     #view[open] { display: flex; flex-direction: column; justify-content: center; }
-    #view img { width: 100%; max-height: 78dvh; object-fit: contain; }
+    #view img:not([src*="#"]) { width: 100%; max-height: 78dvh; object-fit: contain; }
     #view .cap { padding: 10px 16px; text-align: center; font-size: 15px; }
     #view .ctl { display: flex; justify-content: center; gap: 10px; }
     .btn { min-height: 46px; padding: 0 18px; border-radius: 11px; border: 1px solid var(--line); background: var(--raise); font-weight: 600; }
@@ -288,7 +293,7 @@
     <button class="btn" id="doimp">Importer</button>
     <button class="btn red" id="rst">Tout effacer</button>
     <h3>Sources</h3>
-    <p class="dim">Captures affichées depuis <a href="https://www.destinyislands.com/kh-fm/collectables/" target="_blank" rel="noopener">Destiny Islands</a> et <a href="https://universalsoluce.com/18/kh/guide" target="_blank" rel="noopener">Universal Soluce</a> (Bolets blancs, Surf, lianes). Noms, recettes et soluce vérifiés sur <a href="https://www.khdestiny.fr/kingdom-hearts-final-mix-hd-1-5-remix-solution.html" target="_blank" rel="noopener">KHDestiny</a>. Guide personnel non officiel ; Kingdom Hearts appartient à Square Enix et Disney.</p>
+    <p class="dim">Captures affichées depuis <a href="https://www.destinyislands.com/kh-fm/collectables/" target="_blank" rel="noopener">Destiny Islands</a>, <a href="https://universalsoluce.com/18/kh/guide" target="_blank" rel="noopener">Universal Soluce</a> (Bolets blancs) et <a href="https://www.gamerguides.com/kingdom-hearts-hd-15-remix/guide" target="_blank" rel="noopener">Gamer Guides</a> (version HD : boss, Forêt des Rêves Bleus, Surf). Détails du Surf et des lianes : Universal Soluce. Noms, recettes et soluce vérifiés sur <a href="https://www.khdestiny.fr/kingdom-hearts-final-mix-hd-1-5-remix-solution.html" target="_blank" rel="noopener">KHDestiny</a>. Guide personnel non officiel ; Kingdom Hearts appartient à Square Enix et Disney.</p>
     <button class="btn" data-close>Fermer</button>
   </dialog>
 

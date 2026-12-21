@@ -26,6 +26,9 @@ const STEPS = STORY.flatMap(s => s.items);
 const BY_ID = new Map([...FINDS, ...BOSS, ...STEPS, ...TROPHIES.filter(t => t.id)].map(i => [i.id, i]));
 /* Complète chaque élément : accès détaillé, et capture du même lieu s'il n'en a pas */
 for (const [p, l] of Object.entries(AT)) l.forEach(id => { BY_ID.get(id).at = PLACES[p]; });
+for (const [id, l] of Object.entries(HD)) BY_ID.get(id).img ||= l;
+for (const [id, [p, l]] of Object.entries(HDLOC)) { const i = BY_ID.get(id); if (!i.img) { i.img = l; i.loc = `${i.w}, ${p}`; } }
+FINDS.forEach(i => { const b = i.by?.[0] === "b" && BY_ID.get(i.by); if (!i.img && b?.img) { i.img = b.img; i.duel = 1; } });   // butin d'un boss : capture du combat
 for (const [id, from] of Object.entries(LOC)) { const i = BY_ID.get(id), f = BY_ID.get(from); if (!i.img) { i.img = [f.img.at(-1)]; i.loc = `${f.w}, ${f.t}`; } }
 /* Page illustrée la plus utile, pour les éléments sans aucune capture */
 const SITE = { game: "quetes-foret-des-reves-bleus", rap: "quetes-rapports-ansem", acc: "inventaire-accessoires" };
@@ -128,7 +131,7 @@ const moreOf = i => MORE[i.id] ? `<details class="way"><summary>En détail</summ
 const atOf = i => i.at ? `<details class="way"><summary>Comment y aller</summary><p>${i.at[0].toUpperCase() + i.at.slice(1)}</p></details>` : "";
 /* Ligne : la vignette ouvre la capture en grand, le reste coche. « Lieu » = capture du même endroit. */
 const row = i => `<article class="row">${i.img
-  ? `<button class="thumb${i.loc ? " loc" : ""}" data-view="${i.id}" aria-label="Voir la capture : ${i.t}">${img(i.img[0], "")}${i.loc ? "<em>Même lieu</em>" : i.img.length > 1 ? `<em>${i.img.length} vues</em>` : ""}</button>`
+  ? `<button class="thumb${i.loc ? " loc" : ""}" data-view="${i.id}" aria-label="Voir la capture : ${i.t}">${img(i.img[0], "")}${i.loc ? "<em>Même lieu</em>" : i.duel ? "<em>Le boss</em>" : i.img.length > 1 ? `<em>${i.img.length} vues</em>` : ""}</button>`
   : `<a class="thumb none" href="${guideOf(i)}" target="_blank" rel="noopener noreferrer">Soluce ↗</a>`}${
   tick(i.id, i.t, (i.s ? `<i>${i.s}</i><br>` : "") + i.d + lateOf(i), kindOf(i))}${atOf(i)}${moreOf(i)}</article>`;
 
@@ -210,7 +213,7 @@ const VIEWS = {
     const kind = BOSS.filter(b => S.bossKind === "secret" ? b.x : !b.x), list = kind.filter(b => S.future || b.st <= S.stage).sort((a, b) => a.st - b.st);
     const card = b => `
       <details class="card" id="card-${b.id}"><summary><span class="g"><b>${b.n}</b><small>${b.w}</small></span></summary>
-        <div class="in">${b.u ? `<p><span class="dim">Y aller :</span> ${b.u}</p>` : ""}<p>${b.m ? `<span class="dim">Magie :</span> ${b.m}<br>` : ""}<span class="dim">Récompense :</span> ${b.r}</p>
+        <div class="in">${b.img ? `<div class="shots">${b.img.map((s, x) => `<button class="thumb" data-view="${b.id}" data-n="${x}" aria-label="Voir la capture ${x + 1} : ${b.n}">${img(s, "")}</button>`).join("")}</div>` : ""}${b.u ? `<p><span class="dim">Y aller :</span> ${b.u}</p>` : ""}<p>${b.m ? `<span class="dim">Magie :</span> ${b.m}<br>` : ""}<span class="dim">Récompense :</span> ${b.r}</p>
         <ul>${b.s.map(x => `<li>${x}</li>`).join("")}</ul>${ext(b.url, "Page illustrée du combat ↗")}
         ${tick(b.id, "Vaincu")}</div></details>`;
     const beat = list.filter(b => done(b.id)), left = list.filter(b => !done(b.id));
@@ -390,8 +393,8 @@ let V = null;
 function openView(it, n) { V = { it, n }; drawView(); show($("view")); }
 function drawView() {
   const { it, n } = V, many = it.img.length > 1;
-  $("vimg").src = it.img[n]; $("vimg").alt = it.t;
-  $("vcap").textContent = `${it.w} : ${it.t}${many ? ` (${n + 1}/${it.img.length})` : ""}`;
+  $("vimg").src = it.img[n]; $("vimg").alt = it.t || it.n;
+  $("vcap").textContent = `${it.w} : ${it.t || it.n}${many ? ` (${n + 1}/${it.img.length})` : ""}`;
   $("vloc").hidden = !it.loc; $("vloc").textContent = it.loc ? `Repère : c'est le même endroit (${it.loc}). La flèche, elle, vise autre chose.` : "";
   $("vprev").hidden = $("vnext").hidden = !many;
   $("vprev").disabled = n === 0; $("vnext").disabled = n === it.img.length - 1;
@@ -421,7 +424,7 @@ function drawTour() {
     return;
   }
   const ok = done(i.id), guide = (i.url || !i.img || i.loc) && guideOf(i);
-  $("tbody").innerHTML = (i.img ? `<div class="slides">${i.img.map((s, x) => `<div class="slide" data-n="${x}">${img(s, `${i.t}, étape ${x + 1}`)}${i.loc ? "<em>Même lieu</em>" : i.img.length > 1 ? `<em>Étape ${x + 1}/${i.img.length}</em>` : ""}</div>`).join("")}</div>` : "")
+  $("tbody").innerHTML = (i.img ? `<div class="slides">${i.img.map((s, x) => `<div class="slide" data-n="${x}">${img(s, `${i.t}, étape ${x + 1}`)}${i.loc ? "<em>Même lieu</em>" : i.duel ? "<em>Le boss</em>" : i.img.length > 1 ? `<em>${i.img[0].includes("#") ? "Vue" : "Étape"} ${x + 1}/${i.img.length}</em>` : ""}</div>`).join("")}</div>` : "")
     + `<div class="txt">${kindOf(i)}<h2>${i.t}</h2>${i.s ? `<p><i>${i.s}</i></p>` : ""}${gain(i) ? `<p class="why">${why(i)}</p>` : ""}<p>${i.d}</p>${i.at ? `<p class="at"><i>Y aller :</i> ${i.at}</p>` : ""}${MORE[i.id] ? `<ul class="steps">${MORE[i.id].map(x => `<li>${x}</li>`).join("")}</ul>` : ""}${guide ? ext(guide, "Soluce illustrée ↗") : ""}</div>`;
   $("tbody").scrollTop = 0;
   $("tdone").textContent = ok ? "Déjà coché, décocher" : "Trouvé ✓";
@@ -530,7 +533,7 @@ $("dl").onclick = async () => {
   if (!navigator.serviceWorker?.controller) { b.textContent = "Recharge la page puis réessaie"; return; }
   b.disabled = true;
   navigator.storage?.persist?.();                              // évite l'effacement automatique
-  const urls = [...new Set(FINDS.flatMap(i => i.img || []))];
+  const urls = [...new Set([...FINDS, ...BOSS].flatMap(i => i.img || []).map(u => u.split("#")[0]))];
   let ko = 0;
   for (let n = 0; n < urls.length; n++) {
     b.textContent = `Téléchargement ${n + 1}/${urls.length}`;
