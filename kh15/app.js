@@ -346,7 +346,7 @@ const TITLES = { home: "Maintenant", story: "Histoire", find: "Trouver", boss: "
 function render(top) {
   clearTimeout(later);
   if (!VIEWS[S.tab]) S.tab = "home";
-  document.body.dataset.tab = S.tab; document.body.style.setProperty("--w", tint(STAGES[S.stage]));   // l'ambiance suit le monde en cours
+  $("world").innerHTML = glyph(STAGES[S.stage]); document.body.dataset.tab = S.tab; document.body.style.setProperty("--w", tint(STAGES[S.stage]));   // l'ambiance suit le monde en cours
   $("app").innerHTML = VIEWS[S.tab](); $("title").textContent = TITLES[S.tab];
   document.querySelectorAll("nav button").forEach(b => b.dataset.tab === S.tab ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current"));
   document.querySelectorAll(".chips .chip[data-set][aria-pressed=true]").forEach(c => { c.parentNode.scrollLeft = c.offsetLeft - 60; });
@@ -588,7 +588,7 @@ document.addEventListener("focusin", e => { if (e.target.closest("header,nav")) 
 
 /* En plein écran, Android cache l'heure : on la remet dans l'en-tête */
 const full = matchMedia("(display-mode: fullscreen)");
-const clock = () => { $("clock").hidden = !full.matches; $("clock").textContent = new Date().toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }); };
+const clock = () => { document.documentElement.classList.toggle("full", full.matches); $("clock").hidden = !full.matches; $("clock").textContent = new Date().toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }); };
 clock(); setInterval(clock, 15000); full.addEventListener("change", clock);
 
 /* ---------- Installation et partage ----------------------------------------------------- */

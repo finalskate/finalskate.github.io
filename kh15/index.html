@@ -249,10 +249,8 @@
        HABILLAGE — nuit étoilée, vitrail, dorures. Placé en dernier : il
        complète les règles de structure ci-dessus.
        ===================================================================== */
-    /* Ciel : un halo de la couleur du monde et quelques étoiles, sur un calque fixe (aucun coût au défilement) */
+    /* Ciel : un halo de la couleur du monde, sur un calque fixe (aucun coût au défilement) */
     body::before, #tour::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; background:
-      radial-gradient(1.500px 1.500px at 12% 18%, #fff, #0000), radial-gradient(1px 1px at 28% 62%, #cfe0ff, #0000), radial-gradient(1.500px 1.500px at 71% 11%, #ffe9b0, #0000),
-      radial-gradient(1px 1px at 88% 44%, #fff, #0000), radial-gradient(1px 1px at 52% 83%, #cfe0ff, #0000), radial-gradient(1.500px 1.500px at 93% 76%, #fff, #0000), radial-gradient(1px 1px at 6% 88%, #ffe9b0, #0000),
       radial-gradient(120% 46% at 50% 0, color-mix(in srgb, var(--w) 26%, transparent), transparent), var(--bg); }
     html { background: var(--bg); } body { background: none; }
     header, nav { background: color-mix(in srgb, var(--bg) 93%, var(--w)); border-color: color-mix(in srgb, var(--w) 45%, var(--line)); }
@@ -263,7 +261,9 @@
 
     /* Accueil : le vitrail porte déjà le pourcentage, la barre de l'en-tête s'efface */
     [data-tab=home] .head .bar, [data-tab=home] #pct { display: none; } [data-tab=home] .head h1 { flex: 1; }
-    .rose { text-align: center; margin: -4px 0 12px; }
+    .rose { text-align: center; margin: -4px 0 12px; background:                /* étoiles, jamais derrière un texte */
+      radial-gradient(1.5px 1.5px at 5% 12%, #fff, #0000), radial-gradient(1px 1px at 9% 71%, #cfe0ff, #0000), radial-gradient(1.5px 1.5px at 93% 9%, #ffe9b0, #0000),
+      radial-gradient(1px 1px at 97% 38%, #fff, #0000), radial-gradient(1.5px 1.5px at 91% 78%, #fff, #0000), radial-gradient(1px 1px at 2% 42%, #ffe9b0, #0000); }
     .rose svg { width: min(100%, 330px, 44dvh); display: block; margin: auto; overflow: visible; filter: drop-shadow(0 0 22px color-mix(in srgb, var(--w) 38%, transparent)); }
     .rose p { font-size: 14px; color: var(--dim); margin-top: 4px; }
     .petal { cursor: pointer; outline: none; }
@@ -298,6 +298,16 @@
     .thead b { display: flex; align-items: center; gap: 9px; } .tfoot { border-color: color-mix(in srgb, var(--w) 45%, var(--line)); }
     .slides { border-bottom: 2px solid var(--w); }
 
+    /* Plein écran (classe posée par app.js) : la ligne d'en-tête monte dans la bande de la caméra
+       au lieu de se mettre dessous. Rien d'utile au centre, ni tout à gauche (simple symbole) :
+       c'est là que peut se trouver l'objectif. La progression devient un filet au bas de l'en-tête. */
+    #world { display: none; }
+    .full header { padding-top: max(6px, calc((env(safe-area-inset-top) - 44px) / 2)); }
+    .full .thead { padding-top: max(4px, calc((env(safe-area-inset-top) - 44px) / 2)); }
+    .full #world { display: grid; width: 38px; flex: none; place-items: center; } .full .head h1 { flex: 1; margin-left: -4px; }
+    .full .head .bar { position: absolute; inset: auto 0 0; height: 3px; border-radius: 0; background: none; } .full #pct { display: none; }
+    .full .thead b { flex: none; width: calc(50vw - 46px); min-height: 44px; font-size: 17px; line-height: 1.1; } .full .thead .gl { margin-left: 5px; } .full .thead span { flex: 1; text-align: right; }
+
     /* Serrure scellée */
     .seal { position: fixed; inset: 0; z-index: 30; pointer-events: none; display: grid; place-content: center; justify-items: center; background: radial-gradient(circle, #0a0f2cf2 30%, #0a0f2c99); animation: veil 2.300s both; }
     .seal svg { width: 210px; } .seal b { font: 700 31px Titre, Georgia, serif; } .seal span { color: var(--or); font-size: 18px; }
@@ -309,7 +319,7 @@
 </head>
 <body>
   <header><div class="head">
-    <h1 id="title">Maintenant</h1>
+    <span id="world" aria-hidden="true"></span><h1 id="title">Maintenant</h1>
     <div class="bar"><i id="fill"></i></div><span id="pct">0 %</span>
     <span id="clock" hidden></span>
     <button class="ico" id="eye" aria-label="Afficher les éléments cochés" aria-pressed="false"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="2.8"/><path class="slash" d="M4 20 20 4"/></svg></button>
