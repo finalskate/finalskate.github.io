@@ -7,7 +7,7 @@
    - Destiny Islands (EN): emplacements et captures d'écran fléchées
 
    Champ `st` = étape de l'histoire à partir de laquelle l'objet est accessible.
-   Il correspond à l'index dans STAGES. `y: 1` = Coupe Hercule (c3) requise en plus.
+   Il correspond à l'index dans STAGES. `y: 1` = Coupe Hercule (c3) requise en plus. Pour les boss secrets, `u` = comment lancer le combat.
    ========================================================================== */
 
 /* Étape = monde en cours. Un objet gagné en terminant un monde compte pour l'étape suivante.
@@ -177,26 +177,26 @@ const DALM_REWARDS = [
    3. PAGES DÉCHIRÉES ET COLISÉE
    ------------------------------------------------------------------------- */
 const PAGES = [
-  { id: "p1", st: 8, t: "Ville de Traverse", d: "Offerte par Pongo et Perdita après 51 Dalmatiens." },
-  { id: "p2", st: 6, t: "Agrabah", d: "Coffre dans la Salle des ombres de la Caverne." },
-  { id: "p3", st: 7, t: "Monstro", d: "Coffre dans le Ventre 6." },
-  { id: "p4", st: 8, t: "Atlantica", d: "Coffre dans la Cachette d'Ariel." },
-  { id: "p5", st: 9, t: "Ville d'Halloween", d: "Laboratoire du Dr Finkelstein : examine la bibliothèque." }
+  { id: "p1", st: 8, t: "Ville de Traverse", d: "Ramène 51 Dalmatiens, puis parle à Pongo et Perdita." },
+  { id: "p2", st: 6, t: "Agrabah", d: "Caverne aux Merveilles, Salle des ombres. Depuis la Salle principale, saute dans le vide à droite." },
+  { id: "p3", st: 7, t: "Monstro", d: "Ventre 6, coffre sur une plate-forme verte en hauteur. Super Saut nécessaire." },
+  { id: "p4", st: 8, t: "Atlantica", d: "Cachette d'Ariel : au fond à gauche du Canyon sous-marin, derrière le rocher. La page est dans un coffre." },
+  { id: "p5", st: 9, t: "Ville d'Halloween", d: "Laboratoire du Dr Finkelstein : parle-lui, puis examine la bibliothèque." }
 ];
 const COLISEE = [
-  { id: "c1", st: 6, t: "Coupe Philoctète", d: "Donne Gravité." },
-  { id: "c1s", st: 6, t: "Coupe Philoctète, en solo", d: "Donne Combo." },
-  { id: "c1t", st: 6, t: "Coupe Philoctète, temps limité", d: "Donne Boost Tech." },
-  { id: "c2", st: 8, t: "Coupe Pégase", d: "Donne Diskobolos." },
-  { id: "c2s", st: 8, t: "Coupe Pégase, en solo", d: "Donne un Orichalque." },
-  { id: "c2t", st: 8, t: "Coupe Pégase, temps limité", d: "Donne une Matière noire." },
-  { id: "c3", st: 11, t: "Coupe Hercule", d: "Donne la Targe d'Hercule et les Marques Trio jaunes. Cloud laisse la Keyblade Chocobo d'acier." },
-  { id: "c3s", st: 11, t: "Coupe Hercule, en solo", d: "Donne Coups critiques." },
-  { id: "c3t", st: 11, t: "Coupe Hercule, temps limité", d: "Donne Break Gravité." },
+  { id: "c1", st: 6, t: "Coupe Philoctète", d: "S'ouvre après la Serrure de la Ville de Traverse. Donne Gravité." },
+  { id: "c1s", st: 6, t: "Coupe Philoctète, en solo", d: "Après avoir gagné la coupe : seul, sans Donald ni Dingo. Donne Combo." },
+  { id: "c1t", st: 6, t: "Coupe Philoctète, temps limité", d: "Après avoir gagné la coupe : contre la montre. Donne Boost Tech." },
+  { id: "c2", st: 8, t: "Coupe Pégase", d: "S'ouvre après Monstro. Donne Diskobolos." },
+  { id: "c2s", st: 8, t: "Coupe Pégase, en solo", d: "Après avoir gagné la coupe : seul, sans Donald ni Dingo. Donne un Orichalque." },
+  { id: "c2t", st: 8, t: "Coupe Pégase, temps limité", d: "Après avoir gagné la coupe : contre la montre. Donne une Matière noire." },
+  { id: "c3", st: 11, t: "Coupe Hercule", d: "S'ouvre après la Serrure du Pays Imaginaire. Donne la Targe d'Hercule et les Marques Trio jaunes. Cloud laisse la Keyblade Chocobo d'acier." },
+  { id: "c3s", st: 11, t: "Coupe Hercule, en solo", d: "Après avoir gagné la coupe : seul, sans Donald ni Dingo. Donne Coups critiques." },
+  { id: "c3t", st: 11, t: "Coupe Hercule, temps limité", d: "Après avoir gagné la coupe : contre la montre. Donne Break Gravité." },
   { id: "c4", st: 11, t: "Coffre du Hall : Âme de héros", d: "S'ouvre après les coupes Philoctète, Pégase et Hercule. Attaque +10 : ta meilleure Keyblade pour la Forteresse." },
-  { id: "c5", st: 13, t: "Coupe Hadès (49 rangs)", d: "Donne Trinité. En route : Bouclier Genji, Glacier X, Foudre X, Lionheart, Gravité X et le Rapport 8." },
-  { id: "c5s", st: 13, t: "Coupe Hadès, en solo", d: "Donne Save the Queen (Donald)." },
-  { id: "c5t", st: 13, t: "Coupe Hadès, temps limité", d: "Donne Save the King (Dingo)." }
+  { id: "c5", st: 13, t: "Coupe Hadès (49 rangs)", d: "S'ouvre après la Serrure de la Forteresse. Sauvegarde de reprise tous les dix rangs. Donne Trinité. En route : Bouclier Genji, Glacier X, Foudre X, Lionheart, Gravité X et le Rapport 8." },
+  { id: "c5s", st: 13, t: "Coupe Hadès, en solo", d: "Après avoir gagné la coupe : seul, sans Donald ni Dingo. Donne Save the Queen (Donald)." },
+  { id: "c5t", st: 13, t: "Coupe Hadès, temps limité", d: "Après avoir gagné la coupe : contre la montre, 20 minutes maximum. Donne Save the King (Dingo)." }
 ];
 
 /* ---------------------------------------------------------------------------
@@ -216,12 +216,12 @@ const CARDS = [
 const CARD_REWARDS = "1 Pavillon, 2 Bout de mithril, 3 Mégapotion, 4 Mégaéther, 5 Mithril, 6 Élixir, 7 Mégalixir, 8 Orichalque, 9 Bonus PC, 10 Bonus Défense";
 
 const SUMMONS = [
-  { id: "v1", st: 5, w: "Ville de Traverse", t: "Simba", d: "Léon te donne l'Orbe de la terre dans la Grotte Secrète. Apporte-la à la Bonne Fée, chez Merlin." },
+  { id: "v1", st: 5, w: "Ville de Traverse", t: "Simba", d: "Parle deux fois à Léon dans la Grotte Secrète, à ta 2e visite : il te donne l'Orbe de la terre. Apporte-la à la Bonne Fée." },
   { id: "v2", by: "a708", st: 6, w: "Agrabah", t: "Génie", d: "Automatique, à la fin d'Agrabah." },
   { id: "v3", by: "f2", st: 6, w: "Forêt des Rêves Bleus", t: "Bambi", d: "L'Orbe de la nature se gagne dans la Forêt des Rêves Bleus (le livre de Merlin), avec les Pages déchirées. Puis Bonne Fée." },
-  { id: "v4", st: 7, w: "Monstro", t: "Dumbo", d: "Orbe de l'eau dans un coffre de la Bouche, une fois l'eau baissée. Puis Bonne Fée." },
+  { id: "v4", st: 7, w: "Monstro", t: "Dumbo", d: "Monstro, Bouche, une fois l'eau baissée (après le 1er combat contre Parasitocage) : un des coffres contient l'Orbe de l'eau. Apporte-la à la Bonne Fée." },
   { id: "v5", by: "s305", st: 10, w: "Pays Imaginaire", t: "Clochette", d: "Automatique, à la fin du monde." },
-  { id: "v6", st: 12, w: "Ville de Traverse", t: "Mushu", d: "Orbe de feu laissée par le Dragon de la Forteresse. Puis Bonne Fée." }
+  { id: "v6", st: 12, w: "Ville de Traverse", t: "Mushu", d: "Le Dragon de la Forteresse laisse l'Orbe de feu. Apporte-la à la Bonne Fée." }
 ];
 
 /* ---------------------------------------------------------------------------
@@ -236,7 +236,7 @@ const RARE = [
   { id: "h44", st: 6, w: "Agrabah", t: "Bague Brasier", d: "Hauteurs du Souk, de volet en volet. Sinon 450 munnies à la Joaillerie." },
   { id: "h49", st: 6, w: "Agrabah", t: "Bague Foudre", d: "Caverne, Salle des reliques, en face de l'arrivée. Sinon 450 munnies à la Joaillerie." },
   { id: "h55", st: 6, w: "Agrabah", t: "Bonus Défense", d: "Caverne, Salle du trésor, sur la cheminée." },
-  { id: "h57", st: 7, w: "Monstro", t: "Super Saut", d: "Bouche, coffre du bateau de Geppetto, une fois l'eau baissée. Il ouvre presque tout le reste de Monstro." },
+  { id: "h57", st: 7, w: "Monstro", t: "Super Saut", d: "Bouche de Monstro, coffre sur le bateau de Geppetto. L'eau baisse après le 1er combat contre Parasitocage. Il ouvre presque tout le reste du monde." },
   { id: "h71", st: 8, w: "Atlantica", t: "Orichalque", d: "Canyon sous-marin : frappe le point lumineux au sol, un gros coffre apparaît en hauteur. Pas besoin du dauphin." },
   { id: "h72", st: 9, w: "Ville d'Halloween", t: "Bonus Attaque", d: "Longe le mur à gauche de la Cour du laboratoire, puis accroche-toi à la paroi avec Super Saut." },
   { id: "h73", st: 9, w: "Ville d'Halloween", t: "Bonus Défense", d: "Colline aux citrouilles : Brasier sur la plate-forme métallique pour l'activer, puis coffre en hauteur." },
@@ -249,7 +249,7 @@ const RARE = [
   { id: "h80", st: 11, w: "Forteresse Oubliée", t: "Orichalque", d: "Rempart de l'emblème, à gauche, avant d'activer le cristal bleu." },
   { id: "h81", st: 12, w: "Forteresse Oubliée", t: "Bonus Défense", d: "Bas des Chutes montantes : saute dans la bulle face à l'arche de pierre, elle t'emmène sous l'eau." },
   { id: "h82", st: 13, w: "Fin du Monde", t: "Bonus PC", d: "Dimension du Néant, après les ennemis, derrière le coffre précédent." },
-  { id: "h83", st: 13, w: "Fin du Monde", t: "Bonus PC", d: "Pilier d'Atlantica, coffre posé au sol." }
+  { id: "h83", st: 13, w: "Fin du Monde", t: "Bonus PC", d: "Pandémonium, pilier d'Atlantica : coffre posé au sol." }
 ];
 
 /* Mini-jeux : score utile et récompense. La Forêt s'ouvre page par page. */
@@ -508,15 +508,15 @@ const BOSS = [
   { id: "b14", st: 13, n: "Ansem (combats finaux)", w: "Fin du Monde", m: "Rafale, Soin X", r: "Fin du jeu", url: KHD + "solution-fin-du-monde.html",
     s: ["« Soumets-toi ! » : roulade immédiate, sinon son gardien te paralyse.", "Au premier combat, Clochette est disponible. Au suivant, tu es seul.", "Monde chaotique : dans chaque salle noire, élimine les ennemis puis le noyau. Dingo puis Donald reviennent.", "Dernière phase : pose-toi, invoque Clochette, puis Rafale."] },
 
-  { id: "b15", st: 13, x: 1, n: "Kurt Ziza", w: "Agrabah, maison d'Aladdin (Tapis)", m: "Brasier, Foudre", r: "Zantetsuken, Rapport 11", url: KHD + "quetes-kurt-ziza.html",
+  { id: "b15", u: "Agrabah, maison d'Aladdin : parle au Tapis, il t'emmène dans le Désert.", st: 13, x: 1, n: "Kurt Ziza", w: "Agrabah, maison d'Aladdin (Tapis)", m: "Brasier, Foudre", r: "Zantetsuken, Rapport 11", url: KHD + "quetes-kurt-ziza.html",
     s: ["Accès : après la Serrure de la Forteresse.", "Au début, la magie est bloquée : prévois des objets de soin et détruis les deux sphères dans ses mains.", "Il tombe : frappe la boule dans la gueule du serpent.", "Il lévite sous sa barrière : seule la magie passe (Mushu et Dumbo aussi). C'est le moment d'invoquer Clochette."] },
-  { id: "b16", st: 13, x: 1, n: "Le Fantôme", w: "Pays Imaginaire (Clochette, avec Peter Pan)", m: "Stop, Brasier, Glacier, Foudre", r: "Stop X", url: KHD + "quetes-fantome.html",
+  { id: "b16", u: "Pays Imaginaire, Cabine : parle à Clochette avec Peter Pan dans l'équipe.", st: 13, x: 1, n: "Le Fantôme", w: "Pays Imaginaire (Clochette, avec Peter Pan)", m: "Stop, Brasier, Glacier, Foudre", r: "Stop X", url: KHD + "quetes-fantome.html",
     s: ["Lance Stop sur l'aiguille des minutes dès le début, puis toutes les 60 secondes : le décompte de la malédiction est mortel.", "Couleur du cœur : blanc = Keyblade, rouge = Brasier, bleu = Glacier, jaune = Foudre.", "Pars avec beaucoup d'Éthers et d'Élixirs ; Dingo avec Don de MP."] },
-  { id: "b17", st: 13, x: 1, n: "Titan de glace", w: "Colisée, Match d'Or", m: "Soin, Gravité", r: "Gemme de glace", url: KHD + "quetes-titan-glace.html",
+  { id: "b17", u: "Gagne la Coupe Hadès, puis parle à Philoctète dans le Hall : Match d'Or. Sora est seul.", st: 13, x: 1, n: "Titan de glace", w: "Colisée, Match d'Or", m: "Soin, Gravité", r: "Gemme de glace", url: KHD + "quetes-titan-glace.html",
     s: ["Accès : gagner la Coupe Hadès.", "Renvoie ses projectiles à la Keyblade ou avec Parade, depuis les tribunes.", "Reste face à lui pour l'empêcher de marcher.", "Il s'évanouit : Ragnarok et combos aériens sur la tête."] },
-  { id: "b18", st: 13, x: 1, n: "Séphiroth", w: "Colisée, Match de Platine", m: "Soin, Rafale", r: "Monoptéryx", url: KHD + "quetes-sephiroth.html",
+  { id: "b18", u: "Gagne la Coupe Hadès, puis parle à Philoctète dans le Hall : Match de Platine. Sora est seul.", st: 13, x: 1, n: "Séphiroth", w: "Colisée, Match de Platine", m: "Soin, Rafale", r: "Monoptéryx", url: KHD + "quetes-sephiroth.html",
     s: ["Accès : après la Forteresse et la Coupe Hadès.", "Équipe Pétale garde, Dernières Forces, Vaillance et Rapprocheur.", "Il lève le bras dans un halo : interromps-le vite, sinon tu tombes à 1 HP et 1 MP. Trop loin ? Prépare un Élixir.", "Dès qu'il se téléporte : roulade. En fin de combat, Diskobolos te rend invulnérable."] },
-  { id: "b19", st: 13, x: 1, n: "L'Inconnu", w: "Forteresse, Chapelle", m: "Rafale, Soin, Gravité", r: "Collier XP, Rapport 13", url: KHD + "quetes-inconnu.html",
+  { id: "b19", u: "Atteins l'Antichambre de la Fin du Monde, puis entre dans le portail de la Chapelle, à la Forteresse.", st: 13, x: 1, n: "L'Inconnu", w: "Forteresse, Chapelle", m: "Rafale, Soin, Gravité", r: "Collier XP, Rapport 13", url: KHD + "quetes-inconnu.html",
     s: ["Accès : avoir atteint l'Antichambre de la Fin du Monde.", "Rose éternelle ou Ultima, Contre, Pétale garde. Retire les Combo.", "Emprisonné dans l'éclair : choisis « Se libérer » immédiatement.", "Gravité le paralyse quelques secondes : c'est ta meilleure ouverture."] }
 ];
 
@@ -612,12 +612,12 @@ const KEYX = {
   "Gemme de glace": ["k17", CO, "b17"], "Chaîne royale": ["k18", TT]
 };
 const STAFFS = [
-  { id: "m01", st: 13, w: "Fin du Monde", t: "Frappe météore", s: "Att. +12", d: "Ravin de cristal, coffre sur une plate-forme isolée en contrebas, près du gros cristal." },
+  { id: "m01", st: 13, w: "Fin du Monde", t: "Frappe météore", s: "Att. +12", d: "Fin du Monde, Ravin de cristal : va jusqu'à la plate-forme du fond, descends par le lierre, avance vers le gros cristal du rebord. Le coffre est sur la plate-forme isolée, plus bas." },
   { id: "m02", st: 12, w: CO, t: "Masse fatale", s: "Att. +10, magie −1", d: "Trio blanche de la cour.", by: "t20" },
   { id: "m03", st: 13, w: CO, t: "Save the Queen", s: "Att. +9, magie +2", d: "Coupe Hadès en solo.", by: "c5s" },
-  { id: "m04", st: 11, w: FB, t: "Sceptre de sorcier", s: "Att. +7, magie +2", d: "Butin rare des Sorciers. Équipe Chance." },
-  { id: "m05", st: 12, w: TT, t: "Bonne fortune", s: "Att. +6, magie +1", d: "Parle à la Bonne Fée avec les six invocations." },
-  { id: "m06", st: 13, w: TT, t: "Sceptre des rêves", s: "Att. +4, magie +2", d: "Parle à Merlin avec tous les sorts au niveau X." },
+  { id: "m04", st: 11, w: FB, t: "Sceptre de sorcier", s: "Att. +7, magie +2", d: "Butin rare des Sorciers, à la Forteresse Oubliée. Équipe Chance sur tout le monde." },
+  { id: "m05", st: 12, w: TT, t: "Bonne fortune", s: "Att. +6, magie +1", d: "Parle à la Bonne Fée quand tu as les six invocations. Mushu est en général la dernière." },
+  { id: "m06", st: 13, w: TT, t: "Sceptre des rêves", s: "Att. +4, magie +2", d: "Parle à Merlin quand tous tes sorts sont au niveau X." },
   { id: "m07", st: 7, w: TT, t: "Fantasista", s: "Att. +2, magie +3", d: "Synthèse, liste 6.", by: "y50" },
   { id: "m08", st: 1, w: TT, shop: 1, t: "Étoile du matin", s: "Att. +1", d: "300 munnies." },
   { id: "m09", st: 1, w: TT, shop: 1, t: "Marteau de bois", s: "Att. +3, magie −1", d: "450 munnies." },
@@ -629,12 +629,12 @@ const STAFFS = [
   { id: "m15", st: 0, w: TT, base: 1, t: "Bâton de magicien", s: "Arme de départ", d: "" }
 ];
 const SHIELDS = [
-  { id: "q01", st: 13, w: "Fin du Monde", t: "Écu vaillant", s: "Att. +14", d: "Fin du Monde. Les sources divergent : porte de la Cuisine dans le pilier du Pays Imaginaire, ou coffre du Pandémonium. Vérifie les deux." },
-  { id: "q02", st: 11, w: FB, t: "Défenseur", s: "Att. +12, magie +1", d: "Butin rare des Sans-cœur Défenseurs. Équipe Chance." },
+  { id: "q01", st: 13, w: "Fin du Monde", t: "Écu vaillant", s: "Att. +14", d: "Fin du Monde, Pandémonium, pilier du Pays Imaginaire : traverse les flammes, puis va à la porte de la Cuisine, tout au fond du bateau. Flammes bleues ? Bats d'abord les ennemis." },
+  { id: "q02", st: 11, w: FB, t: "Défenseur", s: "Att. +12, magie +1", d: "Butin rare des Défenseurs, à la Forteresse Oubliée. Équipe Chance sur tout le monde." },
   { id: "q03", st: 13, w: CO, t: "Save the King", s: "Att. +10, magie +2", d: "Coupe Hadès en temps limité.", by: "c5t" },
   { id: "q04", st: 13, w: CO, t: "Bouclier Genji", s: "Att. +9", d: "Youfie, Coupe Hadès.", by: "c5" },
   { id: "q05", st: 11, w: CO, t: "Targe d'Hercule", s: "Att. +8", d: "Coupe Hercule.", by: "c3" },
-  { id: "q06", st: 8, w: TT, t: "Targe des rêves", s: "Att. +5, magie +1", d: "Réunis les sept brevets des Bolets blancs (un par sort), puis parle à Merlin." },
+  { id: "q06", st: 8, w: TT, t: "Targe des rêves", s: "Att. +5, magie +1", d: "Gagne les sept brevets : pour chaque sort, réussis trois mimes d'un Bolet blanc à la suite (tableau dans Synthèse, « Où trouver »). Puis parle à Merlin." },
   { id: "q07", st: 7, w: TT, t: "Sept éléments", s: "Att. +3, magie +3", d: "Synthèse, liste 6.", by: "y51" },
   { id: "q08", st: 1, w: TT, shop: 1, t: "Poing de fer", s: "Att. +2", d: "450 munnies." },
   { id: "q09", st: 1, w: TT, shop: 1, t: "Grand écu", s: "Sans bonus", d: "450 munnies." },
@@ -663,6 +663,48 @@ const ACCS = [
   { id: "x14", st: 1, w: TT, t: "Cor de bravoure", s: "HP +3, att. +1", d: "Armure Gardienne.", by: "b22" },
   { id: "x15", st: 13, w: "Jungle Profonde", t: "Couvre-chef luxe", s: "Att. −5, déf. +5", d: "Butin de l'Agaric rose, dans la Cabane ou à Atlantica. Voir Synthèse, « Où trouver »." }
 ];
+
+/* ---------------------------------------------------------------------------
+   7 ter. ACCÈS — « Y aller » : comment rejoindre les lieux qu'on ne devine pas
+   AT relie un élément à un lieu ; LOC lui prête la capture d'un autre élément
+   situé au même endroit (affichée comme « Lieu », car la flèche vise autre chose).
+   ------------------------------------------------------------------------- */
+const PLACES = {
+  geppetto: "maison de Geppetto, Premier Quartier de la Ville de Traverse, derrière la Joaillerie. Il s'y installe après Monstro.",
+  merlin: "maison de Merlin. Troisième Quartier, porte du fond ornée d'une flamme : lance Brasier dessus, saute de rocher en rocher jusqu'à l'île, puis entre par le trou dans le mur. Raccourci : la plate-forme de la Grotte Secrète.",
+  fee: "Bonne Fée, chez Merlin : examine la petite calèche posée au sol près de l'entrée. La maison est derrière la porte à la flamme du Troisième Quartier (Brasier).",
+  livre: "chez Merlin (porte à la flamme du Troisième Quartier, Brasier), examine le vieux livre. Cid te le confie à ta 2e visite et tu l'apportes à Merlin.",
+  mogs: "Atelier des Mogs, au-dessus de la Joaillerie du Premier Quartier. Active la Trio verte au centre de la boutique : l'échelle descend.",
+  pongo: "maison de Pongo et Perdita, Deuxième Quartier de la Ville de Traverse.",
+  grotte: "Grotte Secrète. Deuxième Quartier, Ruelle derrière l'Hôtel : la Trio rouge dans l'eau ouvre la grille.",
+  phil: "Hall du Colisée, parle à Philoctète."
+};
+const AT = {
+  geppetto: ["k15", "e06"], merlin: ["k16", "m06", "q06"], fee: ["v1", "v4", "v6", "m05"], livre: ["f1", "f2", "f3", "f4", "f5", "f6"],
+  mogs: ["k01", "m07", "q07", "e05", "d07"], pongo: ["p1"], grotte: ["k06", "d10", "t10"],
+  phil: ["c1", "c1s", "c1t", "c2", "c2s", "c2t", "c3", "c3s", "c3t", "c5", "c5s", "c5t"]
+};
+const LOC = {
+  k15: "e06", k16: "t04", m05: "t04", m06: "t04", q06: "t04", v1: "t10", v6: "t04", f1: "t04", f2: "t04", f3: "t04", f4: "t04", f5: "t04", f6: "t04",
+  k01: "e05", m07: "e05", q07: "e05", k06: "t10", k10: "t15", m02: "t20", x03: "t30", x04: "t18", h15: "t14", h70: "d16", h35: "d31", h44: "t25", h55: "t27",
+  h57: "t34", v4: "t31", p3: "t35", h73: "t38", h74: "d40", h75: "t41", h76: "t44", h77: "t45", h79: "d94", h80: "t42", h81: "t46", x05: "d97", k02: "t45",
+  c1: "t19", c1s: "t19", c1t: "t19", c2: "t19", c2s: "t19", c2t: "t19", c3: "t19", c3s: "t19", c3t: "t19", c4: "t19", c5: "t19", c5s: "t19", c5t: "t19", k03: "d61"
+};
+/* Keyblades : comment les obtenir, en détail (remplace la version courte du tableau KEYS) */
+const KEYHOW = {
+  "Bonne étoile": "Ouvre le coffre chez Geppetto, une fois Monstro terminé.",
+  "Clairvoyante": "Parle à Merlin quand tu as les sept sorts : Brasier, Glacier, Foudre, Soin, Rafale, Gravité (Coupe Philoctète) et Stop (Monstro).",
+  "Rose éternelle": "Forteresse Oubliée, 2e visite : la Bête retrouve Belle dans la Salle de lecture. Parle à Belle.",
+  "Souvenir perdu": "Forteresse Oubliée, 2e visite, Grand Hall : escalier de gauche jusqu'en haut, puis longe le mur jusqu'au coffre, face au cercueil de verre.",
+  "Tendre promesse": "Ville de Traverse, 3e visite : examine le dessin au fond de la Grotte Secrète, puis parle à Kairi.",
+  "Âme de héros": "Coffre du Hall du Colisée. Il s'ouvre quand tu as gagné les coupes Philoctète, Pégase et Hercule.",
+  "Chocobo d'acier": "Bats Cloud au rang 4 de la Coupe Hercule. La coupe s'ouvre après le Pays Imaginaire.",
+  "Lionheart": "Bats Cloud et Léon au rang 20 de la Coupe Hadès. La coupe s'ouvre après la Serrure de la Forteresse.",
+  "Monoptéryx": "Bats Séphiroth, Match de Platine : parle à Philoctète après avoir gagné la Coupe Hadès. Sora est seul.",
+  "Gemme de glace": "Bats le Titan de glace, Match d'Or : parle à Philoctète après avoir gagné la Coupe Hadès. Sora est seul.",
+  "As de cœur": "Trio blanche de la zone fermée de la Forêt des lotus. Entre par le tableau de la Pièce mystérieuse : cheminée, puis lampe de droite.",
+  "Ultima": "Synthèse, liste 6. Fabrique d'abord les 30 autres objets une fois chacun."
+};
 
 /* ---------------------------------------------------------------------------
    8. LIENS — cocher à gauche coche aussi à droite (et inversement si `=`)

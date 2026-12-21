@@ -10,7 +10,7 @@ const KEY = "kh15-guide-v2";
 /* ---------- Éléments suivis -------------------------------------------------- */
 SYNTH.forEach((l, i) => l.items.forEach((r, j) => r.push(`y${i}${j}`)));   // r = [nom, recette, id]
 const signed = n => (n > 0 ? "+" : n < 0 ? "−" : "") + Math.abs(n);
-const BLADES = KEYS.map(k => { const [id, w, by] = KEYX[k[0]]; return { id, w, by, st: k[5], t: k[0], s: `Att. +${k[1]}, MP ${signed(k[2])}, portée ${k[3].toLowerCase()}`, d: k[4] + ".", base: k[0] === "Chaîne royale" }; });
+const BLADES = KEYS.map(k => { const [id, w, by] = KEYX[k[0]]; return { id, w, by, st: k[5], t: k[0], s: `Att. +${k[1]}, MP ${signed(k[2])}, portée ${k[3].toLowerCase()}`, d: KEYHOW[k[0]] || k[4] + ".", base: k[0] === "Chaîne royale" }; });
 const flat = l => l.flatMap(g => g.items.map(i => ({ ...i, w: g.w })));
 const tag = (l, k) => l.map(i => ({ ...i, k }));
 /* FINDS : tout ce qui se trouve quelque part. L'ordre des types = ordre des tournées. */
@@ -24,6 +24,12 @@ const PLURAL = { key: "Keyblades", inv: "Invocations", rare: "Objets rares", sta
 const WORLDS = ["Ville de Traverse", "Pays des Merveilles", "Colisée de l'Olympe", "Jungle Profonde", "Forêt des Rêves Bleus", "Agrabah", "Monstro", "Atlantica", "Ville d'Halloween", "Pays Imaginaire", "Forteresse Oubliée", "Fin du Monde"];
 const STEPS = STORY.flatMap(s => s.items);
 const BY_ID = new Map([...FINDS, ...BOSS, ...STEPS, ...TROPHIES.filter(t => t.id)].map(i => [i.id, i]));
+/* Complète chaque élément : accès détaillé, et capture du même lieu s'il n'en a pas */
+for (const [p, l] of Object.entries(AT)) l.forEach(id => { BY_ID.get(id).at = PLACES[p]; });
+for (const [id, from] of Object.entries(LOC)) { const i = BY_ID.get(id), f = BY_ID.get(from); if (!i.img) { i.img = [f.img.at(-1)]; i.loc = `${f.w}, ${f.t}`; } }
+/* Page illustrée la plus utile, pour les éléments sans aucune capture */
+const SITE = { game: "quetes-foret-des-reves-bleus", rap: "quetes-rapports-ansem", acc: "inventaire-accessoires" };
+const guideOf = i => i.url || (SITE[i.k] ? KHD + SITE[i.k] + ".html" : (STORY.filter(s => s.w.startsWith(i.w)).at(-1) || STORY[1]).url);
 const BASE = new Set(FINDS.filter(i => i.base).map(i => i.id));            // armes de départ : toujours acquises
 const ALL = [...FINDS, ...BOSS, ...STEPS].map(i => i.id).concat(synthIds()).filter(i => !BASE.has(i));
 const KNOWN = new Set([...ALL, ...TROPHIES.map(t => t.id).filter(Boolean)]);
@@ -35,7 +41,7 @@ for (const p of LINKS.split(/\s+/)) { const [, a, op, b] = p.match(/^(\w+)([=>])
 FINDS.forEach(i => i.by && link(i.by, i.id));
 
 /* ---------- État sauvegardé --------------------------------------------------- */
-const DEFAULTS = { v: 4, done: {}, stage: 0, future: false, tab: "home", kind: "all", world: "all", now: true, hide: true, bossKind: "story", gearKind: "key", synthKind: "recipes" };
+const DEFAULTS = { v: 5, done: {}, stage: 0, future: false, tab: "home", kind: "all", world: "all", now: true, hide: true, bossKind: "story", gearKind: "key", synthKind: "recipes" };
 let S = { ...DEFAULTS };
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { toast("Sauvegarde impossible sur ce navigateur."); } };
 const done = id => BASE.has(id) || !!S.done[id];
@@ -51,8 +57,9 @@ function load(o) {
   const list = Object.keys(o.done || {}).filter(i => KNOWN.has(i));
   if (o.jaune) list.push("c3");                                           // ancienne case « J'ai la Trio jaune »
   const old = (o.v || 0) < 4;
-  S = { ...DEFAULTS, ...o, v: 4, done: {}, stage: STAGES[o.stage] ? o.stage : 0 };
+  S = { ...DEFAULTS, ...o, v: 5, done: {}, stage: STAGES[o.stage] ? o.stage : 0 };
   if (old) Object.assign(S, { tab: "home", kind: "all", world: "all", hide: true });
+  if ((o.v || 0) < 5) S.hide = true;                                       // cochés masqués par défaut
   delete S.jaune;
   list.forEach(i => old ? setDone(i, true) : (S.done[i] = 1));            // ajoute ce que les anciennes versions ne liaient pas
 }
@@ -80,9 +87,12 @@ const COLORS = { bleu: "bleue", rouge: "rouge", vert: "verte", jaune: "jaune", b
 const kindOf = i => `<span class="kind">${i.c ? `<i class="dot" style="background:var(--${i.c})"></i>` : ""}${KINDS[i.k]}${i.c ? " " + COLORS[i.c] : i.n ? " " + i.n : ""}</span>`;
 const lateOf = i => reachable(i) ? "" : `<span class="late">${i.y && i.st <= S.stage ? "Demande la Trio jaune (Coupe Hercule)" : "Plus tard : " + STAGES[i.st]}</span>`;
 const img = (src, alt) => `<img src="${src}" alt="${alt}" loading="lazy" decoding="async" referrerpolicy="no-referrer">`;
-/* Ligne compacte : la vignette ouvre la capture, le reste coche */
-const row = i => `<article class="row">${i.img ? `<button class="thumb" data-view="${i.id}" aria-label="Voir la capture : ${i.t}">${img(i.img[0], "")}${i.img.length > 1 ? `<em>${i.img.length}</em>` : ""}</button>` : ""}${
-  tick(i.id, i.t, (i.s ? `<i>${i.s}</i><br>` : "") + i.d + lateOf(i), kindOf(i))}</article>`;
+const atOf = i => i.at ? `<details class="way"><summary>Comment y aller</summary><p>${i.at[0].toUpperCase() + i.at.slice(1)}</p></details>` : "";
+/* Ligne : la vignette ouvre la capture en grand, le reste coche. « Lieu » = capture du même endroit. */
+const row = i => `<article class="row">${i.img
+  ? `<button class="thumb" data-view="${i.id}" aria-label="Voir la capture : ${i.t}">${img(i.img[0], "")}${i.loc ? "<em>Lieu</em>" : i.img.length > 1 ? `<em>${i.img.length} vues</em>` : ""}</button>`
+  : `<a class="thumb none" href="${guideOf(i)}" target="_blank" rel="noopener noreferrer">Soluce ↗</a>`}${
+  tick(i.id, i.t, (i.s ? `<i>${i.s}</i><br>` : "") + i.d + lateOf(i), kindOf(i))}${atOf(i)}</article>`;
 
 /* ---------- Onglets ------------------------------------------------------------ */
 const VIEWS = {
@@ -144,7 +154,7 @@ const VIEWS = {
   },
 
   find() {
-    const on = [S.world !== "all" && S.world, S.kind !== "all" && PLURAL[S.kind], !S.now && "Tout le jeu", !S.hide && "Trouvés compris"].filter(Boolean);
+    const on = [S.world !== "all" && S.world, S.kind !== "all" && PLURAL[S.kind], !S.now && "Tout le jeu"].filter(Boolean);
     return `<div class="tools"><input id="q" type="search" placeholder="Rechercher" aria-label="Rechercher un objet, un lieu, un boss" enterkeyhint="search" autocomplete="off">
       <button class="btn" data-open="filters">Filtres${on.length ? ` (${on.length})` : ""}</button></div>
       ${on.length ? `<p class="active">${on.join(" · ")} <button class="link" data-reset>Réinitialiser</button></p>` : ""}<div id="res">${results("")}</div>`;
@@ -154,7 +164,7 @@ const VIEWS = {
     const kind = BOSS.filter(b => S.bossKind === "secret" ? b.x : !b.x), list = kind.filter(b => S.future || b.st <= S.stage).sort((a, b) => a.st - b.st);
     const card = b => `
       <details class="card" id="card-${b.id}"><summary><span class="g"><b>${b.n}</b><small>${b.w}</small></span></summary>
-        <div class="in"><p>${b.m ? `<span class="dim">Magie :</span> ${b.m}<br>` : ""}<span class="dim">Récompense :</span> ${b.r}</p>
+        <div class="in">${b.u ? `<p><span class="dim">Y aller :</span> ${b.u}</p>` : ""}<p>${b.m ? `<span class="dim">Magie :</span> ${b.m}<br>` : ""}<span class="dim">Récompense :</span> ${b.r}</p>
         <ul>${b.s.map(x => `<li>${x}</li>`).join("")}</ul>${ext(b.url, "Page illustrée du combat ↗")}
         ${tick(b.id, "Vaincu")}</div></details>`;
     const beat = list.filter(b => done(b.id)), left = list.filter(b => !done(b.id));
@@ -175,7 +185,7 @@ const VIEWS = {
       h += `<p class="note"><b>Ta meilleure : ${best.t}</b> (${best.s}).${up ? `<br><b>À ta portée : ${up.t}</b> (${up.s}). <span class="dim">${up.d}</span>` : ""}</p>`;
     }
     if (S.gearKind === "acc") h += `<p class="note">Seulement ceux qui ne s'achètent pas et ne se fabriquent pas. Les meilleurs à fabriquer sont dans Synthèse.</p>`;
-    const part = (t, l) => l.length ? `<div class="sec"><h2>${t}</h2><small>${count(l)}/${l.length}</small></div><div class="card list">${l.map(i => tick(i.id, i.t, `<i>${i.s}</i><br>${i.shop ? "" : i.w + ". "}${i.d}${lateOf(i)}`)).join("")}</div>` : "";
+    const part = (t, l) => l.length ? `<div class="sec"><h2>${t}</h2><small>${count(l)}/${l.length}</small></div><div class="card list">${l.map(i => i.shop ? tick(i.id, i.t, `<i>${i.s}</i><br>${i.d}${lateOf(i)}`) : row({ ...i, d: `<i>${i.w}</i>. ${i.d}` })).join("")}</div>` : "";
     const mine = seen.filter(i => !i.base);
     h += part("À trouver", mine.filter(i => !i.shop)) + part("Boutique d'objets, Ville de Traverse", mine.filter(i => i.shop));
     return h + (all.some(i => i.st > S.stage) ? `<div class="chips">${toggle("future", "Montrer la suite (spoilers)")}</div>` : "");
@@ -184,9 +194,10 @@ const VIEWS = {
 
 /* Recherche sans accents ni majuscules, sur tout le guide ; sinon filtres habituels */
 const norm = s => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/œ/g, "oe").replace(/’/g, "'");
-const INDEX = [...FINDS.filter(i => !i.base), ...BOSS.map(b => ({ ...b, k: "boss", t: b.n, d: b.r }))].map(i => [norm([i.t, i.w, i.d, i.s && !Array.isArray(i.s) ? i.s : "", KINDS[i.k] || "boss", i.c ? COLORS[i.c] : ""].join(" ")), i]);
+const INDEX = [...FINDS.filter(i => !i.base), ...BOSS.map(b => ({ ...b, k: "boss", t: b.n, d: b.r }))].map(i => [norm([i.t, i.w, i.d, i.at || "", i.s && !Array.isArray(i.s) ? i.s : "", KINDS[i.k] || "boss", i.c ? COLORS[i.c] : ""].join(" ")), i]);
 function results(q) {
   const words = norm(q).split(/\s+/).filter(Boolean);
+  document.body.classList.toggle("searching", words.length > 0);           // une recherche montre aussi les cochés
   if (words.length) {
     const hit = INDEX.filter(([t]) => words.every(w => t.includes(w))).map(x => x[1]).filter(i => S.future || i.k !== "boss" || i.st <= S.stage);
     return hit.length ? `<p class="dim">${hit.length} résultat${hit.length > 1 ? "s" : ""}, tout le jeu compris</p><div class="card list">${hit.slice(0, 60).map(i => i.k === "boss"
@@ -231,13 +242,30 @@ function render(top) {
   $("app").innerHTML = VIEWS[S.tab](); $("title").textContent = TITLES[S.tab];
   document.querySelectorAll("nav button").forEach(b => b.dataset.tab === S.tab ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current"));
   document.querySelectorAll(".chips .chip[data-set][aria-pressed=true]").forEach(c => { c.parentNode.scrollLeft = c.offsetLeft - 60; });
-  progress();
+  tidy(); progress();
   if (top) { scrollTo(0, 0); bars(true); }
+}
+/* Cochés masqués : le CSS cache les lignes, ici on cache les titres de listes devenues vides */
+function tidy() {
+  document.body.classList.toggle("hidedone", S.hide); $("eye").setAttribute("aria-pressed", !S.hide);
+  document.querySelectorAll("#app .list").forEach(l => {
+    const t = l.querySelectorAll("[data-tick]"), empty = S.hide && t.length > 0 && [...t].every(x => x.getAttribute("aria-checked") === "true" && !x.closest(".bye"));
+    l.classList.toggle("empty", empty);
+    if (l.previousElementSibling?.matches(".sec")) l.previousElementSibling.classList.toggle("empty", empty);
+  });
+}
+/* Remet toutes les cases visibles en accord avec l'état, sans redessiner : la page ne saute pas */
+function sync() {
+  document.querySelectorAll("[data-tick]").forEach(t => t.setAttribute("aria-checked", done(t.dataset.tick)));
+  document.querySelectorAll("[data-count]").forEach(c => { const s = STORY.find(x => x.id === c.dataset.count); c.textContent = `${count(s.items)}/${s.items.length}`; });
+  tidy(); progress();
 }
 function progress() {
   const p = Math.floor(ALL.filter(done).length / ALL.length * 100);
   $("fill").style.width = p + "%"; $("pct").textContent = p + " %";
 }
+
+$("eye").onclick = () => { S.hide = !S.hide; save(); render(); toast(S.hide ? "Éléments cochés masqués." : "Éléments cochés affichés."); };
 
 /* ---------- Clics --------------------------------------------------------------- */
 /* Applique un changement groupé avec « Annuler » */
@@ -250,11 +278,12 @@ function onClick(e) {
   if (!el) return;
   const d = el.dataset;
   if (d.tick) {
-    /* On met à jour sur place sans tout redessiner : la page ne saute pas */
-    setDone(d.tick, !done(d.tick)); save();
-    document.querySelectorAll("[data-tick]").forEach(t => t.setAttribute("aria-checked", done(t.dataset.tick)));
-    document.querySelectorAll("[data-count]").forEach(c => { const s = STORY.find(x => x.id === c.dataset.count); c.textContent = `${count(s.items)}/${s.items.length}`; });
-    progress();
+    const before = { ...S.done }, on = !done(d.tick), line = el.closest(".row") || el;
+    setDone(d.tick, on); save();
+    /* La ligne reste visible un instant, le temps de voir ce qu'on a coché */
+    if (on && S.hide) { line.classList.add("bye"); setTimeout(() => { line.classList.remove("bye"); tidy(); }, 600); }
+    sync(); navigator.vibrate?.(on ? 15 : 0);
+    toast(`${el.querySelector("b").textContent} : ${on ? "coché" : "décoché"}.`, "Annuler", () => { S.done = before; save(); line.classList.remove("bye"); sync(); });
   } else if (d.set) { S[d.set] = d.val; save(); render(); if (el.closest("#filters")) drawFilters(); }
   else if (d.flip) { S[d.flip] = !S[d.flip]; save(); render(); if (el.closest("#filters")) drawFilters(); }
   else if (d.step) bulk("Étape cochée.", () => setDone(d.step, true));
@@ -262,11 +291,11 @@ function onClick(e) {
   /* Coche seulement ce qui est affiché dans ce monde */
   else if (d.all) bulk(`${d.all} : tout est coché.`, () => document.querySelectorAll(`[data-group="${d.all}"] [data-tick]`).forEach(t => setDone(t.dataset.tick, true)));
   else if ("stageNext" in d) { S.stage++; save(); render(true); }
-  else if ("reset" in d) { Object.assign(S, { kind: "all", world: "all", now: true, hide: true }); save(); render(); }
+  else if ("reset" in d) { Object.assign(S, { kind: "all", world: "all", now: true }); save(); render(); }
   else if (d.go) { S.tab = d.go; save(); render(true); }
   else if (d.goto) {
     const [t, k] = d.goto.split(":"); S.tab = t;
-    if (t === "find") Object.assign(S, { kind: k, world: "all", now: false, hide: false }); else S[t === "gear" ? "gearKind" : "bossKind"] = k;
+    if (t === "find") Object.assign(S, { kind: k, world: "all", now: false }); else S[t === "gear" ? "gearKind" : "bossKind"] = k;
     save(); render(true);
   } else if (d.boss) {
     const b = BY_ID.get(d.boss); S.tab = "boss"; S.bossKind = b.x ? "secret" : "story"; save(); render(true);
@@ -282,7 +311,7 @@ $("app").addEventListener("change", e => { if (e.target.matches("[data-stage]"))
 document.querySelector("nav").addEventListener("click", e => { const b = e.target.closest("button"); if (b) { $("toast").hidden = true; S.tab = b.dataset.tab; save(); render(true); } });
 
 function drawFilters() {
-  $("fbody").innerHTML = `<h3>Afficher</h3><div class="wrap">${toggle("now", "Faisable maintenant")}${toggle("hide", "Masquer les trouvés")}</div>
+  $("fbody").innerHTML = `<h3>Afficher</h3><div class="wrap">${toggle("now", "Faisable maintenant")}${toggle("hide", "Masquer les cochés")}</div>
     <h3>Type</h3>${chips("kind", [["all", "Tout"], ...Object.entries(PLURAL)], "wrap")}<h3>Monde</h3>${chips("world", [["all", "Tous"], ...WORLDS.map(w => [w, w])], "wrap")}`;
 }
 
@@ -299,7 +328,7 @@ document.addEventListener("error", e => {
 const stack = [];
 function show(d) { d.showModal(); stack.push(d); history.pushState({ d: stack.length }, ""); }
 const hide = () => { if (stack.length) history.back(); };
-addEventListener("popstate", () => { const d = stack.pop(); if (d) { d.close(); if (d === $("tour")) endTour(); } });
+addEventListener("popstate", () => { const d = stack.pop(); if (d) { document.body.append($("toast")); d.close(); if (d === $("tour")) endTour(); } });
 document.querySelectorAll("dialog").forEach(d => {
   d.addEventListener("cancel", e => { e.preventDefault(); hide(); });       // touche Échap
   d.addEventListener("click", e => { if (e.target === d && d.id !== "view" && d.id !== "tour" || e.target.closest("[data-close]")) hide(); });
@@ -313,6 +342,7 @@ function drawView() {
   const { it, n } = V, many = it.img.length > 1;
   $("vimg").src = it.img[n]; $("vimg").alt = it.t;
   $("vcap").textContent = `${it.w} : ${it.t}${many ? ` (${n + 1}/${it.img.length})` : ""}`;
+  $("vloc").hidden = !it.loc; $("vloc").textContent = it.loc ? `Repère : c'est le même endroit (${it.loc}). La flèche, elle, vise autre chose.` : "";
   $("vprev").hidden = $("vnext").hidden = !many;
   $("vprev").disabled = n === 0; $("vnext").disabled = n === it.img.length - 1;
 }
@@ -339,9 +369,9 @@ function drawTour() {
       ${left ? `<button class="btn main" data-w="${w}">Revoir ceux que j'ai passés</button>` : ""}${other.slice(0, 3).map(o => `<button class="btn" data-w="${o[0]}">${o[0]} (${o[1]})</button>`).join("")}<button class="btn" data-close>Fermer</button></div>`;
     return;
   }
-  const ok = done(i.id), guide = i.url || (!i.img && STORY.filter(s => s.w.startsWith(w) && s.st <= S.stage).at(-1)?.url);
-  $("tbody").innerHTML = (i.img ? `<div class="slides">${i.img.map((s, x) => `<div class="slide" data-n="${x}">${img(s, `${i.t}, étape ${x + 1}`)}${i.img.length > 1 ? `<em>Étape ${x + 1}/${i.img.length}</em>` : ""}</div>`).join("")}</div>` : "")
-    + `<div class="txt">${kindOf(i)}<h2>${i.t}</h2>${i.s ? `<p><i>${i.s}</i></p>` : ""}<p>${i.d}</p>${guide ? ext(guide, "Soluce illustrée ↗") : ""}</div>`;
+  const ok = done(i.id), guide = (i.url || !i.img || i.loc) && guideOf(i);
+  $("tbody").innerHTML = (i.img ? `<div class="slides">${i.img.map((s, x) => `<div class="slide" data-n="${x}">${img(s, `${i.t}, étape ${x + 1}`)}${i.loc ? "<em>Même lieu</em>" : i.img.length > 1 ? `<em>Étape ${x + 1}/${i.img.length}</em>` : ""}</div>`).join("")}</div>` : "")
+    + `<div class="txt">${kindOf(i)}<h2>${i.t}</h2>${i.s ? `<p><i>${i.s}</i></p>` : ""}<p>${i.d}</p>${i.at ? `<p class="at"><i>Y aller :</i> ${i.at}</p>` : ""}${guide ? ext(guide, "Soluce illustrée ↗") : ""}</div>`;
   $("tbody").scrollTop = 0;
   $("tdone").textContent = ok ? "Déjà coché, décocher" : "Trouvé ✓";
   const nx = list[n + 1]?.img?.[0]; if (nx) { const p = new Image(); p.referrerPolicy = "no-referrer"; p.src = nx; }   // la capture suivante arrive sans attente
@@ -353,18 +383,20 @@ $("tbody").addEventListener("click", e => {
 $("tprev").onclick = () => { R.n--; drawTour(); };
 $("tskip").onclick = () => { R.n++; drawTour(); };
 $("tdone").onclick = () => {
-  const id = R.list[R.n].id, was = done(id);
+  const n = R.n, { id, t } = R.list[n], was = done(id), before = { ...S.done };
   setDone(id, !was); save();
   if (!was) { R.n++; navigator.vibrate?.(20); }
   drawTour();
+  toast(`${t} : ${was ? "décoché" : "coché"}.`, "Annuler", () => { S.done = before; save(); if (R) { R.n = n; drawTour(); } else sync(); });
 };
 
 /* ---------- Message temporaire ------------------------------------------------------- */
 let timer;
 function toast(msg, action, fn) {
-  const t = $("toast"); t.textContent = msg;
+  const t = $("toast"); (stack.at(-1) || document.body).append(t);          // au-dessus de la fenêtre ouverte, s'il y en a une
+  t.textContent = msg;
   if (action) { const b = document.createElement("button"); b.textContent = action; b.onclick = () => { t.hidden = true; fn(); }; t.append(b); }
-  t.hidden = false; clearTimeout(timer); timer = setTimeout(() => { t.hidden = true; }, action ? 6000 : 3000);
+  t.hidden = false; clearTimeout(timer); timer = setTimeout(() => { t.hidden = true; }, action ? 8000 : 3000);
 }
 
 /* ---------- Barres : cachées en descendant, de retour dès qu'on remonte --------------- */
@@ -396,7 +428,7 @@ $("share").onclick = async () => {
 /* ---------- Réglages : sauvegarde --------------------------------------------------------- */
 $("gear").onclick = () => show($("set"));
 $("exp").onclick = async () => {
-  const txt = JSON.stringify({ kh15: 4, done: Object.keys(S.done), stage: S.stage });
+  const txt = JSON.stringify({ kh15: 5, done: Object.keys(S.done), stage: S.stage });
   $("imp").value = txt;
   try { await navigator.clipboard.writeText(txt); $("exp").textContent = "Copié"; } catch { $("imp").select(); $("exp").textContent = "Copie le texte ci-dessous"; }
   setTimeout(() => { $("exp").textContent = "Copier ma progression"; }, 2500);
@@ -404,7 +436,7 @@ $("exp").onclick = async () => {
 $("doimp").onclick = () => {
   try {
     const o = JSON.parse($("imp").value);
-    if (![2, 3, 4].includes(o.kh15) || !Array.isArray(o.done)) throw 0;     // refuse tout autre format
+    if (![2, 3, 4, 5].includes(o.kh15) || !Array.isArray(o.done)) throw 0;     // refuse tout autre format
     load({ v: o.kh15 === 2 ? 0 : o.kh15, stage: o.stage, jaune: o.jaune, done: Object.fromEntries(o.done.map(i => [i, 1])) });
     save(); render(); hide(); toast("Progression importée.");
   } catch { $("doimp").textContent = "Texte non reconnu"; setTimeout(() => { $("doimp").textContent = "Importer"; }, 2500); }

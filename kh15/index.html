@@ -77,7 +77,11 @@
     .late { font-size: 14px; color: var(--or); display: block; margin-top: 4px; }
 
     /* ===== Ligne compacte : vignette + case ===== */
-    .row { display: flex; }
+    .row { display: flex; flex-wrap: wrap; }
+    .way { flex: 0 0 100%; padding: 0 14px 6px; font-size: 15px; }
+    .way summary { list-style: none; display: flex; gap: 8px; align-items: center; min-height: 40px; color: var(--ciel); cursor: pointer; }
+    .way summary::-webkit-details-marker { display: none; }
+    .way p { padding-bottom: 8px; }
     .list > * + * { border-top: 1px solid var(--line); }
     .row .tick { flex: 1; min-width: 0; }
     .tick i { font-style: normal; color: var(--txt); }
@@ -88,6 +92,21 @@
     .tick.auto { border-style: solid; }
     .tick.auto .box { border-style: dashed; }
     .tick.auto[data-ok=true] .box { background: var(--ok); border-color: var(--ok); color: #06240f; }
+
+    .thumb.none { display: grid; place-items: center; font-size: 14px; text-decoration: none; border: 1px dashed var(--line); background: none; }
+    .at { display: block; margin-top: 4px; }
+    .txt .at { margin-top: 10px; font-size: 17px; color: var(--dim); }
+
+    /* ===== Cochés masqués (l'œil de l'en-tête les ramène) ===== */
+    .hidedone:not(.searching) #app .list > .tick[aria-checked=true]:not(.bye),
+    .hidedone:not(.searching) #app .row:has(.tick[aria-checked=true]):not(.bye),
+    .hidedone:not(.searching) .sec.empty { display: none; }
+    .hidedone:not(.searching) .sec.empty + .list.empty { display: none; }
+    .hidedone .list.empty::after { content: "Tout est coché ici."; display: block; padding: 14px; color: var(--dim); }
+    .bye { opacity: .45; transition: opacity .5s; }
+    #eye { color: var(--dim); display: grid; place-items: center; padding: 0; }
+    #eye[aria-pressed=true] { color: var(--or); } #eye[aria-pressed=true] .slash { display: none; }
+    .head .ico + .ico { margin-left: -12px; }
 
     /* ===== Accueil ===== */
     .next { background: var(--raise); border: 1px solid var(--or); border-radius: 14px; padding: 14px; }
@@ -212,6 +231,7 @@
     <h1 id="title">Maintenant</h1>
     <div class="bar"><i id="fill"></i></div><span id="pct">0 %</span>
     <span id="clock" hidden></span>
+    <button class="ico" id="eye" aria-label="Afficher les éléments cochés" aria-pressed="false"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="2.8"/><path class="slash" d="M4 20 20 4"/></svg></button>
     <button class="ico" id="gear" aria-label="Réglages">⚙</button>
   </div></header>
 
@@ -234,6 +254,7 @@
   <dialog id="view" aria-label="Capture en grand">
     <img id="vimg" alt="" referrerpolicy="no-referrer">
     <p class="cap" id="vcap"></p>
+    <p class="cap dim" id="vloc" hidden></p>
     <div class="ctl"><button class="btn" id="vprev">Précédente</button><button class="btn" id="vnext">Suivante</button><button class="btn main" data-close>Fermer</button></div>
   </dialog>
 
