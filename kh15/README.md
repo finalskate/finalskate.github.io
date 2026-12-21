@@ -5,9 +5,11 @@ Guide complet, du début du jeu à la fin secrète, pour téléphone, installabl
 | Fichier | Rôle |
 |---|---|
 | `data.js` | Tout le contenu. Seul fichier à modifier pour corriger un texte |
-| `app.js` | Affichage, filtres, sauvegarde |
+| `app.js` | Affichage, tournées, recherche, sauvegarde |
 | `sw.js` | Fonctionnement hors ligne |
 | `index.html` | Structure et styles |
+
+L'accueil donne la prochaine étape et une tournée par monde : une fiche à la fois, écran allumé. Installé, le guide s'ouvre en plein écran.
 
 L'étape choisie filtre ce qui est faisable et masque la suite. La progression reste sur chaque téléphone : chacun a la sienne.
 

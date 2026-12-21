@@ -1,216 +1,314 @@
 /* ============================================================================
-   app.js — affichage, filtres, sauvegarde et mode hors ligne
-   Principe : un seul objet `S` (l'état), une fonction render() qui redessine
-   l'onglet courant, et une délégation d'événements sur <main>.
+   app.js — affichage, filtres, tournées, sauvegarde et mode hors ligne
+   Principe : un objet `S` (l'état), render() redessine l'onglet courant, et une
+   seule écoute de clic (data-…) pour tout le contenu.
    ========================================================================== */
 "use strict";
 const $ = id => document.getElementById(id);
 const KEY = "kh15-guide-v2";
 
-/* ---------- État sauvegardé ------------------------------------------------ */
-const DEFAULTS = { done: {}, v: 3, stage: 0, jaune: false, future: false, tab: "story", kind: "all", world: "all", now: true, hide: false, bossKind: "story", synthKind: "recipes" };
-let S = { ...DEFAULTS };
-try {
-  const old = JSON.parse(localStorage.getItem(KEY) || "null");
-  if (old && !old.v) { old.stage = (old.stage || 0) + 8; old.v = 3; }      // 1re version : l'étape 0 était Atlantica
-  S = { ...DEFAULTS, ...old };
-} catch { /* stockage indisponible : on repart de zéro */ }
-const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { toast("Sauvegarde impossible sur ce navigateur."); } };
-
-/* ---------- Index des éléments cochables ----------------------------------- */
+/* ---------- Éléments suivis -------------------------------------------------- */
 SYNTH.forEach((l, i) => l.items.forEach((r, j) => r.push(`y${i}${j}`)));   // r = [nom, recette, id]
-/* FINDS : liste unique « à trouver », tous types confondus, avec leur monde */
+const signed = n => (n > 0 ? "+" : n < 0 ? "−" : "") + Math.abs(n);
+const BLADES = KEYS.map(k => { const [id, w, by] = KEYX[k[0]]; return { id, w, by, st: k[5], t: k[0], s: `Att. +${k[1]}, MP ${signed(k[2])}, portée ${k[3].toLowerCase()}`, d: k[4] + ".", base: k[0] === "Chaîne royale" }; });
+const flat = l => l.flatMap(g => g.items.map(i => ({ ...i, w: g.w })));
+const tag = (l, k) => l.map(i => ({ ...i, k }));
+/* FINDS : tout ce qui se trouve quelque part. L'ordre des types = ordre des tournées. */
 const FINDS = [
-  ...DALM.flatMap(g => g.items.map(i => ({ ...i, k: "dalm", w: g.w }))),
-  ...TRIO.flatMap(g => g.items.map(i => ({ ...i, k: "trio", w: g.w }))),
-  ...PAGES.map(i => ({ ...i, k: "page", w: i.t, t: "Page déchirée" })),
-  ...CARDS.map(i => ({ ...i, k: "card", w: "Ville de Traverse" })),
-  ...SUMMONS.map(i => ({ ...i, k: "inv" })),
-  ...CHESTS.flatMap(g => g.items.map(i => ({ ...i, k: "chest", w: g.w }))),
-  ...COLISEE.map(i => ({ ...i, k: "cup", w: "Colisée de l'Olympe" }))
+  ...tag(BLADES, "key"), ...tag(SUMMONS, "inv"), ...tag(RARE, "rare"), ...tag(STAFFS, "staff"), ...tag(SHIELDS, "shield"), ...tag(ACCS, "acc"),
+  ...tag(flat(TRIO), "trio"), ...tag(flat(DALM), "dalm"), ...tag(PAGES.map(i => ({ ...i, w: i.t, t: "Page déchirée" })), "page"),
+  ...tag(CARDS.map(i => ({ ...i, w: "Ville de Traverse" })), "card"), ...tag(GAMES, "game"), ...tag(COLISEE.map(i => ({ ...i, w: "Colisée de l'Olympe" })), "cup"), ...tag(REPORTS, "rap")
 ];
-const WORLDS = DALM.map(g => g.w).toSpliced(6, 0, "Atlantica");
-const ALL = [...FINDS, ...BOSS, ...STORY.flatMap(s => s.items), ...SYNTH.flatMap(l => l.items.map(r => ({ id: r[2] })))].map(i => i.id);
-const KNOWN = new Set(ALL);
-/* Soluce illustrée par monde, pour les coffres (qui n'ont pas de capture) */
-const GUIDE = { "Ville de Traverse": "ville-de-traverse", "Pays des Merveilles": "pays-des-merveilles", "Colisée de l'Olympe": "colisee", "Jungle Profonde": "jungle-profonde", "Agrabah": "agrabah", "Monstro": "monstro" };
-/* Étapes obligatoires et boss d'histoire des mondes déjà passés, pas encore cochés */
-const backlog = () => [...STORY.filter(s => s.st < S.stage).flatMap(s => s.items.filter(i => !i.o)), ...BOSS.filter(b => !b.x && b.st < S.stage)].filter(i => !done(i.id));
+const KINDS = { key: "Keyblade", inv: "Invocation", rare: "Objet rare", staff: "Sceptre", shield: "Bouclier", acc: "Accessoire", trio: "Marque Trio", dalm: "Dalmatiens", page: "Page", card: "Carte postale", game: "Mini-jeu", cup: "Coupe", rap: "Rapport" };
+const PLURAL = { key: "Keyblades", inv: "Invocations", rare: "Objets rares", staff: "Sceptres", shield: "Boucliers", acc: "Accessoires", trio: "Trio", dalm: "Dalmatiens", page: "Pages", card: "Cartes postales", game: "Mini-jeux", cup: "Coupes", rap: "Rapports" };
+const WORLDS = ["Ville de Traverse", "Pays des Merveilles", "Colisée de l'Olympe", "Jungle Profonde", "Forêt des Rêves Bleus", "Agrabah", "Monstro", "Atlantica", "Ville d'Halloween", "Pays Imaginaire", "Forteresse Oubliée", "Fin du Monde"];
+const STEPS = STORY.flatMap(s => s.items);
+const BY_ID = new Map([...FINDS, ...BOSS, ...STEPS, ...TROPHIES.filter(t => t.id)].map(i => [i.id, i]));
+const BASE = new Set(FINDS.filter(i => i.base).map(i => i.id));            // armes de départ : toujours acquises
+const ALL = [...FINDS, ...BOSS, ...STEPS].map(i => i.id).concat(synthIds()).filter(i => !BASE.has(i));
+const KNOWN = new Set([...ALL, ...TROPHIES.map(t => t.id).filter(Boolean)]);
 
-const done = id => !!S.done[id];
+/* ---------- Liens entre éléments (voir LINKS dans data.js) -------------------- */
+const LINK = {};
+const link = (a, b) => (LINK[a] ||= []).push(b);
+for (const p of LINKS.split(/\s+/)) { const [, a, op, b] = p.match(/^(\w+)([=>])(\w+)$/); link(a, b); if (op === "=") link(b, a); }
+FINDS.forEach(i => i.by && link(i.by, i.id));
+
+/* ---------- État sauvegardé --------------------------------------------------- */
+const DEFAULTS = { v: 4, done: {}, stage: 0, future: false, tab: "home", kind: "all", world: "all", now: true, hide: true, bossKind: "story", gearKind: "key", synthKind: "recipes" };
+let S = { ...DEFAULTS };
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { toast("Sauvegarde impossible sur ce navigateur."); } };
+const done = id => BASE.has(id) || !!S.done[id];
+/* Coche (ou décoche) un élément et tout ce qui arrive avec lui */
+function setDone(id, v, seen = new Set()) {
+  if (seen.has(id)) return; seen.add(id);
+  if (v) S.done[id] = 1; else delete S.done[id];
+  (LINK[id] || []).forEach(x => setDone(x, v, seen));
+}
+/* Remet un état chargé au format actuel, quelle que soit la version d'origine */
+function load(o) {
+  if (!o.v) o.stage = (o.stage || 0) + 8;                                 // 1re version : l'étape 0 était Atlantica
+  const list = Object.keys(o.done || {}).filter(i => KNOWN.has(i));
+  if (o.jaune) list.push("c3");                                           // ancienne case « J'ai la Trio jaune »
+  const old = (o.v || 0) < 4;
+  S = { ...DEFAULTS, ...o, v: 4, done: {}, stage: STAGES[o.stage] ? o.stage : 0 };
+  if (old) Object.assign(S, { tab: "home", kind: "all", world: "all", hide: true });
+  delete S.jaune;
+  list.forEach(i => old ? setDone(i, true) : (S.done[i] = 1));            // ajoute ce que les anciennes versions ne liaient pas
+}
+try { const o = JSON.parse(localStorage.getItem(KEY) || "null"); if (o) load(o); } catch { /* stockage illisible : on repart de zéro */ }
+
 const count = list => list.filter(i => done(i.id)).length;
 /* Accessible à l'étape choisie ? Les Trio jaunes demandent en plus la Coupe Hercule. */
-const reachable = i => i.st <= S.stage && (!i.y || S.jaune);
+const reachable = i => i.st <= S.stage && (!i.y || done("c3"));
+/* `by` : arrive tout seul avec un autre élément. `shop` : s'achète. Inutile de les chercher. */
+const hunt = i => !i.by && !i.shop && !i.base;
+const todo = w => FINDS.filter(i => i.w === w && hunt(i) && reachable(i) && !done(i.id));
+const backlog = () => [...STORY.filter(s => s.st < S.stage).flatMap(s => s.items.filter(i => !i.o)), ...BOSS.filter(b => !b.x && b.st < S.stage)].filter(i => !done(i.id));
 
-/* ---------- Petits composants HTML ----------------------------------------- */
-/* Tout le texte vient de data.js : aucun contenu saisi n'est injecté ici. */
+/* ---------- Petits composants HTML -------------------------------------------- */
+/* Tout le texte vient de data.js ; la recherche n'est jamais réinjectée dans la page. */
 const tick = (id, title, desc = "", extra = "") =>
   `<button class="tick" role="checkbox" aria-checked="${done(id)}" data-tick="${id}"><span class="box">✓</span><span>${extra}<b>${title}</b>${desc ? `<span class="d">${desc}</span>` : ""}</span></button>`;
-const chips = (key, opts, cls = "") => `<div class="chips">` + opts.map(([v, l]) =>
-  `<button class="chip ${cls}" data-set="${key}" data-val="${v}" aria-pressed="${S[key] === v}">${l}</button>`).join("") + `</div>`;
+const chips = (key, opts, cls = "") => `<div class="chips ${cls}">` + opts.map(([v, l]) =>
+  `<button class="chip" data-set="${key}" data-val="${v}" aria-pressed="${S[key] === v}">${l}</button>`).join("") + `</div>`;
 const toggle = (key, label) => `<button class="chip soft" data-flip="${key}" aria-pressed="${S[key]}">${label}</button>`;
 const where = () => `<label class="where"><span>Où en es-tu ?</span><select data-stage>` +
   STAGES.map((s, i) => `<option value="${i}" ${i === S.stage ? "selected" : ""}>${s}</option>`).join("") + `</select></label>`;
 const ext = (url, label) => `<a class="go" href="${url}" target="_blank" rel="noopener noreferrer">${label}</a>`;
+const COLORS = { bleu: "bleue", rouge: "rouge", vert: "verte", jaune: "jaune", blanc: "blanche" };
+const kindOf = i => `<span class="kind">${i.c ? `<i class="dot" style="background:var(--${i.c})"></i>` : ""}${KINDS[i.k]}${i.c ? " " + COLORS[i.c] : i.n ? " " + i.n : ""}</span>`;
+const lateOf = i => reachable(i) ? "" : `<span class="late">${i.y && i.st <= S.stage ? "Demande la Trio jaune (Coupe Hercule)" : "Plus tard : " + STAGES[i.st]}</span>`;
+const img = (src, alt) => `<img src="${src}" alt="${alt}" loading="lazy" decoding="async" referrerpolicy="no-referrer">`;
+/* Ligne compacte : la vignette ouvre la capture, le reste coche */
+const row = i => `<article class="row">${i.img ? `<button class="thumb" data-view="${i.id}" aria-label="Voir la capture : ${i.t}">${img(i.img[0], "")}${i.img.length > 1 ? `<em>${i.img.length}</em>` : ""}</button>` : ""}${
+  tick(i.id, i.t, (i.s ? `<i>${i.s}</i><br>` : "") + i.d + lateOf(i), kindOf(i))}</article>`;
 
-function shots(i) {
-  if (!i.img) return "";
-  const many = i.img.length > 1;
-  return `<div class="shots${many ? " many" : ""}">` + i.img.map((src, n) =>
-    `<button class="shot" data-view="${i.id}" data-n="${n}" aria-label="Agrandir la capture${many ? " " + (n + 1) : ""} : ${i.t}">
-      <img src="${src}" alt="${i.t}, ${i.w}" loading="lazy" decoding="async" referrerpolicy="no-referrer">
-      ${many ? `<em>Étape ${n + 1}/${i.img.length}</em>` : ""}</button>`).join("") + `</div>`;
-}
-
-/* ---------- Onglets --------------------------------------------------------- */
+/* ---------- Onglets ------------------------------------------------------------ */
 const VIEWS = {
+  /* Accueil : la suite de l'histoire, ce qui manque par monde, puis la complétion */
+  home() {
+    const secs = STORY.filter(s => s.st === S.stage), steps = secs.flatMap(s => s.items.map(i => ({ ...i, sec: s })));
+    const next = steps.find(i => !i.o && !done(i.id)) || steps.find(i => !done(i.id)), n = backlog().length;
+    const boss = next && (LINK[next.id] || []).find(x => x[0] === "b" && !done(x));
+    let h = where();
+    if (n) h += `<p class="note">Tu as déjà joué les mondes d'avant ? <button class="link" data-catch>Cocher leur histoire et leurs boss</button></p>`;
+    h += next ? `<section class="next"><small>Prochaine étape, ${next.sec.w}</small><h2>${next.t}</h2><p>${next.d}</p>
+        <div class="two"><button class="btn main" data-step="${next.id}">Fait ✓</button>${boss ? `<button class="btn" data-boss="${boss}">Fiche du boss</button>` : `<button class="btn" data-go="story">Voir tout</button>`}</div></section>`
+      : `<section class="next"><small>${STAGES[S.stage]}</small><h2>Histoire terminée ici</h2><p>${S.stage < STAGES.length - 1 ? "Fais tes tournées, ou passe à la suite." : "Il reste la complétion, juste en dessous."}</p>
+        ${S.stage < STAGES.length - 1 ? `<button class="btn main" data-stage-next>Continuer : ${STAGES[S.stage + 1]}</button>` : ""}</section>`;
+
+    const top = PRIO.map(id => BY_ID.get(id)).filter(i => reachable(i) && !done(i.id)).slice(0, 3);
+    if (top.length) h += `<div class="sec"><h2>À prendre en premier</h2></div><div class="card list">${top.map(i => row({ ...i, d: `<i>${i.w}</i>. ${i.d}` })).join("")}</div>`;
+
+    const left = WORLDS.map(w => [w, todo(w)]).filter(x => x[1].length);
+    h += `<div class="sec"><h2>Tournées</h2><small>${left.length ? "ce qui te manque" : "rien pour l'instant"}</small></div>`;
+    h += left.length ? `<div class="card list">${left.map(([w, l]) => {
+      const by = {}; l.forEach(i => by[i.k] = (by[i.k] || 0) + (i.k === "dalm" ? 3 : 1));
+      return `<button class="world" data-tour="${w}"><span><b>${w}</b><small>${Object.entries(by).map(([k, c]) => `${c} ${c > 1 ? PLURAL[k] : KINDS[k]}`).join(", ")}</small></span><strong>${l.length}</strong></button>`;
+    }).join("")}</div>` : `<p class="note">Rien à chercher à cette étape. Avance dans l'histoire pour ouvrir la suite.</p>`;
+
+    const c = (label, list, go, mul = 1) => { const ok = list.filter(done).length; return `<button class="stat${ok === list.length ? " full" : ""}" data-goto="${go}"><b>${ok * mul}<small>/${list.length * mul}</small></b><span>${label}</span></button>`; };
+    const k = x => FINDS.filter(i => i.k === x).map(i => i.id);
+    h += `<div class="sec"><h2>Complétion</h2></div><div class="stats">
+      ${c("Dalmatiens", k("dalm"), "find:dalm", 3)}${c("Marques Trio", k("trio"), "find:trio")}${c("Keyblades", k("key"), "gear:key")}
+      ${c("Rapports", k("rap"), "find:rap")}${c("Sceptres", k("staff"), "gear:staff")}${c("Boucliers", k("shield"), "gear:shield")}
+      ${c("Invocations", k("inv"), "find:inv")}${c("Pages", k("page"), "find:page")}${c("Synthèse", synthIds(), "gear:synth")}
+      ${c("Coupes", k("cup"), "find:cup")}${c("Mini-jeux", k("game"), "find:game")}${c("Boss secrets", BOSS.filter(b => b.x).map(b => b.id), "boss:secret")}</div>`;
+
+    const li = (ok, t) => `<li class="${ok ? "ok" : ""}">${ok ? "✓" : "○"} ${t}</li>`;
+    const locks = LOCKS.filter(l => done(l[1])).length, pups = k("dalm").filter(done).length * 3;
+    const tro = TROPHIES.map(t => { if (!t.n) return { ...t, ok: done(t.id) }; const l = t.n(), g = l.filter(done).length, m = t.min || l.length; return { ...t, ok: g >= m, g: Math.min(g, m), m }; });
+    h += `<details class="card"><summary><span class="g"><b>Fins secrètes</b><small>${locks}/10 Serrures, ${pups}/99 Dalmatiens</small></span></summary><div class="in">
+        <p class="dim">À remplir avant le combat final. Impossible en Débutant.</p>
+        <h3>Normal, 1re scène</h3><ul class="need">${li(locks === 10, "Les dix Serrures")}${li(pups === 99, "Les 99 Dalmatiens")}</ul>
+        <h3>Normal, 2e scène</h3><ul class="need">${li(false, "Les deux conditions ci-dessus, et tout le Carnet de Jiminy")}</ul>
+        <h3>Expert ou Critique</h3><ul class="need"><li>○ 1re scène : finir le jeu suffit</li>${li(locks === 10 && done("c5"), "2e scène : les dix Serrures et la Coupe Hadès")}</ul>
+        <h3>Les Serrures</h3><ul class="need">${LOCKS.map(l => li(done(l[1]), l[0])).join("")}</ul></div></details>
+      <details class="card"><summary><span class="g"><b>Trophées</b><small>${tro.filter(t => t.ok).length}/${tro.length}, une partie se coche toute seule</small></span></summary>
+        <div class="list">${tro.sort((a, b) => a.ok - b.ok).map(t => t.id ? tick(t.id, t.t, t.d) : `<div class="tick auto" data-ok="${t.ok}"><span class="box">✓</span><span><b>${t.t}</b><span class="d">${t.d}${t.m > 1 ? `, ${t.g}/${t.m}` : ""}</span></span></div>`).join("")}</div></details>`;
+    return h;
+  },
+
   story() {
     const card = s => `
-      <details class="card" data-sec="${s.id}" ${s.st === S.stage ? "open" : ""}>
+      <details class="card" ${s.st === S.stage ? "open" : ""}>
         <summary><span class="g"><b>${s.w}</b></span><small data-count="${s.id}">${count(s.items)}/${s.items.length}</small></summary>
         <div class="in"><p class="dim">${s.tip}</p>${ext(s.url, "Soluce illustrée de ce monde ↗")}</div>
         <div class="list">${s.items.map(i => tick(i.id, i.t, i.d)).join("")}</div>
       </details>`;
-    const past = STORY.filter(s => s.st < S.stage), next = STORY.filter(s => s.st > S.stage), n = backlog().length;
-    return where()
-      + (n ? `<p class="note">Tu as déjà joué les mondes d'avant ? <button class="link" data-catch>Cocher leur histoire et leurs boss</button><br><span class="dim">Les objets à trouver et les étapes facultatives restent à cocher toi-même.</span></p>` : "")
-      + (past.length ? `<details class="fold"><summary>Mondes précédents (${past.length})</summary>${past.map(card).join("")}</details>` : "")
+    const past = STORY.filter(s => s.st < S.stage), next = STORY.filter(s => s.st > S.stage);
+    return (past.length ? `<details class="fold"><summary>Mondes précédents (${past.length})</summary>${past.map(card).join("")}</details>` : "")
       + STORY.filter(s => s.st === S.stage).map(card).join("")
       + (next.length ? `<details class="fold"><summary>La suite (spoilers)</summary>${next.map(card).join("")}</details>` : "");
   },
 
   find() {
-    const label = { trio: "Marque Trio", dalm: "Dalmatiens", page: "Page", cup: "Colisée", card: "Carte postale", inv: "Invocation", chest: "Coffre ou objet" };
-    const list = FINDS.filter(i => (S.kind === "all" || i.k === S.kind) && (S.world === "all" || i.w === S.world)
-      && (!S.now || reachable(i)) && (!S.hide || !done(i.id)));
-    const pups = count(FINDS.filter(i => i.k === "dalm")) * 3;
-    const next = DALM_REWARDS.find(r => r[0] > pups);
-    let h = where() + chips("kind", [["all", "Tout"], ["dalm", "Dalmatiens"], ["trio", "Trio"], ["chest", "Coffres"], ["card", "Cartes postales"], ["page", "Pages"], ["inv", "Invocations"], ["cup", "Colisée"]])
-      + chips("world", [["all", "Tous les mondes"], ...WORLDS.map(w => [w, w])], "soft")
-      + `<div class="chips">${toggle("now", "Faisable maintenant")}${toggle("hide", "Masquer les trouvés")}${toggle("jaune", "J'ai la Trio jaune")}</div>`;
-    if (S.kind === "card") h += `<p class="note"><b>À glisser dans la boîte aux lettres rouge du Premier Quartier.</b> Peu importe l'ordre, seul le total compte : ${CARD_REWARDS}.</p>`;
-    if (S.kind === "chest") h += `<p class="note">Coffres et objets décrits par la soluce, de la Ville de Traverse à Monstro. Le jeu ne les compte pas : si le coffre est déjà ouvert, coche-le.</p>`;
-    if (S.kind === "all" || S.kind === "dalm") h += `<p class="note"><b>${pups} Dalmatiens sur 99.</b> ${next ? `À ${next[0]} : ${next[1]}.` : "Tous retrouvés !"} Vérifie les numéros manquants dans le Carnet de Jiminy.</p>`;
-    if (!list.length) return h + `<p class="note">Rien à afficher avec ces filtres.${S.now ? " Désactive « Faisable maintenant » pour voir la suite." : ""}</p>`;
-    for (const w of WORLDS) {
-      const g = list.filter(i => i.w === w);
-      if (!g.length) continue;
-      h += `<div class="sec"><h2>${w}</h2><small data-wcount="${w}">${count(g)}/${g.length}</small><button class="link" data-all="${w}">Tout cocher</button></div>`;
-      h += g.map(i => {
-        const dot = i.k === "trio" ? `<i class="dot" style="background:var(--${i.c})"></i>` : "";
-        const kind = `<span class="kind">${dot}${label[i.k]}${i.k === "trio" ? " " + { bleu: "bleue", rouge: "rouge", vert: "verte", jaune: "jaune", blanc: "blanche" }[i.c] : i.n ? " " + i.n : ""}</span>`;
-        const late = reachable(i) ? "" : `<span class="late">${i.y && i.st <= S.stage ? "Demande la Trio jaune (Coupe Hercule)" : "Plus tard : " + STAGES[i.st]}</span>`;
-        return `<article class="card">${shots(i)}${tick(i.id, i.t, i.d + late, kind)}</article>`;
-      }).join("");
-      if (GUIDE[w] && g.some(i => i.k === "chest")) h += `<p class="more">${ext(KHD + "solution-" + GUIDE[w] + ".html", "Coffres : soluce illustrée ↗")}</p>`;
-    }
-    return h;
+    const on = [S.world !== "all" && S.world, S.kind !== "all" && PLURAL[S.kind], !S.now && "Tout le jeu", !S.hide && "Trouvés compris"].filter(Boolean);
+    return `<div class="tools"><input id="q" type="search" placeholder="Rechercher" aria-label="Rechercher un objet, un lieu, un boss" enterkeyhint="search" autocomplete="off">
+      <button class="btn" data-open="filters">Filtres${on.length ? ` (${on.length})` : ""}</button></div>
+      ${on.length ? `<p class="active">${on.join(" · ")} <button class="link" data-reset>Réinitialiser</button></p>` : ""}<div id="res">${results("")}</div>`;
   },
 
   boss() {
-    const kind = BOSS.filter(b => S.bossKind === "secret" ? b.x : !b.x);
-    const list = kind.filter(b => S.future || b.st <= S.stage).sort((a, b) => a.st - b.st);
-    return where() + chips("bossKind", [["story", "Histoire"], ["secret", "Secrets"]]) + `<div class="chips">${toggle("future", "Montrer la suite (spoilers)")}</div>`
-      + (list.length ? "" : `<p class="note">Aucun pour l'instant : ils s'ouvrent à la Fin du Monde.</p>`) + list.map(b => `
-      <details class="card" data-sec="${b.id}"><summary><span class="g"><b>${done(b.id) ? "✓ " : ""}${b.n}</b><small>${b.w}</small></span></summary>
+    const kind = BOSS.filter(b => S.bossKind === "secret" ? b.x : !b.x), list = kind.filter(b => S.future || b.st <= S.stage).sort((a, b) => a.st - b.st);
+    const card = b => `
+      <details class="card" id="card-${b.id}"><summary><span class="g"><b>${b.n}</b><small>${b.w}</small></span></summary>
         <div class="in"><p>${b.m ? `<span class="dim">Magie :</span> ${b.m}<br>` : ""}<span class="dim">Récompense :</span> ${b.r}</p>
         <ul>${b.s.map(x => `<li>${x}</li>`).join("")}</ul>${ext(b.url, "Page illustrée du combat ↗")}
-        ${tick(b.id, "Vaincu")}</div></details>`).join("");
-  },
-
-  synth() {
-    const tabs = chips("synthKind", [["recipes", "Recettes"], ["need", "À réunir"], ["farm", "Où trouver"]]);
-    if (S.synthKind === "farm") return tabs + `<p class="note">Ils n'apparaissent pas à chaque passage : quitte la zone et reviens. ${ext(FARM_URL, "Fiches illustrées ↗")}</p>` + FARM.map(f => `
-      <details class="card"><summary><span class="g"><b>${f.n}</b><small>${f.g}</small></span></summary><div class="in"><p class="dim">${f.w}</p><p>${f.h}</p>
-      ${f.tab ? `<table><tr><th>Mime</th><th>Sort</th></tr>${f.tab.map(r => `<tr><td>${r[0]}</td><td><b>${r[1]}</b></td></tr>`).join("")}</table>` : ""}</div></details>`).join("");
-    if (S.synthKind === "need") {
-      /* Liste de courses : additionne les ingrédients des recettes non cochées */
-      const sum = {};
-      SYNTH.forEach(l => l.items.filter(r => !done(r[2])).forEach(r => r[1].split(", ").forEach(p => {
-        const m = p.match(/^(.+?) (\d+)/); sum[m[1]] = (sum[m[1]] || 0) + Number(m[2]);
-      })));
-      const rows = Object.entries(sum).sort((a, b) => a[0].localeCompare(b[0], "fr"));
-      return tabs + `<p class="note">Total pour fabriquer une fois chaque objet pas encore coché. Mithril et Matière noire peuvent aussi être synthétisés.</p>
-        <div class="card in"><table><tr><th>Ingrédient</th><th>Reste</th></tr>${rows.map(r => `<tr><td>${r[0]}</td><td class="n">${r[1]}</td></tr>`).join("")}</table></div>`;
-    }
-    return tabs + `<p class="note">Fabrique les 30 premiers objets une fois chacun pour débloquer Ultima. (*) Quantité qui diffère selon les sources : fie-toi à l'écran du Mog.</p>`
-      + SYNTH.map((l, i) => `<div class="sec"><h2>${l.l}</h2><small>${l.c}</small></div><div class="card list">${l.items.map(r => tick(r[2], r[0], r[1].replace(/ (?=\d|\()/g, "\u00a0"))).join("")}</div>`).join("");
+        ${tick(b.id, "Vaincu")}</div></details>`;
+    const beat = list.filter(b => done(b.id)), left = list.filter(b => !done(b.id));
+    return chips("bossKind", [["story", "Histoire"], ["secret", "Secrets"]]) + left.map(card).join("")
+      + (left.length ? "" : `<p class="note">${list.length ? "Tous battus à cette étape." : "Aucun pour l'instant : ils s'ouvrent à la Fin du Monde."}</p>`)
+      + (beat.length ? `<details class="fold"><summary>Déjà vaincus (${beat.length})</summary>${beat.map(card).join("")}</details>` : "")
+      + (kind.length > list.length || S.future ? `<div class="chips">${toggle("future", "Montrer la suite (spoilers)")}</div>` : "");
   },
 
   gear() {
-    const best = KEYS.filter(k => k[5] <= S.stage)[0];
-    const sign = n => n > 0 ? "+" + n : n < 0 ? "−" + -n : "0";
-    const rows = KEYS.filter(k => S.future || k[5] <= S.stage);
-    return where() + `<div class="chips">${toggle("future", "Montrer la suite (spoilers)")}</div><p class="note"><b>La plus forte à ta portée : ${best[0]}</b> (attaque +${best[1]}, MP ${sign(best[2])}).<br><span class="dim">${best[4]}</span></p>
-      <div class="card in"><table><tr><th>Keyblade</th><th>Att.</th><th>MP</th><th>Portée</th></tr>${rows.map(k => `<tr${k[5] > S.stage ? ' class="dim"' : ""}><td><b>${k[0]}</b><br><span class="dim">${k[4]}</span></td><td class="n">+${k[1]}</td><td class="n">${sign(k[2])}</td><td>${k[3]}</td></tr>`).join("")}</table></div>`
-      + TIPS.map(t => `<p class="note"><b>${t[0]}</b><br>${t[1]}</p>`).join("");
+    const tabs = chips("gearKind", [["key", "Keyblades"], ["staff", "Donald"], ["shield", "Dingo"], ["acc", "Accessoires"], ["synth", "Synthèse"], ["tips", "Conseils"]]);
+    if (S.gearKind === "tips") return tabs + TIPS.map(t => `<p class="note"><b>${t[0]}</b><br>${t[1]}</p>`).join("");
+    if (S.gearKind === "synth") return tabs + synth();
+    const all = FINDS.filter(i => i.k === S.gearKind), seen = all.filter(i => S.future || i.st <= S.stage);
+    let h = tabs;
+    if (S.gearKind === "key") {
+      const best = BLADES.filter(k => done(k.id))[0], up = BLADES.slice(0, BLADES.indexOf(best)).filter(k => k.st <= S.stage)[0];
+      h += `<p class="note"><b>Ta meilleure : ${best.t}</b> (${best.s}).${up ? `<br><b>À ta portée : ${up.t}</b> (${up.s}). <span class="dim">${up.d}</span>` : ""}</p>`;
+    }
+    if (S.gearKind === "acc") h += `<p class="note">Seulement ceux qui ne s'achètent pas et ne se fabriquent pas. Les meilleurs à fabriquer sont dans Synthèse.</p>`;
+    const part = (t, l) => l.length ? `<div class="sec"><h2>${t}</h2><small>${count(l)}/${l.length}</small></div><div class="card list">${l.map(i => tick(i.id, i.t, `<i>${i.s}</i><br>${i.shop ? "" : i.w + ". "}${i.d}${lateOf(i)}`)).join("")}</div>` : "";
+    const mine = seen.filter(i => !i.base);
+    h += part("À trouver", mine.filter(i => !i.shop)) + part("Boutique d'objets, Ville de Traverse", mine.filter(i => i.shop));
+    return h + (all.some(i => i.st > S.stage) ? `<div class="chips">${toggle("future", "Montrer la suite (spoilers)")}</div>` : "");
   }
 };
 
+/* Recherche sans accents ni majuscules, sur tout le guide ; sinon filtres habituels */
+const norm = s => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/œ/g, "oe").replace(/’/g, "'");
+const INDEX = [...FINDS.filter(i => !i.base), ...BOSS.map(b => ({ ...b, k: "boss", t: b.n, d: b.r }))].map(i => [norm([i.t, i.w, i.d, i.s && !Array.isArray(i.s) ? i.s : "", KINDS[i.k] || "boss", i.c ? COLORS[i.c] : ""].join(" ")), i]);
+function results(q) {
+  const words = norm(q).split(/\s+/).filter(Boolean);
+  if (words.length) {
+    const hit = INDEX.filter(([t]) => words.every(w => t.includes(w))).map(x => x[1]).filter(i => S.future || i.k !== "boss" || i.st <= S.stage);
+    return hit.length ? `<p class="dim">${hit.length} résultat${hit.length > 1 ? "s" : ""}, tout le jeu compris</p><div class="card list">${hit.slice(0, 60).map(i => i.k === "boss"
+      ? `<button class="world" data-boss="${i.id}"><span><small>Boss, ${i.w}</small><b>${i.t}</b></span><strong>›</strong></button>` : row({ ...i, d: `<i>${i.w}</i>. ${i.d}` })).join("")}</div>`
+      : `<p class="note">Rien trouvé. Essaie un mot plus court.</p>`;
+  }
+  /* Un type choisi montre aussi ce qui arrive tout seul (rapports, armes de boss…) */
+  const list = FINDS.filter(i => !i.base && !i.shop && (S.kind === "all" ? hunt(i) : i.k === S.kind) && (S.world === "all" || i.w === S.world) && (!S.now || reachable(i)) && (!S.hide || !done(i.id)));
+  let h = "";
+  if (S.kind === "card") h += `<p class="note"><b>À glisser dans la boîte aux lettres rouge du Premier Quartier.</b> Seul le total compte : ${CARD_REWARDS}.</p>`;
+  if (S.kind === "dalm") { const p = count(FINDS.filter(i => i.k === "dalm")) * 3, n = DALM_REWARDS.find(r => r[0] > p); h += `<p class="note"><b>${p} Dalmatiens sur 99.</b> ${n ? `À ${n[0]} : ${n[1]}.` : "Tous retrouvés !"} Vérifie les numéros dans le Carnet de Jiminy.</p>`; }
+  if (S.kind === "page" || S.kind === "game") h += `<p class="note">Les Pages ouvrent la Forêt une par une. ${ext(KHD + "quetes-foret-des-reves-bleus.html", "Forêt des Rêves Bleus illustrée ↗")}</p>`;
+  if (!list.length) return h + `<p class="note">Rien à afficher ici.${S.hide || S.now ? " Tout est trouvé, ou se débloque plus tard." : ""}</p>`;
+  return h + WORLDS.map(w => {
+    const g = list.filter(i => i.w === w);
+    return g.length ? `<div class="sec"><h2>${w}</h2><button class="link" data-all="${w}">Tout cocher</button><button class="btn small" data-tour="${w}">Tournée</button></div><div class="card list" data-group="${w}">${g.map(row).join("")}</div>` : "";
+  }).join("");
+}
+
+function synth() {
+  const tabs = chips("synthKind", [["recipes", "Recettes"], ["need", "À réunir"], ["farm", "Où trouver"]], "sub");
+  if (S.synthKind === "farm") return tabs + `<p class="note">Ils n'apparaissent pas à chaque passage : quitte la zone et reviens. ${ext(FARM_URL, "Fiches illustrées ↗")}</p>` + FARM.map(f => `
+    <details class="card"><summary><span class="g"><b>${f.n}</b><small>${f.g}</small></span></summary><div class="in"><p class="dim">${f.w}</p><p>${f.h}</p>
+    ${f.tab ? `<table><tr><th>Mime</th><th>Sort</th></tr>${f.tab.map(r => `<tr><td>${r[0]}</td><td><b>${r[1]}</b></td></tr>`).join("")}</table>` : ""}</div></details>`).join("");
+  if (S.synthKind === "need") {
+    /* Liste de courses : additionne les ingrédients des recettes non cochées */
+    const sum = {};
+    SYNTH.forEach(l => l.items.filter(r => !done(r[2])).forEach(r => r[1].split(", ").forEach(p => {
+      const m = p.match(/^(.+?) (\d+)/); sum[m[1]] = (sum[m[1]] || 0) + Number(m[2]);
+    })));
+    const rows = Object.entries(sum).sort((a, b) => a[0].localeCompare(b[0], "fr"));
+    return tabs + `<p class="note">Total pour fabriquer une fois chaque objet pas encore coché. Mithril et Matière noire peuvent aussi être synthétisés.</p>
+      <div class="card in"><table><tr><th>Ingrédient</th><th>Reste</th></tr>${rows.map(r => `<tr><td>${r[0]}</td><td class="n">${r[1]}</td></tr>`).join("")}</table></div>`;
+  }
+  return tabs + `<p class="note">Fabrique les 30 premiers objets une fois chacun pour débloquer Ultima. (*) Quantité qui diffère selon les sources : fie-toi à l'écran du Mog.</p>`
+    + SYNTH.map(l => `<div class="sec"><h2>${l.l}</h2><small>${l.c}</small></div><div class="card list">${l.items.map(r => tick(r[2], r[0], r[1].replace(/ (?=\d|\()/g, "\u00a0"))).join("")}</div>`).join("");
+}
+
+const TITLES = { home: "Maintenant", story: "Histoire", find: "Trouver", boss: "Boss", gear: "Équipement" };
 function render(top) {
-  $("app").innerHTML = (VIEWS[S.tab] || VIEWS.story)();
+  if (!VIEWS[S.tab]) S.tab = "home";
+  $("app").innerHTML = VIEWS[S.tab](); $("title").textContent = TITLES[S.tab];
   document.querySelectorAll("nav button").forEach(b => b.dataset.tab === S.tab ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current"));
-  /* Ramène la puce active dans le champ visible */
   document.querySelectorAll(".chips .chip[data-set][aria-pressed=true]").forEach(c => { c.parentNode.scrollLeft = c.offsetLeft - 60; });
   progress();
-  if (top) scrollTo(0, 0);
+  if (top) { scrollTo(0, 0); bars(true); }
 }
 function progress() {
-  const p = Math.round(ALL.filter(done).length / ALL.length * 100);
+  const p = Math.floor(ALL.filter(done).length / ALL.length * 100);
   $("fill").style.width = p + "%"; $("pct").textContent = p + " %";
 }
 
-/* ---------- Interactions ---------------------------------------------------- */
-function setDone(id, v) { if (v) S.done[id] = 1; else delete S.done[id]; }
-
-$("app").addEventListener("click", e => {
-  const el = e.target.closest("[data-tick],[data-set],[data-flip],[data-all],[data-view],[data-catch]");
+/* ---------- Clics --------------------------------------------------------------- */
+/* Applique un changement groupé avec « Annuler » */
+function bulk(msg, fn) {
+  const before = { ...S.done }; fn(); save(); render();
+  toast(msg, "Annuler", () => { S.done = before; save(); render(); });
+}
+function onClick(e) {
+  const el = e.target.closest("[data-tick],[data-set],[data-flip],[data-all],[data-view],[data-catch],[data-step],[data-boss],[data-go],[data-goto],[data-tour],[data-open],[data-reset],[data-stage-next]");
   if (!el) return;
   const d = el.dataset;
   if (d.tick) {
-    /* On met à jour la ligne sans tout redessiner : la page ne saute pas */
+    /* On met à jour sur place sans tout redessiner : la page ne saute pas */
     setDone(d.tick, !done(d.tick)); save();
-    el.setAttribute("aria-checked", done(d.tick));
-    const sec = STORY.find(s => s.items.some(i => i.id === d.tick));
-    if (sec) document.querySelector(`[data-count="${sec.id}"]`).textContent = `${count(sec.items)}/${sec.items.length}`;
-    if (S.tab === "find") {
-      const w = FINDS.find(i => i.id === d.tick).w;
-      const boxes = [...document.querySelectorAll(".sec")].find(s => s.querySelector("[data-wcount]").dataset.wcount === w);
-      let n = 0, ok = 0;
-      for (let x = boxes.nextElementSibling; x && x.matches("article"); x = x.nextElementSibling) { n++; ok += x.querySelector(".tick").getAttribute("aria-checked") === "true"; }
-      boxes.querySelector("[data-wcount]").textContent = `${ok}/${n}`;
-    }
+    document.querySelectorAll("[data-tick]").forEach(t => t.setAttribute("aria-checked", done(t.dataset.tick)));
+    document.querySelectorAll("[data-count]").forEach(c => { const s = STORY.find(x => x.id === c.dataset.count); c.textContent = `${count(s.items)}/${s.items.length}`; });
     progress();
-  } else if (d.set) { S[d.set] = d.val; save(); render(); }
-  else if (d.flip) { S[d.flip] = !S[d.flip]; save(); render(); }
-  else if (d.all) {
-    /* Coche seulement ce qui est affiché dans ce monde, avec annulation possible */
-    const before = { ...S.done };
-    const head = el.closest(".sec");
-    for (let x = head.nextElementSibling; x && x.matches("article"); x = x.nextElementSibling) setDone(x.querySelector(".tick").dataset.tick, true);
-    save(); render();
-    toast(`${d.all} : tout est coché.`, "Annuler", () => { S.done = before; save(); render(); });
-  } else if ("catch" in d) {
-    const before = { ...S.done };
-    backlog().forEach(i => setDone(i.id, true)); save(); render();
-    toast("Histoire et boss précédents cochés.", "Annuler", () => { S.done = before; save(); render(); });
-  } else if (d.view) openView(d.view, Number(d.n));
-});
+  } else if (d.set) { S[d.set] = d.val; save(); render(); if (el.closest("#filters")) drawFilters(); }
+  else if (d.flip) { S[d.flip] = !S[d.flip]; save(); render(); if (el.closest("#filters")) drawFilters(); }
+  else if (d.step) bulk("Étape cochée.", () => setDone(d.step, true));
+  else if ("catch" in d) bulk("Histoire et boss précédents cochés.", () => backlog().forEach(i => setDone(i.id, true)));
+  /* Coche seulement ce qui est affiché dans ce monde */
+  else if (d.all) bulk(`${d.all} : tout est coché.`, () => document.querySelectorAll(`[data-group="${d.all}"] [data-tick]`).forEach(t => setDone(t.dataset.tick, true)));
+  else if ("stageNext" in d) { S.stage++; save(); render(true); }
+  else if ("reset" in d) { Object.assign(S, { kind: "all", world: "all", now: true, hide: true }); save(); render(); }
+  else if (d.go) { S.tab = d.go; save(); render(true); }
+  else if (d.goto) {
+    const [t, k] = d.goto.split(":"); S.tab = t;
+    if (t === "find") Object.assign(S, { kind: k, world: "all", now: false, hide: false }); else S[t === "gear" ? "gearKind" : "bossKind"] = k;
+    save(); render(true);
+  } else if (d.boss) {
+    const b = BY_ID.get(d.boss); S.tab = "boss"; S.bossKind = b.x ? "secret" : "story"; save(); render(true);
+    const c = $("card-" + d.boss); if (c) { const f = c.closest(".fold"); if (f) f.open = true; c.open = true; c.scrollIntoView({ block: "start" }); }
+  } else if (d.tour) openTour(d.tour);
+  else if (d.open) { drawFilters(); show($(d.open)); }
+  else if (d.view) openView(BY_ID.get(d.view), Number(d.n || 0));
+}
+$("app").addEventListener("click", onClick);
+$("filters").addEventListener("click", onClick);
+$("app").addEventListener("input", e => { if (e.target.id === "q") $("res").innerHTML = results(e.target.value); });
 $("app").addEventListener("change", e => { if (e.target.matches("[data-stage]")) { S.stage = Number(e.target.value); save(); render(); } });
-document.querySelector("nav").addEventListener("click", e => { const b = e.target.closest("button"); if (b) { S.tab = b.dataset.tab; save(); render(true); } });
+document.querySelector("nav").addEventListener("click", e => { const b = e.target.closest("button"); if (b) { $("toast").hidden = true; S.tab = b.dataset.tab; save(); render(true); } });
+
+function drawFilters() {
+  $("fbody").innerHTML = `<h3>Afficher</h3><div class="wrap">${toggle("now", "Faisable maintenant")}${toggle("hide", "Masquer les trouvés")}</div>
+    <h3>Type</h3>${chips("kind", [["all", "Tout"], ...Object.entries(PLURAL)], "wrap")}<h3>Monde</h3>${chips("world", [["all", "Tous"], ...WORLDS.map(w => [w, w])], "wrap")}`;
+}
 
 /* Capture introuvable (hors ligne ou retirée du site) : message clair à la place.
    L'événement « error » ne remonte pas, d'où l'écoute en phase de capture. */
-$("app").addEventListener("error", e => {
+document.addEventListener("error", e => {
   if (e.target.tagName !== "IMG") return;
   const b = e.target.parentNode;
-  b.classList.add("ko"); b.textContent = "Capture indisponible. Hors ligne ? Télécharge-les depuis les réglages.";
-  b.removeAttribute("data-view");
+  if (b.matches(".thumb")) { b.classList.add("ko"); e.target.remove(); }
+  else if (b.matches(".slide")) { b.classList.add("ko"); b.textContent = "Capture indisponible. Hors ligne ? Télécharge-les depuis les réglages."; }
 }, true);
 
-/* ---------- Visionneuse (le bouton Retour d'Android la ferme) --------------- */
+/* ---------- Fenêtres : le bouton Retour ferme toujours celle du dessus ----------- */
+const stack = [];
+function show(d) { d.showModal(); stack.push(d); history.pushState({ d: stack.length }, ""); }
+const hide = () => { if (stack.length) history.back(); };
+addEventListener("popstate", () => { const d = stack.pop(); if (d) { d.close(); if (d === $("tour")) endTour(); } });
+document.querySelectorAll("dialog").forEach(d => {
+  d.addEventListener("cancel", e => { e.preventDefault(); hide(); });       // touche Échap
+  d.addEventListener("click", e => { if (e.target === d && d.id !== "view" && d.id !== "tour" || e.target.closest("[data-close]")) hide(); });
+});
+if (history.state?.d) history.replaceState(null, "");                       // page rechargée avec une fenêtre ouverte
+
+/* ---------- Visionneuse ------------------------------------------------------------ */
 let V = null;
-function openView(id, n) { V = { it: FINDS.find(i => i.id === id), n }; drawView(); $("view").showModal(); history.pushState({ v: 1 }, ""); }
+function openView(it, n) { V = { it, n }; drawView(); show($("view")); }
 function drawView() {
   const { it, n } = V, many = it.img.length > 1;
   $("vimg").src = it.img[n]; $("vimg").alt = it.t;
@@ -220,24 +318,85 @@ function drawView() {
 }
 $("vprev").onclick = () => { V.n--; drawView(); };
 $("vnext").onclick = () => { V.n++; drawView(); };
-$("vclose").onclick = $("vimg").onclick = () => $("view").close();
-$("view").addEventListener("close", () => { if (history.state?.v) history.back(); });
-addEventListener("popstate", () => { if ($("view").open) $("view").close(); });
 
-/* ---------- Message temporaire ---------------------------------------------- */
+/* ---------- Tournée : une fiche à la fois, écran allumé ------------------------------ */
+let R = null, lock = null;
+async function awake() { try { lock = await navigator.wakeLock?.request("screen"); } catch { /* refusé ou batterie faible : sans gravité */ } }
+document.addEventListener("visibilitychange", () => { if (R && document.visibilityState === "visible") awake(); });   // Android le coupe quand on change d'appli
+function openTour(w) {
+  R = { w, list: todo(w), n: 0 }; awake(); drawTour();
+  if (!$("tour").open) show($("tour"));
+}
+function endTour() { R = null; lock?.release().catch(() => {}); lock = null; render(); bars(true); }
+function drawTour() {
+  const { w, list, n } = R, i = list[n];
+  $("tname").textContent = w; $("tnum").textContent = i ? `${n + 1}/${list.length}` : "";
+  $("tfill").style.width = (list.length ? n / list.length * 100 : 100) + "%";
+  $("tprev").disabled = n === 0; $("tskip").hidden = $("tdone").hidden = !i;
+  if (!i) {
+    const left = todo(w).length, other = WORLDS.filter(x => x !== w).map(x => [x, todo(x).length]).filter(x => x[1]);
+    $("tbody").innerHTML = `<div class="end"><h2>${left ? "Tour terminé" : w + " : tout est pris"}</h2><p class="dim">${left ? `Il t'en reste ${left} ici, passés pour l'instant.` : "À cette étape de l'histoire."}</p>
+      ${left ? `<button class="btn main" data-w="${w}">Revoir ceux que j'ai passés</button>` : ""}${other.slice(0, 3).map(o => `<button class="btn" data-w="${o[0]}">${o[0]} (${o[1]})</button>`).join("")}<button class="btn" data-close>Fermer</button></div>`;
+    return;
+  }
+  const ok = done(i.id), guide = i.url || (!i.img && STORY.filter(s => s.w.startsWith(w) && s.st <= S.stage).at(-1)?.url);
+  $("tbody").innerHTML = (i.img ? `<div class="slides">${i.img.map((s, x) => `<div class="slide" data-n="${x}">${img(s, `${i.t}, étape ${x + 1}`)}${i.img.length > 1 ? `<em>Étape ${x + 1}/${i.img.length}</em>` : ""}</div>`).join("")}</div>` : "")
+    + `<div class="txt">${kindOf(i)}<h2>${i.t}</h2>${i.s ? `<p><i>${i.s}</i></p>` : ""}<p>${i.d}</p>${guide ? ext(guide, "Soluce illustrée ↗") : ""}</div>`;
+  $("tbody").scrollTop = 0;
+  $("tdone").textContent = ok ? "Déjà coché, décocher" : "Trouvé ✓";
+  const nx = list[n + 1]?.img?.[0]; if (nx) { const p = new Image(); p.referrerPolicy = "no-referrer"; p.src = nx; }   // la capture suivante arrive sans attente
+}
+$("tbody").addEventListener("click", e => {
+  const b = e.target.closest("[data-w]"), s = e.target.closest(".slide:not(.ko)");
+  if (b) openTour(b.dataset.w); else if (s) openView(R.list[R.n], Number(s.dataset.n));
+});
+$("tprev").onclick = () => { R.n--; drawTour(); };
+$("tskip").onclick = () => { R.n++; drawTour(); };
+$("tdone").onclick = () => {
+  const id = R.list[R.n].id, was = done(id);
+  setDone(id, !was); save();
+  if (!was) { R.n++; navigator.vibrate?.(20); }
+  drawTour();
+};
+
+/* ---------- Message temporaire ------------------------------------------------------- */
 let timer;
 function toast(msg, action, fn) {
   const t = $("toast"); t.textContent = msg;
   if (action) { const b = document.createElement("button"); b.textContent = action; b.onclick = () => { t.hidden = true; fn(); }; t.append(b); }
-  t.hidden = false; clearTimeout(timer); timer = setTimeout(() => { t.hidden = true; }, action ? 7000 : 3000);
+  t.hidden = false; clearTimeout(timer); timer = setTimeout(() => { t.hidden = true; }, action ? 6000 : 3000);
 }
 
-/* ---------- Réglages : sauvegarde -------------------------------------------- */
-$("gear").onclick = () => $("set").showModal();
-$("setclose").onclick = () => $("set").close();
-$("set").addEventListener("click", e => { if (e.target === $("set")) $("set").close(); });
+/* ---------- Barres : cachées en descendant, de retour dès qu'on remonte --------------- */
+let lastY = 0;
+const bars = on => document.body.classList.toggle("bare", !on);
+addEventListener("scroll", () => {
+  const y = Math.max(0, scrollY), end = innerHeight + y >= document.documentElement.scrollHeight - 40;
+  if (y < 60 || end) bars(true); else if (Math.abs(y - lastY) > 8) bars(y < lastY);
+  if (Math.abs(y - lastY) > 8 || y < 60) lastY = y;
+}, { passive: true });
+document.addEventListener("focusin", e => { if (e.target.closest("header,nav")) bars(true); });
+
+/* En plein écran, Android cache l'heure : on la remet dans l'en-tête */
+const full = matchMedia("(display-mode: fullscreen)");
+const clock = () => { $("clock").hidden = !full.matches; $("clock").textContent = new Date().toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }); };
+clock(); setInterval(clock, 15000); full.addEventListener("change", clock);
+
+/* ---------- Installation et partage ----------------------------------------------------- */
+let ask = null;
+addEventListener("beforeinstallprompt", e => { e.preventDefault(); ask = e; $("install").hidden = false; });
+addEventListener("appinstalled", () => { ask = null; $("install").hidden = true; });
+$("install").onclick = async () => { if (ask) { ask.prompt(); await ask.userChoice; ask = null; $("install").hidden = true; } };
+if (full.matches || matchMedia("(display-mode: standalone)").matches || navigator.standalone) $("howto").hidden = true;
+$("share").onclick = async () => {
+  const url = location.origin + location.pathname;
+  try { if (navigator.share) await navigator.share({ title: document.title, url }); else { await navigator.clipboard.writeText(url); $("share").textContent = "Lien copié"; } } catch { /* partage annulé */ }
+};
+
+/* ---------- Réglages : sauvegarde --------------------------------------------------------- */
+$("gear").onclick = () => show($("set"));
 $("exp").onclick = async () => {
-  const txt = JSON.stringify({ kh15: 3, done: Object.keys(S.done), stage: S.stage, jaune: S.jaune });
+  const txt = JSON.stringify({ kh15: 4, done: Object.keys(S.done), stage: S.stage });
   $("imp").value = txt;
   try { await navigator.clipboard.writeText(txt); $("exp").textContent = "Copié"; } catch { $("imp").select(); $("exp").textContent = "Copie le texte ci-dessous"; }
   setTimeout(() => { $("exp").textContent = "Copier ma progression"; }, 2500);
@@ -245,19 +404,14 @@ $("exp").onclick = async () => {
 $("doimp").onclick = () => {
   try {
     const o = JSON.parse($("imp").value);
-    if (![2, 3].includes(o.kh15) || !Array.isArray(o.done)) throw 0;   // refuse tout autre format
-    if (o.kh15 === 2) o.stage += 8;                                    // ancien export, qui commençait à Atlantica
-    S.done = Object.fromEntries(o.done.filter(i => KNOWN.has(i)).map(i => [i, 1]));
-    S.stage = STAGES[o.stage] ? o.stage : 0; S.jaune = !!o.jaune;
-    save(); render(); $("set").close(); toast("Progression importée.");
+    if (![2, 3, 4].includes(o.kh15) || !Array.isArray(o.done)) throw 0;     // refuse tout autre format
+    load({ v: o.kh15 === 2 ? 0 : o.kh15, stage: o.stage, jaune: o.jaune, done: Object.fromEntries(o.done.map(i => [i, 1])) });
+    save(); render(); hide(); toast("Progression importée.");
   } catch { $("doimp").textContent = "Texte non reconnu"; setTimeout(() => { $("doimp").textContent = "Importer"; }, 2500); }
 };
-$("rst").onclick = () => {
-  const before = S.done; S.done = {}; save(); render(); $("set").close();
-  toast("Progression effacée.", "Annuler", () => { S.done = before; save(); render(); });
-};
+$("rst").onclick = () => { hide(); bulk("Progression effacée.", () => { S.done = {}; }); };
 
-/* ---------- Hors ligne -------------------------------------------------------- */
+/* ---------- Hors ligne ------------------------------------------------------------------------ */
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
 /* Charge chaque capture une par une ; le service worker les met en cache au passage.
    Volontairement séquentiel, pour ménager le site qui les héberge. */

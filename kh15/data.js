@@ -7,7 +7,7 @@
    - Destiny Islands (EN): emplacements et captures d'écran fléchées
 
    Champ `st` = étape de l'histoire à partir de laquelle l'objet est accessible.
-   Il correspond à l'index dans STAGES. `y: 1` = Marque Trio jaune requise en plus.
+   Il correspond à l'index dans STAGES. `y: 1` = Coupe Hercule (c3) requise en plus.
    ========================================================================== */
 
 /* Étape = monde en cours. Un objet gagné en terminant un monde compte pour l'étape suivante.
@@ -184,17 +184,23 @@ const PAGES = [
   { id: "p5", st: 9, t: "Ville d'Halloween", d: "Laboratoire du Dr Finkelstein : examine la bibliothèque." }
 ];
 const COLISEE = [
-  { id: "c1", st: 6, t: "Coupe Philoctète", d: "Normal : Gravité. Seul : Combo. Temps limité : Boost Tech." },
-  { id: "c2", st: 8, t: "Coupe Pégase", d: "Normal : Diskobolos. Seul : Orichalque. Temps limité : Matière noire." },
-  { id: "c3", st: 11, t: "Coupe Hercule", d: "Normal : Targe d'Hercule et Marques Trio jaunes. Seul : Coups critiques. Temps limité : Break Gravité. Cloud vaincu : Chocobo d'acier." },
-  { id: "c4", st: 11, t: "Coffre du Hall : Âme de héros", d: "S'ouvre après les trois premières coupes. Attaque +10 : ta meilleure Keyblade pour la Forteresse." },
-  { id: "c5", st: 13, t: "Coupe Hadès (49 rangs)", d: "Normal : Trinité. Seul : Save the Queen. Temps limité : Save the King. En route : Glacier X, Foudre X, Gravité X et Lionheart." }
+  { id: "c1", st: 6, t: "Coupe Philoctète", d: "Donne Gravité." },
+  { id: "c1s", st: 6, t: "Coupe Philoctète, en solo", d: "Donne Combo." },
+  { id: "c1t", st: 6, t: "Coupe Philoctète, temps limité", d: "Donne Boost Tech." },
+  { id: "c2", st: 8, t: "Coupe Pégase", d: "Donne Diskobolos." },
+  { id: "c2s", st: 8, t: "Coupe Pégase, en solo", d: "Donne un Orichalque." },
+  { id: "c2t", st: 8, t: "Coupe Pégase, temps limité", d: "Donne une Matière noire." },
+  { id: "c3", st: 11, t: "Coupe Hercule", d: "Donne la Targe d'Hercule et les Marques Trio jaunes. Cloud laisse la Keyblade Chocobo d'acier." },
+  { id: "c3s", st: 11, t: "Coupe Hercule, en solo", d: "Donne Coups critiques." },
+  { id: "c3t", st: 11, t: "Coupe Hercule, temps limité", d: "Donne Break Gravité." },
+  { id: "c4", st: 11, t: "Coffre du Hall : Âme de héros", d: "S'ouvre après les coupes Philoctète, Pégase et Hercule. Attaque +10 : ta meilleure Keyblade pour la Forteresse." },
+  { id: "c5", st: 13, t: "Coupe Hadès (49 rangs)", d: "Donne Trinité. En route : Bouclier Genji, Glacier X, Foudre X, Lionheart, Gravité X et le Rapport 8." },
+  { id: "c5s", st: 13, t: "Coupe Hadès, en solo", d: "Donne Save the Queen (Donald)." },
+  { id: "c5t", st: 13, t: "Coupe Hadès, temps limité", d: "Donne Save the King (Dingo)." }
 ];
 
 /* ---------------------------------------------------------------------------
-   3 bis. CARTES POSTALES, INVOCATIONS, COFFRES
-   Coffres : ceux que décrit la soluce KHDestiny, de la Ville de Traverse à Monstro.
-   Le jeu n'en tient pas le compte : ils ne pèsent pas dans le Carnet de Jiminy.
+   3 bis. CARTES POSTALES ET INVOCATIONS
    ------------------------------------------------------------------------- */
 const CARDS = [
   { id: "e01", n: "1", st: 1, t: "Boutique d'objets", d: "Frappe le ventilateur du plafond.", img: [P("02-kh-final-mix-first-district-1")] },
@@ -211,91 +217,64 @@ const CARD_REWARDS = "1 Pavillon, 2 Bout de mithril, 3 Mégapotion, 4 Mégaéthe
 
 const SUMMONS = [
   { id: "v1", st: 5, w: "Ville de Traverse", t: "Simba", d: "Léon te donne l'Orbe de la terre dans la Grotte Secrète. Apporte-la à la Bonne Fée, chez Merlin." },
-  { id: "v2", st: 6, w: "Agrabah", t: "Génie", d: "Automatique, à la fin d'Agrabah." },
-  { id: "v3", st: 6, w: "Ville de Traverse", t: "Bambi", d: "L'Orbe de la nature se gagne dans la Forêt des Rêves Bleus (le livre de Merlin), avec les Pages déchirées. Puis Bonne Fée." },
+  { id: "v2", by: "a708", st: 6, w: "Agrabah", t: "Génie", d: "Automatique, à la fin d'Agrabah." },
+  { id: "v3", by: "f2", st: 6, w: "Forêt des Rêves Bleus", t: "Bambi", d: "L'Orbe de la nature se gagne dans la Forêt des Rêves Bleus (le livre de Merlin), avec les Pages déchirées. Puis Bonne Fée." },
   { id: "v4", st: 7, w: "Monstro", t: "Dumbo", d: "Orbe de l'eau dans un coffre de la Bouche, une fois l'eau baissée. Puis Bonne Fée." },
-  { id: "v5", st: 10, w: "Pays Imaginaire", t: "Clochette", d: "Automatique, à la fin du monde." },
+  { id: "v5", by: "s305", st: 10, w: "Pays Imaginaire", t: "Clochette", d: "Automatique, à la fin du monde." },
   { id: "v6", st: 12, w: "Ville de Traverse", t: "Mushu", d: "Orbe de feu laissée par le Dragon de la Forteresse. Puis Bonne Fée." }
 ];
 
-const CHESTS = [
-  { w: "Ville de Traverse", items: [
-    { id: "h01", st: 1, t: "Bout de mithril", d: "Joaillerie, en haut de l'armoire." },
-    { id: "h02", st: 1, t: "Élixir", d: "Hôtel, Chambre verte. Réponds « Pas encore » à Léon pour avoir le temps d'ouvrir." },
-    { id: "h03", st: 1, t: "Mithril", d: "Hôtel, Chambre verte. Frappe le mécanisme de l'horloge, au-dessus de la porte, jusqu'à trois sonneries." },
-    { id: "h04", st: 1, t: "Jolie pierre", d: "Hôtel, Chambre rouge." },
-    { id: "h05", st: 1, t: "Potions et Jolie pierre", d: "Ruelle, derrière la Maison des Dalmatiens." },
-    { id: "h06", st: 2, t: "Mégapotion et Bout de mithril", d: "Porte nord de la Salle des Machines, puis échelle : un coffre sur la façade, l'autre sur les toits." },
-    { id: "h07", st: 3, t: "Bonus Défense", d: "Éteins avec Glacier les quatre lampes devant la boutique du Premier Quartier." },
-    { id: "h08", st: 6, t: "Bloc Comète", d: "Passe voir Cid dans sa nouvelle boutique, derrière la Joaillerie." },
-    { id: "h09", st: 7, t: "Bout de mithril", d: "Atelier des Mogs, l'autre coffre à côté des Dalmatiens 7-9." }
-  ]},
-  { w: "Pays des Merveilles", items: [
-    { id: "h11", st: 2, t: "Pavillon, puis Mégapotion", d: "Terrier du Lapin : élimine tous les ennemis une fois avant le procès, une fois après." },
-    { id: "h12", st: 2, t: "Bloc Scan", d: "Forêt des lotus, sur un nénuphar en hauteur, au fond. Saute au dernier moment." },
-    { id: "h13", st: 2, t: "Bloc Foudre +", d: "Hauteurs du Jardin royal, à gauche de la sortie de la Pièce mystérieuse renversée." },
-    { id: "h14", st: 2, t: "Bloc Météore", d: "Pièce mystérieuse renversée : ouvre le robinet, puis entre dans le pot. Tu ressors face au coffre." },
-    { id: "h15", st: 2, t: "Bonus Défense", d: "Pièce mystérieuse, par le trou de la cheminée grise : allume la lampe de gauche. Celle de droite fait apparaître le tableau vers la zone fermée." },
-    { id: "h16", st: 2, t: "Potion + et Bout de mithril", d: "Zone fermée derrière le tableau : une fleur jaune veut une Potion, l'autre un Élixir." },
-    { id: "h17", st: 2, t: "Bout de mithril", d: "Pièce mystérieuse accessible par le puits : coupe la corde de l'ours en peluche. Reviens ensuite, grand, dans la pièce normale et examine le livre." },
-    { id: "h18", st: 2, t: "Matière noire", d: "Balcon du Jardin privé. Dans la pièce normale, pousse l'ours tombé puis l'horloge pour y accéder." },
-    { id: "h19", st: 2, t: "Élixir, Éther, Potions", d: "Jardin privé : examine deux fois le panneau, puis assieds-toi sur chaque chaise. Attends d'avoir scellé la Serrure, deux chaises sont piégées avant." },
-    { id: "h20", st: 4, t: "Bloc Foudre +", d: "Forêt des lotus, petite zone à gauche en venant du Jardin royal : lance Foudre sur les clochettes du fond." }
-  ]},
-  { w: "Colisée de l'Olympe", items: [
-    { id: "h21", st: 3, t: "Mégapotion", d: "Cour, derrière les piliers à gauche de la porte." },
-    { id: "h22", st: 7, t: "Coffre des flammes, Glacier +", d: "Éteins tous les braseros de la cour avec Glacier +." },
-    { id: "h23", st: 13, t: "Ceinture de Shiva", d: "Même chose avec Glacier X, gagné en Coupe Hadès." }
-  ]},
-  { w: "Jungle Profonde", items: [
-    { id: "h24", st: 4, t: "Mégaéther", d: "Plates-formes au-dessus du point de sauvegarde, sous la cabane." },
-    { id: "h25", st: 4, t: "Bout de mithril", d: "Campement, dans la Tente." },
-    { id: "h26", st: 4, t: "Potion +", d: "Campement : lis les notes de cuisine, mets une Potion dans la marmite, puis Brasier. Un coup de Keyblade l'ouvre." },
-    { id: "h27", st: 4, t: "Deux Éthers", d: "Campement : lis les notes du labo, puis une Potion et Glacier sur la table de chimie." },
-    { id: "h28", st: 4, t: "Mithril", d: "Cime des arbres, au bout des lianes." },
-    { id: "h29", st: 4, t: "Mégapotion", d: "Marais aux hippopotames, piliers de gauche." },
-    { id: "h30", st: 4, t: "Bloc Météore", d: "Marais, pilier du côté opposé. Saute et frappe en l'air pour gagner en portée." },
-    { id: "h31", st: 4, t: "Mégapotion", d: "Filet sous la cabane." },
-    { id: "h32", st: 4, t: "Collier Carapace", d: "Toit de la cabane : tonneau de l'entrée, passerelle, échelle." },
-    { id: "h33", st: 4, t: "Mithril", d: "Barque suspendue près de la cabane. Saute et enchaîne trois ou quatre coups." },
-    { id: "h34", st: 4, t: "Mégapotion et Bout de mithril", d: "Falaise, en grimpant au bambou." },
-    { id: "h35", st: 4, t: "Bout de mithril, Mithril et Orichalque", d: "Grotte de la cascade, au fil de la montée." }
-  ]},
-  { w: "Agrabah", items: [
-    { id: "h36", st: 6, t: "Mégapotion", d: "Entrée de la ville, à gauche en arrivant." },
-    { id: "h37", st: 6, t: "Mégapotion", d: "Remise, près du point de sauvegarde." },
-    { id: "h38", st: 6, t: "Mégaéther", d: "Entrée de la ville, sur les caisses du fond." },
-    { id: "h39", st: 6, t: "Pavillon", d: "Hauteurs de l'Entrée, côté opposé. Traverse vite les volets, ils cèdent." },
-    { id: "h40", st: 6, t: "Mégapotion", d: "Ruelle, sur le bâtiment." },
-    { id: "h41", st: 6, t: "Mégaéther", d: "Rue principale, en contrebas des tentes rouges." },
-    { id: "h42", st: 6, t: "Matière noire", d: "Hauteurs de la Rue principale, côté Entrée : caisses, puis saut avec un coup en l'air." },
-    { id: "h43", st: 6, t: "Bloc Ciseaux et Mégalixir", d: "Maison d'Aladdin, deux coffres." },
-    { id: "h44", st: 6, t: "Bloc Foudre + et Bague Brasier", d: "Hauteurs du Souk, de volet en volet." },
-    { id: "h45", st: 6, t: "Collier Carapace +", d: "Portes du palais, sur les planches à gauche en venant des hauteurs." },
-    { id: "h46", st: 6, t: "Mégaéther", d: "Caverne, Entrée, dans la trajectoire du rocher." },
-    { id: "h47", st: 6, t: "Pavillon", d: "Salle des ombres, face au point de sauvegarde." },
-    { id: "h48", st: 6, t: "Collier Carapace +", d: "Salle des ombres, derrière le mur qu'Abu fait descendre. Aladdin doit être dans l'équipe." },
-    { id: "h49", st: 6, t: "Bague Foudre", d: "Salle des reliques, en face de l'arrivée." },
-    { id: "h50", st: 6, t: "Mithril", d: "Salle des reliques. Pousse d'abord le bloc de la Salle du précipice pour qu'il serve de marche." },
-    { id: "h51", st: 6, t: "Mégapotion", d: "Escalier vers la Salle du précipice. Prends appui sur la statue cracheuse d'eau." },
-    { id: "h52", st: 6, t: "Élixir", d: "Salle principale, au-dessus des trois têtes cracheuses d'eau." },
-    { id: "h53", st: 6, t: "Bout de mithril", d: "Salle principale, niche en hauteur. Saute et frappe en l'air." },
-    { id: "h54", st: 6, t: "Élixir et Pavillon", d: "Après la porte sous cette niche : un coffre sur le pilier de droite, l'autre sur les têtes." },
-    { id: "h55", st: 6, t: "Bonus Défense et Bout de mithril", d: "Salle du trésor : sur la cheminée, puis sur le tas d'or." },
-    { id: "h56", st: 6, t: "Bloc Foudre X", d: "Salle du trésor : la seconde statue, avec Aladdin et Abu." }
-  ]},
-  { w: "Monstro", items: [
-    { id: "h57", st: 7, t: "Super Saut", d: "Bouche, coffre du bateau de Geppetto, une fois l'eau baissée. À prendre en premier : il ouvre presque tout le reste." },
-    { id: "h58", st: 7, t: "Orbe de l'eau, Bloc Scan, Pavillon", d: "Bouche, les autres coffres une fois l'eau baissée." },
-    { id: "h59", st: 7, t: "Pavillon", d: "Ventre 2, près de la sortie vers le Ventre 3." },
-    { id: "h60", st: 7, t: "Mégalixir", d: "Ventre 2, seconde plate-forme verte. Super Saut." },
-    { id: "h61", st: 7, t: "Mégaéther", d: "Ventre 3, tout en bas." },
-    { id: "h62", st: 7, t: "Bloc Aspire et Bloc Atomnium", d: "Ventre 3, paroi à droite des planches, puis la plate-forme du dessus." },
-    { id: "h63", st: 7, t: "Mégalixir et Mithril", d: "Ventre 6, plates-formes vertes. Super Saut et un coup en l'air." },
-    { id: "h64", st: 7, t: "Mégaéther et Bloc Foudre X", d: "Ventre 5, à côté de la Trio bleue." },
-    { id: "h65", st: 7, t: "Mithril", d: "Ventre 5, plates-formes vertes." }
-  ]}
+/* ---------------------------------------------------------------------------
+   3 ter. OBJETS RARES, MINI-JEUX, RAPPORTS
+   Volontairement sans les coffres ordinaires (potions, blocs Gummi, bouts de mithril).
+   ------------------------------------------------------------------------- */
+const RARE = [
+  { id: "h07", st: 3, w: "Ville de Traverse", t: "Bonus Défense", d: "Éteins avec Glacier les quatre lampes devant la boutique du Premier Quartier." },
+  { id: "h15", st: 2, w: "Pays des Merveilles", t: "Bonus Défense", d: "Pièce mystérieuse, par le trou de la cheminée grise : allume la lampe de gauche. Celle de droite fait apparaître le tableau vers la zone fermée." },
+  { id: "h70", st: 11, w: "Pays des Merveilles", t: "Orichalque", d: "Forêt des lotus : plane depuis le grand lotus jusqu'à la plate-forme d'en face." },
+  { id: "h35", st: 4, w: "Jungle Profonde", t: "Orichalque", d: "Grotte de la cascade, un des quatre coffres au fil de la montée." },
+  { id: "h44", st: 6, w: "Agrabah", t: "Bague Brasier", d: "Hauteurs du Souk, de volet en volet. Sinon 450 munnies à la Joaillerie." },
+  { id: "h49", st: 6, w: "Agrabah", t: "Bague Foudre", d: "Caverne, Salle des reliques, en face de l'arrivée. Sinon 450 munnies à la Joaillerie." },
+  { id: "h55", st: 6, w: "Agrabah", t: "Bonus Défense", d: "Caverne, Salle du trésor, sur la cheminée." },
+  { id: "h57", st: 7, w: "Monstro", t: "Super Saut", d: "Bouche, coffre du bateau de Geppetto, une fois l'eau baissée. Il ouvre presque tout le reste de Monstro." },
+  { id: "h71", st: 8, w: "Atlantica", t: "Orichalque", d: "Canyon sous-marin : frappe le point lumineux au sol, un gros coffre apparaît en hauteur. Pas besoin du dauphin." },
+  { id: "h72", st: 9, w: "Ville d'Halloween", t: "Bonus Attaque", d: "Longe le mur à gauche de la Cour du laboratoire, puis accroche-toi à la paroi avec Super Saut." },
+  { id: "h73", st: 9, w: "Ville d'Halloween", t: "Bonus Défense", d: "Colline aux citrouilles : Brasier sur la plate-forme métallique pour l'activer, puis coffre en hauteur." },
+  { id: "h74", st: 9, w: "Ville d'Halloween", t: "Orichalque", d: "Manoir d'Oogie, dans une cage. Passerelle à droite de l'entrée, après Am, Stram et Gram." },
+  { id: "h75", st: 11, w: "Pays Imaginaire", t: "Orichalque", d: "Nid-de-pie, en haut du mât." },
+  { id: "h76", st: 11, w: "Forteresse Oubliée", t: "Bonus PC", d: "Après Riku, en haut des escaliers : rebord du pilier de droite, en sautant." },
+  { id: "h77", st: 11, w: "Forteresse Oubliée", t: "Bonus PC", d: "Salle de lecture : grimpe sur les bibliothèques jusqu'au pilier à gauche du rayon K." },
+  { id: "h78", st: 11, w: "Forteresse Oubliée", t: "Orichalque", d: "Sous-sols : cristal rouge pour dévier l'ascenseur, puis Gravité pour faire descendre le coffre." },
+  { id: "h79", st: 11, w: "Forteresse Oubliée", t: "Orichalque", d: "Balcon, par les plates-formes." },
+  { id: "h80", st: 11, w: "Forteresse Oubliée", t: "Orichalque", d: "Rempart de l'emblème, à gauche, avant d'activer le cristal bleu." },
+  { id: "h81", st: 12, w: "Forteresse Oubliée", t: "Bonus Défense", d: "Bas des Chutes montantes : saute dans la bulle face à l'arche de pierre, elle t'emmène sous l'eau." },
+  { id: "h82", st: 13, w: "Fin du Monde", t: "Bonus PC", d: "Dimension du Néant, après les ennemis, derrière le coffre précédent." },
+  { id: "h83", st: 13, w: "Fin du Monde", t: "Bonus PC", d: "Pilier d'Atlantica, coffre posé au sol." }
 ];
+
+/* Mini-jeux : score utile et récompense. La Forêt s'ouvre page par page. */
+const FO = "Forêt des Rêves Bleus";
+const GAMES = [
+  { id: "g1", st: 5, w: "Jungle Profonde", t: "Surf de la Jungle, 5 parcours", d: "Saute dans l'arbre creux. 10 fruits en une descente ouvrent le parcours suivant, puis 20, 30 et 40. Au bout : Élixir, Bonus PC, Matière noire, Bonus Défense, Bonus Attaque.", url: KHD + "quetes-mini-jeux-jungle-profonde.html" },
+  { id: "g2", st: 5, w: "Jungle Profonde", t: "Course de lianes, 4 modes", d: "Touche la fleur du point de sauvegarde de la Jungle de lianes Sud. Rien à gagner, mais compte dans le Carnet.", url: KHD + "quetes-mini-jeux-jungle-profonde.html" },
+  { id: "f1", st: 5, w: FO, t: "Maison de Winnie", d: "Par le livre de Merlin. Tronc couché : Bout de mithril. Cheminée : Mégaéther. Placard : Élixir." },
+  { id: "f2", st: 6, w: FO, t: "Arbre à Miel (1 page)", d: "Protège le ballon des abeilles. Donne l'Orbe de la nature (Bambi). Vise 100 points pour Transe." },
+  { id: "f3", st: 7, w: FO, t: "Bloque-Tigrou (2 pages)", d: "Saute là où Tigrou va retomber pour sauver les carottes. Vise 150 points pour Transe." },
+  { id: "f4", st: 8, w: FO, t: "Balançoire de Winnie (3 pages)", d: "Entre 20 et 29 m, tu retrouves la queue de Bourriquet : Stop s'améliore. Vise 40 m pour Transe." },
+  { id: "f5", st: 8, w: FO, t: "Terrain de jeu (4 pages)", d: "Suis Tigrou de souche en souche, puis casse le pot. Cinq noix rares à rapporter une par une à Maître Hibou : dont Bonus PC, Bonus Défense et Orichalque. Garde un Bonus Attaque, l'une d'elles s'échange contre." },
+  { id: "f6", st: 9, w: FO, t: "Chemin boueux, puis la Serrure (5 pages)", d: "Retrouve les cinq amis de Winnie, en moins de 5 minutes pour Transe. Donne la Bague d'XP. La Serrure compte pour la fin secrète." }
+];
+
+/* Rapports d'Ansem : tous liés à un boss ou à Aerith (champ `by`, voir LINKS) */
+const REPORTS = [
+  ["r01", 1, 6, "Agrabah", "Génie Jafar", "b33"], ["r02", 2, 12, "Forteresse Oubliée", "Aerith, Salle de lecture", "s606"],
+  ["r03", 3, 8, "Atlantica", "Triton, après Ursula", "b02"], ["r04", 4, 12, "Forteresse Oubliée", "Aerith, Salle de lecture", "s606"],
+  ["r05", 5, 11, "Forteresse Oubliée", "Maléfique", "b09"], ["r06", 6, 12, "Forteresse Oubliée", "Aerith, Salle de lecture", "s606"],
+  ["r07", 7, 9, "Ville d'Halloween", "Oogie Boogie", "b04"], ["r08", 8, 13, "Colisée de l'Olympe", "Hadès, Coupe Hadès, rang 10", "c5"],
+  ["r09", 9, 10, "Pays Imaginaire", "Capitaine Crochet", "b07"], ["r10", 10, 12, "Forteresse Oubliée", "Aerith, Salle de lecture", "s606"],
+  ["r11", 11, 13, "Agrabah", "Kurt Ziza", "b15"], ["r12", 12, 13, "Colisée de l'Olympe", "Séphiroth, Match de Platine", "b18"],
+  ["r13", 13, 13, "Forteresse Oubliée", "L'Inconnu", "b19"]
+].map(([id, n, st, w, d, by]) => ({ id, st, w, by, t: "Rapport " + n, d }));
 
 /* ---------------------------------------------------------------------------
    4. HISTOIRE — `o: 1` = étape facultative (jamais cochée d'office)
@@ -316,7 +295,7 @@ const STORY = [
       { id: "a109", t: "La tempête, puis Darkside", d: "L'épée en bois ne sert à rien : fuis vers l'îlot de Riku pour obtenir la Keyblade, puis va à la Cachette Secrète." }
     ]},
   { id: "a2", st: 1, w: "Ville de Traverse, 1re visite", url: KHD + "solution-ville-de-traverse.html",
-    tip: "Les cartes postales se glissent dans la boîte rouge du Premier Quartier, contre des objets. La liste est dans l'onglet Trouver.",
+    tip: "Les cartes postales se glissent dans la boîte rouge du Premier Quartier, contre des objets. Elles sont dans la tournée de la Ville de Traverse.",
     items: [
       { id: "a201", t: "Parler à Cid", d: "Joaillerie du Premier Quartier. C'est aussi un point de sauvegarde." },
       { id: "a202", t: "Explorer les trois quartiers", d: "Deuxième Quartier avec l'Hôtel et la Salle des Machines, puis le Troisième. Reviens ensuite à la Joaillerie." },
@@ -382,7 +361,7 @@ const STORY = [
       { id: "a801", t: "Suivre Pinocchio", d: "Parle à Geppetto sur l'épave, puis entre dans le Ventre 1." },
       { id: "a802", t: "Traverser les ventres", d: "1 (en haut à gauche) → 2 → 3 → 2 en hauteur → 5 → 6 → 5 en hauteur → derrière les tonneaux → Intestin." },
       { id: "a803", t: "Boss : Parasitocage", d: "Riku se bat avec toi." },
-      { id: "a804", t: "Prendre Super Saut et le reste", d: "L'eau de la Bouche a baissé : coffre du bateau d'abord. C'est le bon moment pour vider les ventres avant de finir." },
+      { id: "a804", o: 1, t: "Prendre Super Saut et le reste", d: "L'eau de la Bouche a baissé : coffre du bateau d'abord. C'est le bon moment pour vider les ventres avant de finir." },
       { id: "a805", t: "Boss : Parasitocage, dans l'Estomac", d: "Par la Gorge, au-dessus de l'entrée du Ventre 1. Donne Stop." },
       { id: "a806", o: 1, t: "Bonus : deux Keyblades en ville", d: "Bonne étoile chez Geppetto, derrière la Joaillerie. Clairvoyante chez Merlin, avec les sept sorts de base." },
       { id: "a807", o: 1, t: "Bonus : Coupe Pégase", d: "Au Colisée. Donne Diskobolos." }
@@ -421,9 +400,9 @@ const STORY = [
       { id: "s305", t: "Tour de l'Horloge", d: "Un cadran affiche une heure différente : frappe sa grande aiguille pour révéler la Serrure." }
     ]},
   { id: "s4", st: 11, w: "Avant la Forteresse : le grand tour", url: KHD + "solution-pays-imaginaire.html",
-    tip: "Le meilleur moment pour rattraper : le Vol Plané ouvre presque tout. Active le filtre « Faisable maintenant » dans l'onglet Trouver.",
+    tip: "Le meilleur moment pour rattraper : le Vol Plané ouvre presque tout. Fais les tournées de l'accueil, monde par monde.",
     items: [
-      { id: "s401", o: 1, t: "Coupe Hercule", d: "Débloque les Marques Trio jaunes. Coche la case « Trio jaune » en haut de l'onglet Trouver." },
+      { id: "s401", o: 1, t: "Coupe Hercule", d: "Débloque les Marques Trio jaunes. Coche-la et elles apparaissent dans le guide." },
       { id: "s402", o: 1, t: "Prendre Âme de héros", d: "Coffre du Hall du Colisée, une fois les coupes Philoctète, Pégase et Hercule gagnées." },
       { id: "s403", o: 1, t: "Rafale + au Pays Imaginaire", d: "Derrière la Trio jaune de la Cale. Très utile pour les boss qui suivent." },
       { id: "s404", o: 1, t: "Réclamer la page des 51 Dalmatiens", d: "Chez Pongo et Perdita." },
@@ -454,7 +433,7 @@ const STORY = [
       { id: "s606", o: 1, t: "Aerith et Belle (Salle de lecture)", d: "Aerith : Soin X, en lui parlant plusieurs fois. Belle : Rose éternelle, attaque +13 !" }
     ]},
   { id: "s7", st: 13, w: "Fin du Monde", url: KHD + "solution-fin-du-monde.html",
-    tip: "Pour voir la fin secrète : toutes les Serrures (Colisée et Forêt des Rêves Bleus comprises), les 99 Dalmatiens et la Coupe Hadès.",
+    tip: "Avant le dernier combat, regarde « Fins secrètes » sur l'accueil : les conditions changent selon la difficulté.",
     items: [
       { id: "s701", t: "Dimension du Néant", d: "Chemin invisible de coffre en coffre. Un Béhémoth garde la sortie." },
       { id: "s702", t: "Ravin et piliers des mondes", d: "Entre dans chaque pilier : un coffre par monde. Sauvegarde dans la Forêt des Rêves Bleus." },
@@ -616,6 +595,127 @@ const KEYS = [
   ["Clairvoyante", 4, 2, "Moyenne", "Merlin, avec les sept sorts", 8],
   ["Gemme de glace", 3, 3, "Moyenne", "Titan de glace", 13],
   ["Chaîne royale", 3, 0, "Moyenne", "Départ", 0]
+];
+/* ---------------------------------------------------------------------------
+   7 bis. ARMES DE DONALD ET DINGO, ACCESSOIRES SPÉCIAUX
+   s = bonus affiché, shop = s'achète en ville, base = possédé dès le départ,
+   by = arrive tout seul avec cet élément (coché ensemble)
+   ------------------------------------------------------------------------- */
+const TT = "Ville de Traverse", FB = "Forteresse Oubliée", CO = "Colisée de l'Olympe";
+/* Keyblades : identifiant, monde et lien, dans l'ordre du tableau KEYS */
+const KEYX = {
+  "Ultima": ["k01", TT, "y52"], "Rose éternelle": ["k02", FB], "Souvenir perdu": ["k03", FB], "Lionheart": ["k04", CO, "c5"],
+  "Âme de héros": ["k05", CO, "c4"], "Tendre promesse": ["k06", TT, "s601"], "Chocobo d'acier": ["k07", CO, "c3"],
+  "Harpe féérique": ["k08", "Pays Imaginaire", "s305"], "Monoptéryx": ["k09", CO, "b18"], "As de cœur": ["k10", "Pays des Merveilles", "t15"],
+  "Tête de citrouille": ["k11", "Ville d'Halloween", "s207"], "Trésor des mers": ["k12", "Atlantica", "s109"], "Lampe magique": ["k13", "Agrabah", "a708"],
+  "Primitive": ["k14", "Jungle Profonde", "a508"], "Bonne étoile": ["k15", TT], "Clairvoyante": ["k16", TT],
+  "Gemme de glace": ["k17", CO, "b17"], "Chaîne royale": ["k18", TT]
+};
+const STAFFS = [
+  { id: "m01", st: 13, w: "Fin du Monde", t: "Frappe météore", s: "Att. +12", d: "Ravin de cristal, coffre sur une plate-forme isolée en contrebas, près du gros cristal." },
+  { id: "m02", st: 12, w: CO, t: "Masse fatale", s: "Att. +10, magie −1", d: "Trio blanche de la cour.", by: "t20" },
+  { id: "m03", st: 13, w: CO, t: "Save the Queen", s: "Att. +9, magie +2", d: "Coupe Hadès en solo.", by: "c5s" },
+  { id: "m04", st: 11, w: FB, t: "Sceptre de sorcier", s: "Att. +7, magie +2", d: "Butin rare des Sorciers. Équipe Chance." },
+  { id: "m05", st: 12, w: TT, t: "Bonne fortune", s: "Att. +6, magie +1", d: "Parle à la Bonne Fée avec les six invocations." },
+  { id: "m06", st: 13, w: TT, t: "Sceptre des rêves", s: "Att. +4, magie +2", d: "Parle à Merlin avec tous les sorts au niveau X." },
+  { id: "m07", st: 7, w: TT, t: "Fantasista", s: "Att. +2, magie +3", d: "Synthèse, liste 6.", by: "y50" },
+  { id: "m08", st: 1, w: TT, shop: 1, t: "Étoile du matin", s: "Att. +1", d: "300 munnies." },
+  { id: "m09", st: 1, w: TT, shop: 1, t: "Marteau de bois", s: "Att. +3, magie −1", d: "450 munnies." },
+  { id: "m10", st: 7, w: TT, shop: 1, t: "Étoile filante", s: "Att. +3", d: "800 munnies, après Agrabah." },
+  { id: "m11", st: 7, w: TT, shop: 1, t: "Bâton de mage", s: "Att. +2, magie +1", d: "1200 munnies, après Agrabah." },
+  { id: "m12", st: 7, w: TT, shop: 1, t: "Marteau de fer", s: "Att. +6, magie −1", d: "1200 munnies, après Agrabah." },
+  { id: "m13", st: 13, w: TT, shop: 1, t: "Bâton de sage", s: "Att. +4, magie +1", d: "4000 munnies, Serrure de la Forteresse scellée." },
+  { id: "m14", st: 13, w: TT, shop: 1, t: "Marteau de guerre", s: "Att. +8, magie −1", d: "4000 munnies, Serrure de la Forteresse scellée." },
+  { id: "m15", st: 0, w: TT, base: 1, t: "Bâton de magicien", s: "Arme de départ", d: "" }
+];
+const SHIELDS = [
+  { id: "q01", st: 13, w: "Fin du Monde", t: "Écu vaillant", s: "Att. +14", d: "Fin du Monde. Les sources divergent : porte de la Cuisine dans le pilier du Pays Imaginaire, ou coffre du Pandémonium. Vérifie les deux." },
+  { id: "q02", st: 11, w: FB, t: "Défenseur", s: "Att. +12, magie +1", d: "Butin rare des Sans-cœur Défenseurs. Équipe Chance." },
+  { id: "q03", st: 13, w: CO, t: "Save the King", s: "Att. +10, magie +2", d: "Coupe Hadès en temps limité.", by: "c5t" },
+  { id: "q04", st: 13, w: CO, t: "Bouclier Genji", s: "Att. +9", d: "Youfie, Coupe Hadès.", by: "c5" },
+  { id: "q05", st: 11, w: CO, t: "Targe d'Hercule", s: "Att. +8", d: "Coupe Hercule.", by: "c3" },
+  { id: "q06", st: 8, w: TT, t: "Targe des rêves", s: "Att. +5, magie +1", d: "Réunis les sept brevets des Bolets blancs (un par sort), puis parle à Merlin." },
+  { id: "q07", st: 7, w: TT, t: "Sept éléments", s: "Att. +3, magie +3", d: "Synthèse, liste 6.", by: "y51" },
+  { id: "q08", st: 1, w: TT, shop: 1, t: "Poing de fer", s: "Att. +2", d: "450 munnies." },
+  { id: "q09", st: 1, w: TT, shop: 1, t: "Grand écu", s: "Sans bonus", d: "450 munnies." },
+  { id: "q10", st: 7, w: TT, shop: 1, t: "Targe de mithril", s: "Att. +3", d: "800 munnies, après Agrabah." },
+  { id: "q11", st: 7, w: TT, shop: 1, t: "Poing de titan", s: "Att. +6", d: "1200 munnies, après Agrabah." },
+  { id: "q12", st: 7, w: TT, shop: 1, t: "Écu de golem", s: "Att. +2", d: "1200 munnies, après Agrabah." },
+  { id: "q13", st: 13, w: TT, shop: 1, t: "Targe de platine", s: "Att. +5", d: "2800 munnies, Serrure de la Forteresse scellée." },
+  { id: "q14", st: 13, w: TT, shop: 1, t: "Écu d'adamante", s: "Att. +4", d: "4000 munnies, Serrure de la Forteresse scellée." },
+  { id: "q15", st: 0, w: TT, base: 1, t: "Targe royale", s: "Arme de départ", d: "" }
+];
+/* Accessoires qu'on ne trouve ni en boutique ni en synthèse */
+const ACCS = [
+  { id: "x01", st: 12, w: FB, t: "Joyau Oméga", s: "HP +3, att. +3, déf. +3", d: "Béhémoth.", by: "b12" },
+  { id: "x02", st: 10, w: "Pays Imaginaire", t: "Griffe de corbeau", s: "Att. +2, déf. +2, Ténèbres", d: "Anti Sora.", by: "b06" },
+  { id: "x03", st: 12, w: "Agrabah", t: "Ceinture d'Ifrit", s: "Att. +3, 40 % contre le feu", d: "Trio blanche de la Caverne.", by: "t30" },
+  { id: "x04", st: 13, w: CO, t: "Ceinture de Shiva", s: "MP +2, 40 % contre la glace", d: "Éteins tous les braseros de la cour avec Glacier X." },
+  { id: "x05", st: 12, w: FB, t: "Ceinture de Ramuh", s: "PC +2, 40 % contre la foudre", d: "Salle de lecture, étage : ouverture face au bureau, cristal bleu, ascenseur, puis Gravité sur le coffre." },
+  { id: "x06", st: 11, w: FB, t: "Couronne royale", s: "MP +2, 20 % feu, glace, foudre", d: "Tour des passerelles : laisse-toi tomber et plane vers la porte cachée sous les deux gros blocs, puis Gravité sur le coffre." },
+  { id: "x07", st: 13, w: FB, t: "Collier XP", s: "MP +2, 30 % d'XP en plus", d: "L'Inconnu.", by: "b19" },
+  { id: "x08", st: 9, w: FO, t: "Bague d'XP", s: "MP +1, 20 % d'XP en plus", d: "Dernier mini-jeu de la Forêt.", by: "f6" },
+  { id: "x09", st: 9, w: "Ville d'Halloween", t: "Talisman", s: "PC +3, feu, glace, foudre", d: "Oogie Boogie.", by: "b04" },
+  { id: "x10", st: 6, w: "Agrabah", t: "Lazurite", s: "HP +3, MP +1", d: "Mille-pots.", by: "b30" },
+  { id: "x11", st: 4, w: "Jungle Profonde", t: "Dent de fauve", s: "PC +1, att. +1, déf. +1", d: "Sabor.", by: "b27" },
+  { id: "x12", st: 3, w: CO, t: "Souffle de l'Enfer", s: "Déf. +2, feu, Ténèbres", d: "Cerbère.", by: "b26" },
+  { id: "x13", st: 2, w: "Pays des Merveilles", t: "Sceau Atomnium", s: "PC +1, déf. +1, feu", d: "Maître des Tours.", by: "b24" },
+  { id: "x14", st: 1, w: TT, t: "Cor de bravoure", s: "HP +3, att. +1", d: "Armure Gardienne.", by: "b22" },
+  { id: "x15", st: 13, w: "Jungle Profonde", t: "Couvre-chef luxe", s: "Att. −5, déf. +5", d: "Butin de l'Agaric rose, dans la Cabane ou à Atlantica. Voir Synthèse, « Où trouver »." }
+];
+
+/* ---------------------------------------------------------------------------
+   8. LIENS — cocher à gauche coche aussi à droite (et inversement si `=`)
+   ------------------------------------------------------------------------- */
+const LINKS = `s107=b01 s108=b02 s205=b03 s206=b04 s207=b05 s303=b06 s304=b07 s503=b08 s508>b09 s508>b10 s509=b11 s605>b12 s703=b13 s705=b14
+ a103=b20 a203=b21 a204=b22 a303=b23 a306>b24 a403=b25 a404=b26 a505=b27 a507=b28 a605>b29 a704=b30 a705=b31 a707>b32 a707>b33 a803=b34 a805=b35
+ s102=p4 s201=p5 s404=p1 s401=c3 s402=c4 a606=c1 a807=c2 a804>h57 s403>t40 s602>v6 a806>k15 a806>k16 s604>k03 s604>d61 s606>k02 a708>v2 s305>v5 f2>v3`;
+
+/* Les objets qui changent vraiment la partie, du plus utile au moins urgent */
+const PRIO = ["h57", "c1", "k15", "k16", "k10", "c3", "c4", "t40", "k02", "k03", "q06", "m05", "x06", "x04", "x05"];
+
+/* ---------------------------------------------------------------------------
+   9. COMPLÉTION — Serrures, fins secrètes, trophées (liste de la version PS3)
+   ------------------------------------------------------------------------- */
+const LOCKS = [["Ville de Traverse", "a605"], ["Pays des Merveilles", "a306"], ["Colisée (Trio jaune du Hall)", "t19"], ["Jungle Profonde", "a508"], ["Agrabah", "a708"],
+  ["Atlantica", "s109"], ["Ville d'Halloween", "s207"], ["Pays Imaginaire", "s305"], ["Forêt des Rêves Bleus", "f6"], ["Forteresse Oubliée", "s605"]];
+/* n = éléments du guide qui le valident tout seuls, min = combien il en faut (tous par défaut) */
+const ids = l => l.map(i => i.id), synthIds = () => SYNTH.flatMap(l => l.items.map(r => r[2]));
+const TROPHIES = [
+  { t: "Maître ès Keyblade", d: "Toutes les Keyblades", n: () => Object.values(KEYX).map(k => k[0]) },
+  { t: "Maître ès magie", d: "Tous les sceptres de Donald", n: () => ids(STAFFS) },
+  { t: "Maître ès défense", d: "Tous les boucliers de Dingo", n: () => ids(SHIELDS) },
+  { t: "Fin limier", d: "Les 99 Dalmatiens", n: () => DALM.flatMap(g => ids(g.items)) },
+  { t: "Meilleur ami", d: "Les 46 Marques Trio", n: () => TRIO.flatMap(g => ids(g.items)) },
+  { t: "Investigateur", d: "Les 13 Rapports d'Ansem", n: () => ids(REPORTS) },
+  { t: "Maître ès création", d: "Chaque objet de la synthèse", n: synthIds },
+  { t: "Créateur confirmé", d: "30 objets différents", n: synthIds, min: 30 }, { t: "Créateur aguerri", d: "15 objets différents", n: synthIds, min: 15 },
+  { t: "Créateur novice", d: "3 objets différents", n: synthIds, min: 3 }, { t: "Première création", d: "Un objet", n: synthIds, min: 1 },
+  { t: "Héros en herbe", d: "Coupe Philoctète", n: () => ["c1"] }, { t: "Héros naissant", d: "Coupe Pégase", n: () => ["c2"] },
+  { t: "Héros confirmé", d: "Coupe Hercule", n: () => ["c3"] }, { t: "Champion du Colisée", d: "Coupe Hadès", n: () => ["c5"] },
+  { t: "Combattant solitaire", d: "Une coupe en solo", n: () => ["c1s", "c2s", "c3s", "c5s"], min: 1 },
+  { t: "Contre-la-montre", d: "Une coupe en temps limité", n: () => ["c1t", "c2t", "c3t", "c5t"], min: 1 },
+  { t: "Le géant de glace", d: "Titan de glace", n: () => ["b17"] }, { t: "Monoptéryx", d: "Séphiroth", n: () => ["b18"] },
+  { t: "Celui qui n'existe pas", d: "L'Inconnu", n: () => ["b19"] }, { t: "L'ombre dissimulée", d: "Le Fantôme", n: () => ["b16"] },
+  { t: "La menace des sables", d: "Kurt Ziza", n: () => ["b15"] },
+  { t: "Là où sonne le glas", d: "Serrure de la Ville de Traverse", n: () => ["a605"] }, { t: "Le Terrier", d: "Serrure des Merveilles", n: () => ["a306"] },
+  { t: "Héros junior", d: "Serrure du Colisée", n: () => ["t19"] }, { t: "Membre de la tribu", d: "Serrure de la Jungle", n: () => ["a508"] },
+  { t: "Lampe magique", d: "Serrure d'Agrabah", n: () => ["a708"] }, { t: "Âme courageuse", d: "Sortir de Monstro", n: () => ["a805"] },
+  { t: "Maître des mers", d: "Serrure d'Atlantica", n: () => ["s109"] }, { t: "Roi des citrouilles", d: "Serrure d'Halloween", n: () => ["s207"] },
+  { t: "Poussière de fée", d: "Serrure du Pays Imaginaire", n: () => ["s305"] }, { t: "Ami de Winnie", d: "Serrure de la Forêt", n: () => ["f6"] },
+  { t: "Fin du Monde", d: "Serrure de la Forteresse", n: () => ["s605"] }, { t: "Tendre Promesse", d: "La Keyblade de Kairi", n: () => ["k06"] },
+  { id: "z01", t: "Pro des mini-jeux", d: "Page « Records » du Carnet : Jungle, Forêt et les quatre coupes" },
+  { id: "z02", t: "Conteur", d: "Tous les résumés du Carnet" }, { id: "z03", t: "Érudit", d: "Tous les personnages, Séphiroth et L'Inconnu compris" },
+  { id: "z04", t: "Archiviste", d: "Le Carnet de Jiminy à 100 %" },
+  { id: "z05", t: "Chasseur de trésors", d: "100 coffres ouverts" }, { id: "z06", t: "Chasseur de Sans-cœur", d: "2000 Sans-cœur battus" },
+  { id: "z07", t: "Parti de rien", d: "Avoir 10 000 munnies sur soi" }, { id: "z08", t: "Niveau 100", d: "Avec Sora" },
+  { id: "z09", t: "As de Final Mix", d: "Finir en Normal" }, { id: "z10", t: "Joueur expert", d: "Finir en mode difficile" }, { id: "z11", t: "Joueur novice", d: "Finir en Débutant" },
+  { id: "z12", t: "Expéditif", d: "Battre le boss final en moins de 15 heures" }, { id: "z13", t: "Invaincu", d: "Finir sans jamais utiliser Continuer" },
+  { id: "z14", t: "Comme d'habitude", d: "Finir sans changer d'équipement" },
+  { id: "z15", t: "Collectionneur de vaisseau gummi", d: "Tous les plans" }, { id: "z16", t: "Pilote de chasse", d: "2500 ennemis abattus en vaisseau" },
+  { id: "z17", t: "Personnalisation", d: "Modifier un vaisseau et enregistrer" }, { id: "z18", t: "As du pilotage", d: "Chaque route au moins une fois" },
+  { id: "z19", t: "Pilote novice", d: "Mission gummi de rang 1" }, { id: "z20", t: "Pilote aguerri", d: "Mission gummi de rang 2" }, { id: "z21", t: "Pilote confirmé", d: "Mission gummi de rang 3" },
+  { id: "z22", t: "As de KINGDOM HEARTS", d: "Tous les autres trophées" }
 ];
 const TIPS = [
   ["Rafale avant tout", "Divise les dégâts par deux. Rafale + : Trio jaune du Pays Imaginaire. Rafale X : 99 Dalmatiens. Attention, une invocation l'annule : invoque d'abord."],

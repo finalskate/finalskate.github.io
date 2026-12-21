@@ -2,9 +2,11 @@
   "name": "Guide KH 1.5 Final Mix",
   "short_name": "Guide KH",
   "lang": "fr",
+  "id": "./",
   "start_url": "./",
   "scope": "./",
-  "display": "standalone",
+  "display": "fullscreen",
+  "display_override": ["fullscreen", "standalone"],
   "background_color": "#0b1226",
   "theme_color": "#0b1226",
   "icons": [
