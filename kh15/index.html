@@ -7,16 +7,19 @@
   <!-- Seules sources externes autorisées : les captures de Destiny Islands et d'Universal Soluce -->
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' https://www.destinyislands.com https://universalsoluce.com https://www.gamerguides.com; connect-src 'self' https://www.destinyislands.com https://universalsoluce.com https://www.gamerguides.com; style-src 'self' 'unsafe-inline'">
   <meta name="robots" content="noindex">
-  <meta name="theme-color" content="#0b1226">
+  <meta name="theme-color" content="#0a0f2c">
   <title>Guide KH 1.5 Final Mix</title>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icon-192.png">
   <link rel="apple-touch-icon" href="icon-192.png">
   <style>
-    /* ===== Thème ===== */
+    /* ===== Thème =====
+       --w : couleur du monde en cours, posée par app.js. Forme commune : « éclat », deux coins vifs, deux coins ronds. */
+    @font-face { font-family: Titre; src: url(titre.woff2) format("woff2"); font-weight: 700; font-display: swap; }
     :root {
-      --bg: #0b1226; --card: #141d38; --raise: #1e2a4d; --line: #2c3a63;
-      --txt: #eef2fb; --dim: #a9b5d1; --or: #f2c14e; --ciel: #74c7f5;
+      --bg: #0a0f2c; --card: #151c45; --raise: #212b61; --line: #34407c; --w: #2fc4d2;
+      --eclat: 4px 16px; --lead: #060920;
+      --txt: #eef2fb; --dim: #b0badf; --or: #f2c14e; --ciel: #74c7f5;
       --ok: #6ddb9b; --bleu: #4b8dff; --rouge: #ff5c5c; --vert: #35c46a; --jaune: #f0c020; --blanc: #ffffff;
       --nav: 62px;
     }
@@ -89,7 +92,7 @@
     .tick i { font-style: normal; color: var(--txt); }
     .thumb { flex: none; width: 112px; height: 63px; margin: 14px 0 14px 12px; border-radius: 8px; border: 0; padding: 0; background: #060a17; position: relative; overflow: hidden; }
     .thumb img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-    .thumb em { position: absolute; right: 5px; bottom: 5px; background: #0b1226e6; border-radius: 99px; padding: 0 8px; font-style: normal; font-size: 14px; font-weight: 700; }
+    .thumb em { position: absolute; right: 5px; bottom: 5px; background: #0a0f2ce6; border-radius: 99px; padding: 0 8px; font-style: normal; font-size: 14px; font-weight: 700; }
     .thumb.ko::before { content: "Hors ligne"; font-size: 14px; color: var(--dim); }
     .tick.auto { border-style: solid; }
     .tick.auto .box { border-style: dashed; }
@@ -202,7 +205,7 @@
     .shots { margin-bottom: 10px; }
     .slide img[src*="#"], #view img[src*="#"] { object-fit: cover; aspect-ratio: 596 / 337; height: auto; width: min(100%, calc(78dvh * 1.768)); margin: auto; flex: none; }
     .shots { display: flex; gap: 8px; overflow-x: auto; } .shots .thumb { margin: 0; width: 144px; height: 81px; }
-    .slide em { position: absolute; left: 8px; top: 8px; background: #0b1226e6; padding: 2px 10px; border-radius: 99px; font-style: normal; font-size: 14px; font-weight: 700; }
+    .slide em { position: absolute; left: 8px; top: 8px; background: #0a0f2ce6; padding: 2px 10px; border-radius: 99px; font-style: normal; font-size: 14px; font-weight: 700; }
     .slide.ko { display: grid; place-items: center; padding: 20px; color: var(--dim); text-align: center; }
     .txt { padding: 16px; font-size: 18px; max-width: 760px; margin: auto; }
     .txt i { font-style: normal; color: var(--or); }
@@ -242,7 +245,66 @@
     #toast { position: fixed; left: 50%; bottom: calc(var(--nav) + 18px + env(safe-area-inset-bottom)); transform: translateX(-50%); width: max-content; max-width: 92vw; z-index: 20;
       background: var(--txt); color: #111a33; border-radius: 12px; padding: 10px 14px; font-size: 15px; display: flex; gap: 12px; align-items: center; }
     #toast button { border: 0; background: none; color: #1d4fb8; font-weight: 700; min-height: 32px; }
-    @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+    /* =====================================================================
+       HABILLAGE — nuit étoilée, vitrail, dorures. Placé en dernier : il
+       complète les règles de structure ci-dessus.
+       ===================================================================== */
+    /* Ciel : un halo de la couleur du monde et quelques étoiles, sur un calque fixe (aucun coût au défilement) */
+    body::before, #tour::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; background:
+      radial-gradient(1.500px 1.500px at 12% 18%, #fff, #0000), radial-gradient(1px 1px at 28% 62%, #cfe0ff, #0000), radial-gradient(1.500px 1.500px at 71% 11%, #ffe9b0, #0000),
+      radial-gradient(1px 1px at 88% 44%, #fff, #0000), radial-gradient(1px 1px at 52% 83%, #cfe0ff, #0000), radial-gradient(1.500px 1.500px at 93% 76%, #fff, #0000), radial-gradient(1px 1px at 6% 88%, #ffe9b0, #0000),
+      radial-gradient(120% 46% at 50% 0, color-mix(in srgb, var(--w) 26%, transparent), transparent), var(--bg); }
+    html { background: var(--bg); } body { background: none; }
+    header, nav { background: color-mix(in srgb, var(--bg) 93%, var(--w)); border-color: color-mix(in srgb, var(--w) 45%, var(--line)); }
+    h1, .sec h2, .next h2, .triph h3, .txt h2, .end h2, #set h2, .thead b, summary .g > b, .world b { font-family: Titre, Georgia, serif; font-weight: 700; letter-spacing: .005em; }
+    .head h1 { font-size: 21px; } .sec h2 { font-size: 22px; } .next h2 { font-size: 23px; } .txt h2 { font-size: 27px; } .triph h3, summary .g > b, .world b { font-size: 18.500px; } .thead b { font-size: 20px; }
+    .bar i { background: linear-gradient(90deg, var(--w), var(--or)); }
+    .gl { flex: none; width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+
+    /* Accueil : le vitrail porte déjà le pourcentage, la barre de l'en-tête s'efface */
+    [data-tab=home] .head .bar, [data-tab=home] #pct { display: none; } [data-tab=home] .head h1 { flex: 1; }
+    .rose { text-align: center; margin: -4px 0 12px; }
+    .rose svg { width: min(100%, 330px, 44dvh); display: block; margin: auto; overflow: visible; filter: drop-shadow(0 0 22px color-mix(in srgb, var(--w) 38%, transparent)); }
+    .rose p { font-size: 14px; color: var(--dim); margin-top: 4px; }
+    .petal { cursor: pointer; outline: none; }
+    .petal .shard { fill: #fff; opacity: .1; } .petal .shard.two { fill: #000; opacity: .14; }
+    .petal .lead { fill: none; stroke: var(--lead); stroke-width: 2.5; stroke-linejoin: round; }
+    .petal circle { fill: #0a0f2cd9; } .petal .sym { fill: none; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+    .petal:active .pane { filter: brightness(1.5); } .petal:focus-visible .lead { stroke: var(--ciel); }
+    .gilt { fill: none; stroke: var(--or); stroke-width: 3; stroke-linejoin: round; pointer-events: none; }
+    .hub { fill: var(--bg); stroke: var(--or); stroke-width: 2.5; } .hub.in { stroke-width: 1; stroke-opacity: .5; }
+    .rose text { font: 700 24px Titre, Georgia, serif; fill: var(--txt); text-anchor: middle; } .rose text.sub { font: 14px system-ui, Roboto, sans-serif; fill: var(--dim); }
+
+    /* Formes : l'éclat pour les cartes et les boutons, un cadre doré pour la seule étape en cours */
+    .card, .note, .where, .stat, .btn, .tools input { border-radius: var(--eclat); }
+    .next { border-radius: var(--eclat); padding: 16px; margin: 0 4px 16px; background: linear-gradient(160deg, color-mix(in srgb, var(--w) 24%, var(--raise)), var(--raise) 62%); box-shadow: 0 0 0 3px var(--bg), 0 0 0 4px color-mix(in srgb, var(--or) 55%, transparent); }
+    .next small { display: flex; align-items: center; gap: 8px; } .next .gl { width: 20px; height: 20px; }
+    .btn.main, .chip[aria-pressed=true]:not(.soft) { background: linear-gradient(180deg, #ffdc82, var(--or) 55%, #dfa52f); border-color: #ffe5a3; }
+    .btn:active, .chip:active, .stat:active, .world:active { filter: brightness(1.2); }
+    .chips.sub .chip[aria-pressed=true] { background: var(--raise); border-color: var(--ciel); }
+    .stat b { font-family: Titre, Georgia, serif; font-size: 23px; } .stat small { font-family: system-ui, Roboto, sans-serif; }
+    .stat.full { background: linear-gradient(160deg, #23563f, var(--card)); }
+    details.card[open] { border-color: color-mix(in srgb, var(--w) 45%, var(--line)); }
+    .tick .box { border-radius: 3px 9px; } .tick[aria-checked=true] .box { background: linear-gradient(160deg, #b9f7d2, var(--ok) 60%); }
+    .bye .box { animation: pop .35s; } @keyframes pop { 40% { transform: scale(1.350); box-shadow: 0 0 16px var(--ok); } }
+    .thumb { border-radius: 3px 12px; }
+
+    nav button { display: grid; place-content: center; justify-items: center; gap: 1px; }
+    nav svg { width: 23px; height: 23px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+    nav button[aria-current=page] { background: radial-gradient(70% 90% at 50% 0, #f2c14e3d, #0000); }
+
+    /* Tournée : aux couleurs du monde visité */
+    #tour { background: none; z-index: 0; } #tour::before { z-index: -1; background: radial-gradient(120% 46% at 50% 0, color-mix(in srgb, var(--w) 26%, transparent), transparent), var(--bg); }
+    .thead b { display: flex; align-items: center; gap: 9px; } .tfoot { border-color: color-mix(in srgb, var(--w) 45%, var(--line)); }
+    .slides { border-bottom: 2px solid var(--w); }
+
+    /* Serrure scellée */
+    .seal { position: fixed; inset: 0; z-index: 30; pointer-events: none; display: grid; place-content: center; justify-items: center; background: radial-gradient(circle, #0a0f2cf2 30%, #0a0f2c99); animation: veil 2.300s both; }
+    .seal svg { width: 210px; } .seal b { font: 700 31px Titre, Georgia, serif; } .seal span { color: var(--or); font-size: 18px; }
+    .seal .hole { fill: #fff8e0; filter: drop-shadow(0 0 14px var(--or)); animation: lock 1s cubic-bezier(.2, 1.4, .4, 1) both; transform-origin: center; }
+    .seal .rays { fill: var(--or); opacity: .35; transform-origin: center; animation: turn 2.300s ease-out both; }
+    @keyframes veil { 0%, 100% { opacity: 0; } 12%, 80% { opacity: 1; } } @keyframes lock { from { transform: scale(.2); } } @keyframes turn { from { transform: scale(.1) rotate(-50deg); } }
+    @media (prefers-reduced-motion: reduce) { *, *::before { transition: none !important; } .seal .hole, .seal .rays, .bye .box { animation: none; } }
   </style>
 </head>
 <body>
@@ -257,8 +319,11 @@
   <main id="app"></main>
 
   <nav aria-label="Sections">
-    <button data-tab="home">Accueil</button><button data-tab="story">Histoire</button><button data-tab="find">Trouver</button>
-    <button data-tab="boss">Boss</button><button data-tab="gear">Équiper</button>
+    <button data-tab="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M3 12h18M12 12 5.6 5.600M12 12l6.400-6.400M12 12l-6.4 6.400M12 12l6.4 6.400M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z"/></svg>Accueil</button>
+    <button data-tab="story"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6c-2-2-5-2.500-9-2v14c4-.500 7 0 9 2 2-2 5-2.5 9-2V4c-4-.500-7 0-9 2zM12 6v14"/></svg>Histoire</button>
+    <button data-tab="find"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10h16v10H4zM4 10c0-8 16-8 16 0M10 10v4h4v-4"/></svg>Trouver</button>
+    <button data-tab="boss"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3l14 14M19 3 5 17M3 15l6 6M21 15l-6 6M4 20l2-2M20 20l-2-2"/></svg>Boss</button>
+    <button data-tab="gear"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c3 2 5 2.5 8 2.5 0 8-2 12.500-8 15.500-6-3-8-7.500-8-15.5 3 0 5-.500 8-2.500zM12 7v9M8.5 11h7"/></svg>Équiper</button>
   </nav>
 
   <dialog id="tour" aria-label="Tournée">

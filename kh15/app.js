@@ -110,6 +110,54 @@ function todo(w) {
 }
 const backlog = () => [...STORY.filter(s => s.st < S.stage).flatMap(s => s.items.filter(i => !i.o)), ...BOSS.filter(b => !b.x && b.st < S.stage)].filter(i => !done(i.id));
 
+/* ---------- Mondes : une couleur et un symbole chacun, repris partout ----------- */
+/* Dessins originaux, en traits simples sur une grille de 24. Ordre de WORLDS. */
+const GLYPH = {
+  "Ville de Traverse": ["#f2a33c", "M12 2v3M8 5h8l1.5 3h-11zM8 8l1 10h6l1-10M7 18h10M12 11v4"],                                  // lanterne
+  "Pays des Merveilles": ["#ee6a92", "M12 3c4 4 7 6.5 7 10a3.5 3.5 0 0 1-6.2 2.2L14.5 21h-5l1.7-5.8A3.5 3.5 0 0 1 5 13c0-3.5 3-6 7-10z"],  // pique
+  "Colisée de l'Olympe": ["#f4d35e", "M4 4h16v3H4zM6 20h12M7 7v13M17 7v13M10.5 7v13M13.5 7v13"],                                // colonne
+  "Jungle Profonde": ["#46c57c", "M5 20C4 10 9 4 20 4c0 11-6 16-15 16zM5 20 14 10"],                                              // feuille
+  "Forêt des Rêves Bleus": ["#b4d957", "M6 8h12M7 8c-3 4-2 12 2 12h6c4 0 5-8 2-12M8 5h8v3H8zM8 13c2 2 3-1 4 1s3 0 4-1"],          // pot
+  "Agrabah": ["#f58342", "M18 15.5A8 8 0 1 1 11 4a6.5 6.5 0 0 0 7 11.5zM17 4l.8 2.2L20 7l-2.200.8L17 10l-.8-2.2L14 7l2.2-.8z"],                // croissant
+  "Monstro": ["#7d9cf0", "M12 20c0-5-1-7-3-9-3 1-6-1-6-6 4-.5 7 1 9 4 2-3 5-4.5 9-4 0 5-3 7-6 6-2 2-3 4-3 9z"],                       // queue de baleine
+  "Atlantica": ["#2fc4d2", "M12 21V4M12 4l-2 3M12 4l2 3M5 6v4a7 7 0 0 0 14 0V6M5 6 3.5 8.5M19 6l1.5 2.500"],                             // trident
+  "Ville d'Halloween": ["#a77df0", "M12 7c-9-3-11 12-4 13h8c7-1 5-16-4-13zM12 7c0-2 1-4 3-4M7.5 12l3 1.5-3 1zM16.5 12l-3 1.5 3 1zM8 17h8"],  // citrouille
+  "Pays Imaginaire": ["#5cb0f5", "M11 3v13M11 4c5 2 7 6 7 10h-7M11 6c-3 2-5 5-5 8h5M3 17h18l-3 4H6z"],                             // voilier
+  "Forteresse Oubliée": ["#cf74dd", "M7 21V9l5-6 5 6v12zM4 21h16M10.5 21v-4a1.5 1.5 0 0 1 3 0v4M12 9v3"],                          // tour
+  "Fin du Monde": ["#d5def5", "M12 4a4 4 0 0 1 2.3 7.3L16 20H8l1.7-8.7A4 4 0 0 1 12 4z"]                                        // serrure
+};
+const STAR = ["#f2c14e", "M12 3l2.3 6.7L21 12l-6.7 2.3L12 21l-2.3-6.7L3 12l6.7-2.3z"];                                             // hors des mondes
+/* Retrouve le monde derrière un libellé libre (« Colisée, Match d'Or »…). La Caverne d'abord : elle est « aux Merveilles ». */
+const WHERE = [[/Caverne|Agrabah/, 5], [/Traverse/, 0], [/Merveilles/, 1], [/Colisée/, 2], [/Jungle/, 3], [/Rêves/, 4], [/Monstro/, 6], [/Atlantica/, 7], [/Halloween/, 8], [/Imaginaire/, 9], [/Forteresse/, 10], [/Fin du Monde/, 11]];
+const worldOf = s => WORLDS[WHERE.find(x => x[0].test(s))?.[1]];
+const tint = s => (GLYPH[worldOf(s)] || STAR)[0];
+const glyph = s => { const [c, p] = GLYPH[worldOf(s)] || STAR; return `<svg class="gl" viewBox="0 0 24 24" style="color:${c}" aria-hidden="true"><path d="${p}"/></svg>`; };
+
+/* Le vitrail : un pétale par monde, qui s'allume du centre vers le bord selon ce qui y est coché */
+function rose() {
+  const C = 160, step = Math.PI / 6, at = (r, t) => `${(C + r * Math.sin(t)).toFixed(1)} ${(C - r * Math.cos(t)).toFixed(1)}`;
+  const here = worldOf(STAGES[S.stage]);
+  let defs = "", glass = "", ring = "";
+  WORLDS.forEach((w, n) => {
+    const all = FINDS.filter(i => i.w === w && !i.shop && !i.base), ok = count(all), f = ok / all.length, [c, p] = GLYPH[w];
+    const a = (n - .5) * step, b = (n + .5) * step, m = n * step, edge = 50 + 104 * f;
+    const petal = `M${at(50, a)}L${at(124, a)}Q${at(150, a + .06)} ${at(154, m)}Q${at(150, b - .06)} ${at(124, b)}L${at(50, b)}A50 50 0 0 0 ${at(50, a)}Z`;
+    /* Dégradé à arête nette : allumé jusqu'à `edge`, éteint au-delà */
+    defs += `<radialGradient id="r${n}" gradientUnits="userSpaceOnUse" cx="${C}" cy="${C}" r="154"><stop offset=".3" stop-color="${c}"/><stop offset="${(edge / 154).toFixed(3)}" stop-color="${c}" stop-opacity="${f ? .82 : .27}"/><stop offset="${(edge / 154).toFixed(3)}" stop-color="${c}" stop-opacity=".27"/></radialGradient>`;
+    glass += `<g class="petal${w === here ? " here" : ""}" role="button" tabindex="0" data-rose="${w}" aria-label="${w} : ${ok} sur ${all.length}">
+      <path class="pane" d="${petal}" fill="url(#r${n})"/>
+      <path class="shard" d="M${at(50, a)}L${at(92, m)}L${at(124, a)}Z"/><path class="shard two" d="M${at(92, m)}L${at(124, b)}Q${at(150, b - .06)} ${at(154, m)}Z"/>
+      <path class="lead" d="M${at(50, a)}L${at(92, m)}L${at(50, b)}M${at(124, a)}L${at(92, m)}L${at(124, b)}M${at(92, m)}L${at(154, m)}"/>
+      <path class="lead" d="${petal}"/>
+      <g transform="translate(${at(118, m).replace(" ", ",")}) scale(1.05) translate(-12,-12)"><circle cx="12" cy="12" r="16"/><path class="sym" d="${p}" style="stroke:${c}"/></g></g>`;
+    if (w === here) ring = `<path class="gilt" d="${petal}"/>`;
+  });
+  const pc = Math.floor(ALL.filter(done).length / ALL.length * 100);
+  return `<section class="rose"><svg viewBox="0 0 320 320" role="group" aria-label="Complétion par monde"><defs>${defs}</defs>${glass}${ring}
+    <circle class="hub" cx="${C}" cy="${C}" r="46"/><circle class="hub in" cx="${C}" cy="${C}" r="40"/><text x="${C}" y="${C + 4}">${pc} %</text><text class="sub" x="${C}" y="${C + 21}">du jeu</text></svg>
+    <p>Touche un monde pour voir ce qu'il y reste.</p></section>`;
+}
+
 /* ---------- Petits composants HTML -------------------------------------------- */
 /* Tout le texte vient de data.js ; la recherche n'est jamais réinjectée dans la page. */
 const tick = (id, title, desc = "", extra = "") =>
@@ -149,19 +197,20 @@ const VIEWS = {
     const secs = STORY.filter(s => s.st === S.stage), steps = secs.flatMap(s => s.items.map(i => ({ ...i, sec: s })));
     const next = steps.find(i => !i.o && !done(i.id)) || steps.find(i => !done(i.id)), n = backlog().length;
     const boss = next && (LINK[next.id] || []).find(x => x[0] === "b" && !done(x));
-    let h = where();
-    if (n) h += `<p class="note">Tu as déjà joué les mondes d'avant ? <button class="link" data-catch>Cocher leur histoire et leurs boss</button></p>`;
-    h += next ? `<section class="next"><small>Prochaine étape, ${next.sec.w}</small><h2>${next.t}</h2><p>${next.d}</p>
+    let h = rose() + where(), early = "";
+    if (n) early = `<p class="note">Tu as déjà joué les mondes d'avant ? <button class="link" data-catch>Cocher leur histoire et leurs boss</button></p>`;
+    h += next ? `<section class="next"><small>${glyph(next.sec.w)}Prochaine étape, ${next.sec.w}</small><h2>${next.t}</h2><p>${next.d}</p>
         <div class="two"><button class="btn main" data-step="${next.id}">Fait ✓</button>${boss ? `<button class="btn" data-boss="${boss}">Fiche du boss</button>` : `<button class="btn" data-go="story">Voir tout</button>`}</div></section>`
       : `<section class="next"><small>${STAGES[S.stage]}</small><h2>Histoire terminée ici</h2><p>${S.stage < STAGES.length - 1 ? "Fais tes tournées, ou passe à la suite." : "Il reste la complétion, juste en dessous."}</p>
         ${S.stage < STAGES.length - 1 ? `<button class="btn main" data-stage-next>Continuer : ${STAGES[S.stage + 1]}</button>` : ""}</section>`;
 
+    h += early;
     /* Détours rentables, regroupés par monde pour voyager le moins possible */
     const trips = WORLDS.map(w => [w, todo(w).filter(i => gain(i) && !blocked(i))]).filter(x => x[1].length)
       .map(([w, l]) => [w, l, Math.max(...l.map(gain)) + 6 * (l.length - 1) + (STAGES[S.stage].startsWith(w) ? 200 : 0)])   // le monde en cours d'abord : zéro trajet
      .sort((a, b) => b[2] - a[2]);
     h += `<div class="sec"><h2>Détours rentables</h2><small>${trips.length ? "ça t'aide pour la suite" : ""}</small></div>`;
-    h += trips.length ? trips.slice(0, 3).map(([w, l]) => `<section class="card trip"><div class="triph"><h3>${w}${STAGES[S.stage].startsWith(w) ? ' <span class="new">Tu y es</span>' : ""}</h3><button class="btn small" data-tour="${w}" data-only="1">J'y vais</button></div>
+    h += trips.length ? trips.slice(0, 3).map(([w, l]) => `<section class="card trip"><div class="triph">${glyph(w)}<h3>${w}${STAGES[S.stage].startsWith(w) ? ' <span class="new">Tu y es</span>' : ""}</h3><button class="btn small" data-tour="${w}" data-only="1">J'y vais</button></div>
         <ul>${l.slice(0, 4).map(i => `<li><b>${i.k === "trio" ? dot(i.c) + "Trio " + COLORS[i.c] + ", " + i.t.toLowerCase() : i.t}</b>${i.st === S.stage && S.stage ? ' <span class="new">Nouveau</span>' : ""}<br><span class="dim">${why(i)}</span></li>`).join("")}</ul></section>`).join("")
         + (trips.length > 3 ? `<p class="note dim">Ensuite : ${trips.slice(3).map(x => x[0]).join(", ")}.</p>` : "")
       : `<p class="note">Rien d'urgent : avance dans l'histoire, je te préviens dès qu'un détour vaut le coup.</p>`;
@@ -171,7 +220,7 @@ const VIEWS = {
       <p class="in dim">${sweep ? "C'est le bon moment : tout est accessible, un seul tour des mondes suffit." : `Rien ne presse. Après la 1re visite de la Forteresse, un seul tour suffira pour toutes les Trio et tous les Dalmatiens. D'ici là, prends ce qui est sur ta route.`}</p>
       <div class="list">${left.map(([w, l]) => {
       const by = {}; l.flatMap(i => [i, ...LOOT(i.id)]).filter(i => !done(i.id)).forEach(i => by[i.k] = (by[i.k] || 0) + (i.k === "dalm" ? 3 : 1));
-      return `<button class="world" data-tour="${w}"><span><b>${w}</b><small>${Object.entries(by).map(([k, c]) => `${c} ${c > 1 ? PLURAL[k] : KINDS[k]}`).join(", ")}</small></span><strong>${l.length}</strong></button>`;
+      return `<button class="world" data-tour="${w}">${glyph(w)}<span><b>${w}</b><small>${Object.entries(by).map(([k, c]) => `${c} ${c > 1 ? PLURAL[k] : KINDS[k]}`).join(", ")}</small></span><strong>${l.length}</strong></button>`;
     }).join("")}</div></details>`;
 
     const c = (label, list, go, mul = 1) => { const ok = list.filter(done).length; return `<button class="stat${ok === list.length ? " full" : ""}" data-goto="${go}"><b>${ok * mul}<small>/${list.length * mul}</small></b><span>${label}</span></button>`; };
@@ -199,7 +248,7 @@ const VIEWS = {
   story() {
     const card = s => `
       <details class="card" ${s.st === S.stage ? "open" : ""}>
-        <summary><span class="g"><b>${s.w}</b></span><small data-count="${s.id}">${count(s.items)}/${s.items.length}</small></summary>
+        <summary>${glyph(s.w)}<span class="g"><b>${s.w}</b></span><small data-count="${s.id}">${count(s.items)}/${s.items.length}</small></summary>
         <div class="in"><p class="dim">${s.tip}</p>${ext(s.url, "Soluce illustrée de ce monde ↗")}</div>
         <div class="list">${s.items.map(i => tick(i.id, i.t, i.d)).join("")}</div>
       </details>`;
@@ -219,7 +268,7 @@ const VIEWS = {
   boss() {
     const kind = BOSS.filter(b => S.bossKind === "secret" ? b.x : !b.x), list = kind.filter(b => S.future || b.st <= S.stage).sort((a, b) => a.st - b.st);
     const card = b => `
-      <details class="card" id="card-${b.id}"><summary><span class="g"><b>${b.n}</b><small>${b.w}</small></span></summary>
+      <details class="card" id="card-${b.id}"><summary>${glyph(b.w)}<span class="g"><b>${b.n}</b><small>${b.w}</small></span></summary>
         <div class="in">${b.img ? `<div class="shots">${b.img.map((s, x) => `<button class="thumb" data-view="${b.id}" data-n="${x}" aria-label="Voir la capture ${x + 1} : ${b.n}">${img(s, "")}</button>`).join("")}</div>` : ""}${b.u ? `<p><span class="dim">Y aller :</span> ${b.u}</p>` : ""}<p>${b.m ? `<span class="dim">Magie :</span> ${b.m}<br>` : ""}<span class="dim">Récompense :</span> ${b.r}</p>
         <ul>${b.s.map(x => `<li>${x}</li>`).join("")}</ul>${ext(b.url, "Page illustrée du combat ↗")}
         ${tick(b.id, "Vaincu")}</div></details>`;
@@ -270,7 +319,7 @@ function results(q) {
   if (!list.length) return h + `<p class="note">Rien à afficher ici.${S.hide || S.now ? " Tout est trouvé, ou se débloque plus tard." : ""}</p>`;
   return h + WORLDS.map(w => {
     const g = list.filter(i => i.w === w);
-    return g.length ? `<div class="sec"><h2>${w}</h2><button class="link" data-all="${w}">Tout cocher</button><button class="btn small" data-tour="${w}">Tournée</button></div><div class="card list" data-group="${w}">${g.map(row).join("")}</div>` : "";
+    return g.length ? `<div class="sec">${glyph(w)}<h2>${w}</h2><button class="link" data-all="${w}">Tout cocher</button><button class="btn small" data-tour="${w}">Tournée</button></div><div class="card list" data-group="${w}">${g.map(row).join("")}</div>` : "";
   }).join("");
 }
 
@@ -297,6 +346,7 @@ const TITLES = { home: "Maintenant", story: "Histoire", find: "Trouver", boss: "
 function render(top) {
   clearTimeout(later);
   if (!VIEWS[S.tab]) S.tab = "home";
+  document.body.dataset.tab = S.tab; document.body.style.setProperty("--w", tint(STAGES[S.stage]));   // l'ambiance suit le monde en cours
   $("app").innerHTML = VIEWS[S.tab](); $("title").textContent = TITLES[S.tab];
   document.querySelectorAll("nav button").forEach(b => b.dataset.tab === S.tab ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current"));
   document.querySelectorAll(".chips .chip[data-set][aria-pressed=true]").forEach(c => { c.parentNode.scrollLeft = c.offsetLeft - 60; });
@@ -326,7 +376,7 @@ for (const [n, v] of [["pointerdown", true], ["pointerup", false], ["pointercanc
 function settle(ms = 650) { clearTimeout(later); later = setTimeout(() => touching ? settle(200) : refresh(), ms); }
 function refresh() {
   clearTimeout(later);
-  const key = d => (d.id || d.closest(".row")?.querySelector("[data-tick]").dataset.tick || "") + d.querySelector("summary").firstChild.textContent;
+  const key = d => (d.id || d.closest(".row")?.querySelector("[data-tick]").dataset.tick || "") + (d.querySelector("summary b") || d.querySelector("summary")).textContent.replace(/\d+/g, "");
   const app = $("app"), q = $("q")?.value || "", typing = document.activeElement?.id === "q";
   const open = new Set([...app.querySelectorAll("details[open]")].map(key)), thumbs = new Map([...app.querySelectorAll(".row .thumb[data-view]")].map(t => [t.dataset.view, t]));
   const near = [...app.querySelectorAll("[data-tick]")].filter(t => t.checkVisibility() && t.getBoundingClientRect().top > 60).map(t => [t.dataset.tick, t.getBoundingClientRect().top]);
@@ -347,25 +397,36 @@ function progress() {
 $("eye").onclick = () => { S.hide = !S.hide; save(); render(); toast(S.hide ? "Éléments cochés masqués." : "Éléments cochés affichés."); };
 
 /* ---------- Clics --------------------------------------------------------------- */
+/* Une Serrure vient d'être scellée : un éclat de lumière, sans bloquer l'écran */
+const sealed = () => LOCKS.filter(l => done(l[1])).length;
+function seal(before) {
+  const n = sealed(); if (n <= before) return;
+  const d = document.createElement("div"); d.className = "seal"; d.setAttribute("role", "status");
+  d.innerHTML = `<svg viewBox="0 0 200 200" aria-hidden="true"><g class="rays">${[...Array(12)].map((_, i) => `<path d="M100 100 94 0h12z" transform="rotate(${i * 30} 100 100)"/>`).join("")}</g><path class="hole" d="M100 52a24 24 0 0 1 13 44l9 50H78l9-50a24 24 0 0 1 13-44z"/></svg><b>Serrure scellée</b><span>${n} sur ${LOCKS.length}</span>`;
+  (stack.at(-1) || document.body).append(d); navigator.vibrate?.([20, 60, 40]); setTimeout(() => d.remove(), 2300);
+}
 /* Applique un changement groupé avec « Annuler » */
 function bulk(msg, fn) {
   const before = { ...S.done }; fn(); save(); render();
   toast(msg, "Annuler", () => { S.done = before; save(); render(); });
 }
 function onClick(e) {
-  const el = e.target.closest("[data-tick],[data-set],[data-flip],[data-all],[data-view],[data-catch],[data-step],[data-boss],[data-go],[data-goto],[data-tour],[data-open],[data-reset],[data-stage-next]");
+  const el = e.target.closest("[data-rose],[data-tick],[data-set],[data-flip],[data-all],[data-view],[data-catch],[data-step],[data-boss],[data-go],[data-goto],[data-tour],[data-open],[data-reset],[data-stage-next]");
   if (!el) return;
   const d = el.dataset;
-  if (d.tick) {
-    const before = { ...S.done }, on = !done(d.tick), line = el.closest(".row") || el;
+  if (d.rose) {
+    if (todo(d.rose).length) openTour(d.rose);
+    else toast(FINDS.some(i => i.w === d.rose && reachable(i)) ? `${d.rose} : tout est pris à cette étape.` : `${d.rose} : plus tard dans l'histoire.`);
+  } else if (d.tick) {
+    const before = { ...S.done }, on = !done(d.tick), was = sealed(), line = el.closest(".row") || el;
     setDone(d.tick, on); save();
     /* La ligne reste visible un instant, le temps de voir ce qu'on a coché */
     if (on && S.hide) { line.classList.add("bye"); setTimeout(() => { line.classList.remove("bye"); tidy(); }, 600); }
-    sync(); settle(); navigator.vibrate?.(on ? 15 : 0);
+    seal(was); sync(); settle(); navigator.vibrate?.(on ? 15 : 0);
     toast(`${el.querySelector("b").textContent} : ${on ? "coché" : "décoché"}.`, "Annuler", () => { S.done = before; save(); refresh(); });
   } else if (d.set) { S[d.set] = d.val; save(); render(); if (el.closest("#filters")) drawFilters(); }
   else if (d.flip) { S[d.flip] = !S[d.flip]; save(); render(); if (el.closest("#filters")) drawFilters(); }
-  else if (d.step) bulk("Étape cochée.", () => setDone(d.step, true));
+  else if (d.step) { const was = sealed(); bulk("Étape cochée.", () => setDone(d.step, true)); seal(was); }
   else if ("catch" in d) bulk("Histoire et boss précédents cochés.", () => backlog().forEach(i => setDone(i.id, true)));
   /* Coche seulement ce qui est affiché dans ce monde */
   else if (d.all) bulk(`${d.all} : tout est coché.`, () => document.querySelectorAll(`[data-group="${d.all}"] [data-tick]`).forEach(t => setDone(t.dataset.tick, true)));
@@ -387,6 +448,7 @@ function onClick(e) {
   else if (d.view) openView(BY_ID.get(d.view), Number(d.n || 0));
 }
 $("app").addEventListener("click", onClick);
+$("app").addEventListener("keydown", e => { if ((e.key === "Enter" || e.key === " ") && e.target.dataset.rose) { e.preventDefault(); onClick(e); } });
 $("filters").addEventListener("click", onClick);
 $("app").addEventListener("input", e => { if (e.target.id === "q") $("res").innerHTML = results(e.target.value); });
 $("app").addEventListener("change", e => { if (e.target.matches("[data-stage]")) { S.stage = Number(e.target.value); save(); render(); } });
@@ -443,7 +505,7 @@ function openTour(w, only) {
 function endTour() { R = null; lock?.release().catch(() => {}); lock = null; render(); bars(true); }
 function drawTour() {
   const { w, list, n } = R, i = list[n];
-  $("tname").textContent = w; $("tnum").textContent = i ? `${n + 1}/${list.length}` : "";
+  $("tname").innerHTML = glyph(w) + w; $("tour").style.setProperty("--w", tint(w)); $("tnum").textContent = i ? `${n + 1}/${list.length}` : "";
   $("tfill").style.width = (list.length ? n / list.length * 100 : 100) + "%";
   $("tprev").disabled = n === 0; $("tskip").hidden = $("tdone").hidden = !i;
   if (!i) {
@@ -466,8 +528,8 @@ $("tbody").addEventListener("click", e => {
 $("tprev").onclick = () => { R.n--; drawTour(); };
 $("tskip").onclick = () => { R.n++; drawTour(); };
 $("tdone").onclick = () => {
-  const n = R.n, list = R.list, { id, t } = list[n], was = done(id), before = { ...S.done };
-  setDone(id, !was); save();
+  const n = R.n, list = R.list, { id, t } = list[n], was = done(id), before = { ...S.done }, locks = sealed();
+  setDone(id, !was); save(); seal(locks);
   if (!was) {
     /* La suite du tour tient compte de cette victoire : on retire ce qui vient d'être coché avec, on ajoute ce qui s'ouvre */
     const seen = list.slice(0, n + 1), next = list.slice(n + 1).filter(i => !done(i.id));

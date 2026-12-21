@@ -5,7 +5,7 @@
    - Captures : cache d'abord, elles ne changent pas.
    ========================================================================== */
 const APP = "kh15-app", IMG = "kh15-img";
-const FILES = ["./", "index.html", "data.js", "app.js", "manifest.webmanifest", "icon-192.png", "icon-512.png"];
+const FILES = ["./", "index.html", "data.js", "app.js", "manifest.webmanifest", "titre.woff2", "icon-192.png", "icon-512.png"];
 
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(APP).then(c => c.addAll(FILES)));

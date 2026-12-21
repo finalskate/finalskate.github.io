@@ -15,3 +15,5 @@ L'étape choisie filtre ce qui est faisable et masque la suite. La progression r
 
 Les captures ne sont pas copiées ici : elles s'affichent depuis Destiny Islands, Universal Soluce et Gamer Guides, et sont gardées dans le cache du téléphone.
 Sources : KHDestiny (FR), Destiny Islands (EN), Universal Soluce (FR) et Gamer Guides (EN). Projet non officiel ; Kingdom Hearts appartient à Square Enix et Disney.
+
+Police des titres : Philosopher (licence SIL OFL), fichier `titre.woff2`. Vitrail, symboles et icône : dessins originaux.
