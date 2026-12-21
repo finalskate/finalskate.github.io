@@ -329,7 +329,7 @@ function refresh() {
   const key = d => (d.id || d.closest(".row")?.querySelector("[data-tick]").dataset.tick || "") + d.querySelector("summary").firstChild.textContent;
   const app = $("app"), q = $("q")?.value || "", typing = document.activeElement?.id === "q";
   const open = new Set([...app.querySelectorAll("details[open]")].map(key)), thumbs = new Map([...app.querySelectorAll(".row .thumb[data-view]")].map(t => [t.dataset.view, t]));
-  const near = [...app.querySelectorAll("[data-tick]")].filter(t => t.offsetParent && t.getBoundingClientRect().top > 60).map(t => [t.dataset.tick, t.getBoundingClientRect().top]);
+  const near = [...app.querySelectorAll("[data-tick]")].filter(t => t.checkVisibility() && t.getBoundingClientRect().top > 60).map(t => [t.dataset.tick, t.getBoundingClientRect().top]);
   const strips = [...app.querySelectorAll(".chips")].map(c => c.scrollLeft);
   render();
   if (q) { $("q").value = q; $("res").innerHTML = results(q); tidy(); }
@@ -337,7 +337,7 @@ function refresh() {
   app.querySelectorAll(".row .thumb[data-view]").forEach(t => { const old = thumbs.get(t.dataset.view); if (old) t.replaceWith(old); });
   app.querySelectorAll("details").forEach(d => { if (open.has(key(d))) d.open = true; });
   app.querySelectorAll(".chips").forEach((c, i) => { c.scrollLeft = strips[i] || 0; });
-  for (const [id, top] of near) { const t = app.querySelector(`[data-tick="${id}"]`); if (t?.offsetParent) { scrollBy(0, t.getBoundingClientRect().top - top); break; } }   // rien ne saute sous le doigt
+  for (const [id, top] of near) { const t = app.querySelector(`[data-tick="${id}"]`); if (t?.checkVisibility()) { scrollBy(0, t.getBoundingClientRect().top - top); break; } }   // rien ne saute sous le doigt
 }
 function progress() {
   const p = Math.floor(ALL.filter(done).length / ALL.length * 100);
