@@ -8,9 +8,13 @@ const $ = id => document.getElementById(id);
 const KEY = "kh15-guide-v2";
 
 /* ---------- État sauvegardé ------------------------------------------------ */
-const DEFAULTS = { done: {}, stage: 0, jaune: false, tab: "story", kind: "all", world: "all", now: true, hide: false, bossKind: "story", synthKind: "recipes" };
+const DEFAULTS = { done: {}, v: 3, stage: 0, jaune: false, future: false, tab: "story", kind: "all", world: "all", now: true, hide: false, bossKind: "story", synthKind: "recipes" };
 let S = { ...DEFAULTS };
-try { S = { ...DEFAULTS, ...JSON.parse(localStorage.getItem(KEY) || "{}") }; } catch { /* stockage indisponible : on repart de zéro */ }
+try {
+  const old = JSON.parse(localStorage.getItem(KEY) || "null");
+  if (old && !old.v) { old.stage = (old.stage || 0) + 8; old.v = 3; }      // 1re version : l'étape 0 était Atlantica
+  S = { ...DEFAULTS, ...old };
+} catch { /* stockage indisponible : on repart de zéro */ }
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { toast("Sauvegarde impossible sur ce navigateur."); } };
 
 /* ---------- Index des éléments cochables ----------------------------------- */
@@ -20,11 +24,18 @@ const FINDS = [
   ...DALM.flatMap(g => g.items.map(i => ({ ...i, k: "dalm", w: g.w }))),
   ...TRIO.flatMap(g => g.items.map(i => ({ ...i, k: "trio", w: g.w }))),
   ...PAGES.map(i => ({ ...i, k: "page", w: i.t, t: "Page déchirée" })),
+  ...CARDS.map(i => ({ ...i, k: "card", w: "Ville de Traverse" })),
+  ...SUMMONS.map(i => ({ ...i, k: "inv" })),
+  ...CHESTS.flatMap(g => g.items.map(i => ({ ...i, k: "chest", w: g.w }))),
   ...COLISEE.map(i => ({ ...i, k: "cup", w: "Colisée de l'Olympe" }))
 ];
 const WORLDS = DALM.map(g => g.w).toSpliced(6, 0, "Atlantica");
 const ALL = [...FINDS, ...BOSS, ...STORY.flatMap(s => s.items), ...SYNTH.flatMap(l => l.items.map(r => ({ id: r[2] })))].map(i => i.id);
 const KNOWN = new Set(ALL);
+/* Soluce illustrée par monde, pour les coffres (qui n'ont pas de capture) */
+const GUIDE = { "Ville de Traverse": "ville-de-traverse", "Pays des Merveilles": "pays-des-merveilles", "Colisée de l'Olympe": "colisee", "Jungle Profonde": "jungle-profonde", "Agrabah": "agrabah", "Monstro": "monstro" };
+/* Étapes obligatoires et boss d'histoire des mondes déjà passés, pas encore cochés */
+const backlog = () => [...STORY.filter(s => s.st < S.stage).flatMap(s => s.items.filter(i => !i.o)), ...BOSS.filter(b => !b.x && b.st < S.stage)].filter(i => !done(i.id));
 
 const done = id => !!S.done[id];
 const count = list => list.filter(i => done(i.id)).length;
@@ -54,24 +65,32 @@ function shots(i) {
 /* ---------- Onglets --------------------------------------------------------- */
 const VIEWS = {
   story() {
-    return where() + STORY.map(s => `
+    const card = s => `
       <details class="card" data-sec="${s.id}" ${s.st === S.stage ? "open" : ""}>
         <summary><span class="g"><b>${s.w}</b></span><small data-count="${s.id}">${count(s.items)}/${s.items.length}</small></summary>
         <div class="in"><p class="dim">${s.tip}</p>${ext(s.url, "Soluce illustrée de ce monde ↗")}</div>
         <div class="list">${s.items.map(i => tick(i.id, i.t, i.d)).join("")}</div>
-      </details>`).join("");
+      </details>`;
+    const past = STORY.filter(s => s.st < S.stage), next = STORY.filter(s => s.st > S.stage), n = backlog().length;
+    return where()
+      + (n ? `<p class="note">Tu as déjà joué les mondes d'avant ? <button class="link" data-catch>Cocher leur histoire et leurs boss</button><br><span class="dim">Les objets à trouver et les étapes facultatives restent à cocher toi-même.</span></p>` : "")
+      + (past.length ? `<details class="fold"><summary>Mondes précédents (${past.length})</summary>${past.map(card).join("")}</details>` : "")
+      + STORY.filter(s => s.st === S.stage).map(card).join("")
+      + (next.length ? `<details class="fold"><summary>La suite (spoilers)</summary>${next.map(card).join("")}</details>` : "");
   },
 
   find() {
-    const label = { trio: "Marque Trio", dalm: "Dalmatiens", page: "Page", cup: "Colisée" };
+    const label = { trio: "Marque Trio", dalm: "Dalmatiens", page: "Page", cup: "Colisée", card: "Carte postale", inv: "Invocation", chest: "Coffre ou objet" };
     const list = FINDS.filter(i => (S.kind === "all" || i.k === S.kind) && (S.world === "all" || i.w === S.world)
       && (!S.now || reachable(i)) && (!S.hide || !done(i.id)));
     const pups = count(FINDS.filter(i => i.k === "dalm")) * 3;
     const next = DALM_REWARDS.find(r => r[0] > pups);
-    let h = where() + chips("kind", [["all", "Tout"], ["dalm", "Dalmatiens"], ["trio", "Trio"], ["page", "Pages"], ["cup", "Colisée"]])
+    let h = where() + chips("kind", [["all", "Tout"], ["dalm", "Dalmatiens"], ["trio", "Trio"], ["chest", "Coffres"], ["card", "Cartes postales"], ["page", "Pages"], ["inv", "Invocations"], ["cup", "Colisée"]])
       + chips("world", [["all", "Tous les mondes"], ...WORLDS.map(w => [w, w])], "soft")
       + `<div class="chips">${toggle("now", "Faisable maintenant")}${toggle("hide", "Masquer les trouvés")}${toggle("jaune", "J'ai la Trio jaune")}</div>`;
-    if (S.kind !== "trio" && S.kind !== "cup") h += `<p class="note"><b>${pups} Dalmatiens sur 99.</b> ${next ? `À ${next[0]} : ${next[1]}.` : "Tous retrouvés !"} Vérifie les numéros manquants dans le Carnet de Jiminy.</p>`;
+    if (S.kind === "card") h += `<p class="note"><b>À glisser dans la boîte aux lettres rouge du Premier Quartier.</b> Peu importe l'ordre, seul le total compte : ${CARD_REWARDS}.</p>`;
+    if (S.kind === "chest") h += `<p class="note">Coffres et objets décrits par la soluce, de la Ville de Traverse à Monstro. Le jeu ne les compte pas : si le coffre est déjà ouvert, coche-le.</p>`;
+    if (S.kind === "all" || S.kind === "dalm") h += `<p class="note"><b>${pups} Dalmatiens sur 99.</b> ${next ? `À ${next[0]} : ${next[1]}.` : "Tous retrouvés !"} Vérifie les numéros manquants dans le Carnet de Jiminy.</p>`;
     if (!list.length) return h + `<p class="note">Rien à afficher avec ces filtres.${S.now ? " Désactive « Faisable maintenant » pour voir la suite." : ""}</p>`;
     for (const w of WORLDS) {
       const g = list.filter(i => i.w === w);
@@ -83,15 +102,18 @@ const VIEWS = {
         const late = reachable(i) ? "" : `<span class="late">${i.y && i.st <= S.stage ? "Demande la Trio jaune (Coupe Hercule)" : "Plus tard : " + STAGES[i.st]}</span>`;
         return `<article class="card">${shots(i)}${tick(i.id, i.t, i.d + late, kind)}</article>`;
       }).join("");
+      if (GUIDE[w] && g.some(i => i.k === "chest")) h += `<p class="more">${ext(KHD + "solution-" + GUIDE[w] + ".html", "Coffres : soluce illustrée ↗")}</p>`;
     }
     return h;
   },
 
   boss() {
-    const list = BOSS.filter(b => S.bossKind === "secret" ? b.x : !b.x);
-    return chips("bossKind", [["story", "Histoire"], ["secret", "Secrets"]]) + list.map(b => `
+    const kind = BOSS.filter(b => S.bossKind === "secret" ? b.x : !b.x);
+    const list = kind.filter(b => S.future || b.st <= S.stage).sort((a, b) => a.st - b.st);
+    return where() + chips("bossKind", [["story", "Histoire"], ["secret", "Secrets"]]) + `<div class="chips">${toggle("future", "Montrer la suite (spoilers)")}</div>`
+      + (list.length ? "" : `<p class="note">Aucun pour l'instant : ils s'ouvrent à la Fin du Monde.</p>`) + list.map(b => `
       <details class="card" data-sec="${b.id}"><summary><span class="g"><b>${done(b.id) ? "✓ " : ""}${b.n}</b><small>${b.w}</small></span></summary>
-        <div class="in"><p><span class="dim">Magie :</span> ${b.m}<br><span class="dim">Récompense :</span> ${b.r}</p>
+        <div class="in"><p>${b.m ? `<span class="dim">Magie :</span> ${b.m}<br>` : ""}<span class="dim">Récompense :</span> ${b.r}</p>
         <ul>${b.s.map(x => `<li>${x}</li>`).join("")}</ul>${ext(b.url, "Page illustrée du combat ↗")}
         ${tick(b.id, "Vaincu")}</div></details>`).join("");
   },
@@ -118,8 +140,9 @@ const VIEWS = {
   gear() {
     const best = KEYS.filter(k => k[5] <= S.stage)[0];
     const sign = n => n > 0 ? "+" + n : n < 0 ? "−" + -n : "0";
-    return where() + `<p class="note"><b>La plus forte à ta portée : ${best[0]}</b> (attaque +${best[1]}, MP ${sign(best[2])}).<br><span class="dim">${best[4]}</span></p>
-      <div class="card in"><table><tr><th>Keyblade</th><th>Att.</th><th>MP</th><th>Portée</th></tr>${KEYS.map(k => `<tr${k[5] > S.stage ? ' class="dim"' : ""}><td><b>${k[0]}</b><br><span class="dim">${k[4]}</span></td><td class="n">+${k[1]}</td><td class="n">${sign(k[2])}</td><td>${k[3]}</td></tr>`).join("")}</table></div>`
+    const rows = KEYS.filter(k => S.future || k[5] <= S.stage);
+    return where() + `<div class="chips">${toggle("future", "Montrer la suite (spoilers)")}</div><p class="note"><b>La plus forte à ta portée : ${best[0]}</b> (attaque +${best[1]}, MP ${sign(best[2])}).<br><span class="dim">${best[4]}</span></p>
+      <div class="card in"><table><tr><th>Keyblade</th><th>Att.</th><th>MP</th><th>Portée</th></tr>${rows.map(k => `<tr${k[5] > S.stage ? ' class="dim"' : ""}><td><b>${k[0]}</b><br><span class="dim">${k[4]}</span></td><td class="n">+${k[1]}</td><td class="n">${sign(k[2])}</td><td>${k[3]}</td></tr>`).join("")}</table></div>`
       + TIPS.map(t => `<p class="note"><b>${t[0]}</b><br>${t[1]}</p>`).join("");
   }
 };
@@ -141,7 +164,7 @@ function progress() {
 function setDone(id, v) { if (v) S.done[id] = 1; else delete S.done[id]; }
 
 $("app").addEventListener("click", e => {
-  const el = e.target.closest("[data-tick],[data-set],[data-flip],[data-all],[data-view]");
+  const el = e.target.closest("[data-tick],[data-set],[data-flip],[data-all],[data-view],[data-catch]");
   if (!el) return;
   const d = el.dataset;
   if (d.tick) {
@@ -167,6 +190,10 @@ $("app").addEventListener("click", e => {
     for (let x = head.nextElementSibling; x && x.matches("article"); x = x.nextElementSibling) setDone(x.querySelector(".tick").dataset.tick, true);
     save(); render();
     toast(`${d.all} : tout est coché.`, "Annuler", () => { S.done = before; save(); render(); });
+  } else if ("catch" in d) {
+    const before = { ...S.done };
+    backlog().forEach(i => setDone(i.id, true)); save(); render();
+    toast("Histoire et boss précédents cochés.", "Annuler", () => { S.done = before; save(); render(); });
   } else if (d.view) openView(d.view, Number(d.n));
 });
 $("app").addEventListener("change", e => { if (e.target.matches("[data-stage]")) { S.stage = Number(e.target.value); save(); render(); } });
@@ -210,7 +237,7 @@ $("gear").onclick = () => $("set").showModal();
 $("setclose").onclick = () => $("set").close();
 $("set").addEventListener("click", e => { if (e.target === $("set")) $("set").close(); });
 $("exp").onclick = async () => {
-  const txt = JSON.stringify({ kh15: 2, done: Object.keys(S.done), stage: S.stage, jaune: S.jaune });
+  const txt = JSON.stringify({ kh15: 3, done: Object.keys(S.done), stage: S.stage, jaune: S.jaune });
   $("imp").value = txt;
   try { await navigator.clipboard.writeText(txt); $("exp").textContent = "Copié"; } catch { $("imp").select(); $("exp").textContent = "Copie le texte ci-dessous"; }
   setTimeout(() => { $("exp").textContent = "Copier ma progression"; }, 2500);
@@ -218,7 +245,8 @@ $("exp").onclick = async () => {
 $("doimp").onclick = () => {
   try {
     const o = JSON.parse($("imp").value);
-    if (o.kh15 !== 2 || !Array.isArray(o.done)) throw 0;       // refuse tout autre format
+    if (![2, 3].includes(o.kh15) || !Array.isArray(o.done)) throw 0;   // refuse tout autre format
+    if (o.kh15 === 2) o.stage += 8;                                    // ancien export, qui commençait à Atlantica
     S.done = Object.fromEntries(o.done.filter(i => KNOWN.has(i)).map(i => [i, 1]));
     S.stage = STAGES[o.stage] ? o.stage : 0; S.jaune = !!o.jaune;
     save(); render(); $("set").close(); toast("Progression importée.");
