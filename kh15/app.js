@@ -148,9 +148,10 @@ const VIEWS = {
 
     /* Détours rentables, regroupés par monde pour voyager le moins possible */
     const trips = WORLDS.map(w => [w, todo(w).filter(i => gain(i) && !blocked(i))]).filter(x => x[1].length)
-      .map(([w, l]) => [w, l, Math.max(...l.map(gain)) + 6 * (l.length - 1)]).sort((a, b) => b[2] - a[2]);
+      .map(([w, l]) => [w, l, Math.max(...l.map(gain)) + 6 * (l.length - 1) + (STAGES[S.stage].startsWith(w) ? 200 : 0)])   // le monde en cours d'abord : zéro trajet
+     .sort((a, b) => b[2] - a[2]);
     h += `<div class="sec"><h2>Détours rentables</h2><small>${trips.length ? "ça t'aide pour la suite" : ""}</small></div>`;
-    h += trips.length ? trips.slice(0, 3).map(([w, l]) => `<section class="card trip"><div class="triph"><h3>${w}</h3><button class="btn small" data-tour="${w}" data-only="1">J'y vais</button></div>
+    h += trips.length ? trips.slice(0, 3).map(([w, l]) => `<section class="card trip"><div class="triph"><h3>${w}${STAGES[S.stage].startsWith(w) ? ' <span class="new">Tu y es</span>' : ""}</h3><button class="btn small" data-tour="${w}" data-only="1">J'y vais</button></div>
         <ul>${l.slice(0, 4).map(i => `<li><b>${i.k === "trio" ? dot(i.c) + "Trio " + COLORS[i.c] + ", " + i.t.toLowerCase() : i.t}</b>${i.st === S.stage && S.stage ? ' <span class="new">Nouveau</span>' : ""}<br><span class="dim">${why(i)}</span></li>`).join("")}</ul></section>`).join("")
         + (trips.length > 3 ? `<p class="note dim">Ensuite : ${trips.slice(3).map(x => x[0]).join(", ")}.</p>` : "")
       : `<p class="note">Rien d'urgent : avance dans l'histoire, je te préviens dès qu'un détour vaut le coup.</p>`;
