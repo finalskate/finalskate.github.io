@@ -1,0 +1,13 @@
+# Guide KH 1.5 Final Mix
+
+Guide personnel pour téléphone, installable et utilisable hors ligne. Aucune compilation : GitHub Pages sert les fichiers tels quels.
+
+| Fichier | Rôle |
+|---|---|
+| `data.js` | Tout le contenu. Seul fichier à modifier pour corriger un texte |
+| `app.js` | Affichage, filtres, sauvegarde |
+| `sw.js` | Fonctionnement hors ligne |
+| `index.html` | Structure et styles |
+
+Les captures ne sont pas copiées ici : elles s'affichent depuis Destiny Islands et sont gardées dans le cache du téléphone.
+Sources : KHDestiny (FR) et Destiny Islands (EN). Projet non officiel ; Kingdom Hearts appartient à Square Enix et Disney.
