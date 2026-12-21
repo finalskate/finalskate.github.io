@@ -42,11 +42,16 @@ const LINK = {};
 const link = (a, b) => (LINK[a] ||= []).push(b);
 for (const p of LINKS.split(/\s+/)) { const [, a, op, b] = p.match(/^(\w+)([=>])(\w+)$/); link(a, b); if (op === "=") link(b, a); }
 FINDS.forEach(i => { if (!i.by) return; link(i.by, i.id); if (i.by[0] === "t") link(i.id, i.by); });   // butin d'une Trio : les deux vont ensemble
+/* Preuves (voir PROOF dans data.js) : en montant seulement, et seulement quand on coche */
+const IMPLY = {};
+const imply = (x, y) => (IMPLY[x] ||= []).push(y);
+for (const p of PROOF.split(/\s+/)) imply(...p.split(">"));
+FINDS.forEach(i => { if (i.by && !SOFT.includes(i.id)) imply(i.id, i.by); if (i.y) imply(i.id, "c3"); });
 const LOOT = id => FINDS.filter(i => i.by === id && i.k !== "rap");         // ce qu'un élément rapporte en même temps
 const isTrio = id => id?.[0] === "t";
 
 /* ---------- État sauvegardé --------------------------------------------------- */
-const DEFAULTS = { v: 6, done: {}, stage: 0, future: false, tab: "home", kind: "all", world: "all", now: true, hide: true, bossKind: "story", gearKind: "key", synthKind: "recipes" };
+const DEFAULTS = { v: 7, done: {}, stage: 0, future: false, tab: "home", kind: "all", world: "all", now: true, hide: true, bossKind: "story", gearKind: "key", synthKind: "recipes" };
 let S = { ...DEFAULTS };
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { toast("Sauvegarde impossible sur ce navigateur."); } };
 const done = id => BASE.has(id) || !!S.done[id];
@@ -55,6 +60,7 @@ function setDone(id, v, seen = new Set()) {
   if (seen.has(id)) return; seen.add(id);
   if (v) S.done[id] = 1; else delete S.done[id];
   (LINK[id] || []).forEach(x => setDone(x, v, seen));
+  if (v) (IMPLY[id] || []).forEach(x => { if (!done(x)) setDone(x, true, seen); });
 }
 /* Remet un état chargé au format actuel, quelle que soit la version d'origine */
 function load(o) {
@@ -62,12 +68,13 @@ function load(o) {
   const list = Object.keys(o.done || {}).filter(i => KNOWN.has(i));
   if (o.jaune) list.push("c3");                                           // ancienne case « J'ai la Trio jaune »
   const old = (o.v || 0) < 4;
-  S = { ...DEFAULTS, ...o, v: 6, done: {}, stage: STAGES[o.stage] ? o.stage : 0 };
+  S = { ...DEFAULTS, ...o, v: 7, done: {}, stage: STAGES[o.stage] ? o.stage : 0 };
   if (old) Object.assign(S, { tab: "home", kind: "all", world: "all", hide: true });
   if ((o.v || 0) < 5) S.hide = true;                                       // cochés masqués par défaut
   if ((o.v || 0) < 6) ["a601", "a604", "s302", "s505", "s506"].filter(x => S.done[x] || list.includes(x)).forEach(x => list.push(...LINK[x].filter(isTrio)));   // Trio imposées par l'histoire
   delete S.jaune;
   list.forEach(i => old ? setDone(i, true) : (S.done[i] = 1));            // ajoute ce que les anciennes versions ne liaient pas
+  if ((o.v || 0) < 7) list.forEach(i => (IMPLY[i] || []).forEach(x => { if (!done(x)) setDone(x, true); }));   // rattrape les coupes gagnées en solo, etc.
 }
 try { const o = JSON.parse(localStorage.getItem(KEY) || "null"); if (o) load(o); } catch { /* stockage illisible : on repart de zéro */ }
 
@@ -288,6 +295,7 @@ function synth() {
 
 const TITLES = { home: "Maintenant", story: "Histoire", find: "Trouver", boss: "Boss", gear: "Équipement" };
 function render(top) {
+  clearTimeout(later);
   if (!VIEWS[S.tab]) S.tab = "home";
   $("app").innerHTML = VIEWS[S.tab](); $("title").textContent = TITLES[S.tab];
   document.querySelectorAll("nav button").forEach(b => b.dataset.tab === S.tab ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current"));
@@ -309,6 +317,27 @@ function sync() {
   document.querySelectorAll("[data-tick]").forEach(t => t.setAttribute("aria-checked", done(t.dataset.tick)));
   document.querySelectorAll("[data-count]").forEach(c => { const s = STORY.find(x => x.id === c.dataset.count); c.textContent = `${count(s.items)}/${s.items.length}`; });
   tidy(); progress();
+}
+/* Après une coche, l'écran entier est redessiné : conditions, compteurs, éléments débloqués.
+   On garde la position, les volets ouverts, la recherche et les images déjà chargées.
+   Jamais pendant un appui : le doigt taperait à côté. */
+let later = 0, touching = false;
+for (const [n, v] of [["pointerdown", true], ["pointerup", false], ["pointercancel", false]]) addEventListener(n, () => { touching = v; }, true);
+function settle(ms = 650) { clearTimeout(later); later = setTimeout(() => touching ? settle(200) : refresh(), ms); }
+function refresh() {
+  clearTimeout(later);
+  const key = d => (d.id || d.closest(".row")?.querySelector("[data-tick]").dataset.tick || "") + d.querySelector("summary").firstChild.textContent;
+  const app = $("app"), q = $("q")?.value || "", typing = document.activeElement?.id === "q";
+  const open = new Set([...app.querySelectorAll("details[open]")].map(key)), thumbs = new Map([...app.querySelectorAll(".row .thumb[data-view]")].map(t => [t.dataset.view, t]));
+  const near = [...app.querySelectorAll("[data-tick]")].filter(t => t.offsetParent && t.getBoundingClientRect().top > 60).map(t => [t.dataset.tick, t.getBoundingClientRect().top]);
+  const strips = [...app.querySelectorAll(".chips")].map(c => c.scrollLeft);
+  render();
+  if (q) { $("q").value = q; $("res").innerHTML = results(q); tidy(); }
+  if (typing) $("q")?.focus({ preventScroll: true });
+  app.querySelectorAll(".row .thumb[data-view]").forEach(t => { const old = thumbs.get(t.dataset.view); if (old) t.replaceWith(old); });
+  app.querySelectorAll("details").forEach(d => { if (open.has(key(d))) d.open = true; });
+  app.querySelectorAll(".chips").forEach((c, i) => { c.scrollLeft = strips[i] || 0; });
+  for (const [id, top] of near) { const t = app.querySelector(`[data-tick="${id}"]`); if (t?.offsetParent) { scrollBy(0, t.getBoundingClientRect().top - top); break; } }   // rien ne saute sous le doigt
 }
 function progress() {
   const p = Math.floor(ALL.filter(done).length / ALL.length * 100);
@@ -332,8 +361,8 @@ function onClick(e) {
     setDone(d.tick, on); save();
     /* La ligne reste visible un instant, le temps de voir ce qu'on a coché */
     if (on && S.hide) { line.classList.add("bye"); setTimeout(() => { line.classList.remove("bye"); tidy(); }, 600); }
-    sync(); navigator.vibrate?.(on ? 15 : 0);
-    toast(`${el.querySelector("b").textContent} : ${on ? "coché" : "décoché"}.`, "Annuler", () => { S.done = before; save(); line.classList.remove("bye"); sync(); });
+    sync(); settle(); navigator.vibrate?.(on ? 15 : 0);
+    toast(`${el.querySelector("b").textContent} : ${on ? "coché" : "décoché"}.`, "Annuler", () => { S.done = before; save(); refresh(); });
   } else if (d.set) { S[d.set] = d.val; save(); render(); if (el.closest("#filters")) drawFilters(); }
   else if (d.flip) { S[d.flip] = !S[d.flip]; save(); render(); if (el.closest("#filters")) drawFilters(); }
   else if (d.step) bulk("Étape cochée.", () => setDone(d.step, true));
@@ -427,7 +456,7 @@ function drawTour() {
   $("tbody").innerHTML = (i.img ? `<div class="slides">${i.img.map((s, x) => `<div class="slide" data-n="${x}">${img(s, `${i.t}, étape ${x + 1}`)}${i.loc ? "<em>Même lieu</em>" : i.duel ? "<em>Le boss</em>" : i.img.length > 1 ? `<em>${i.img[0].includes("#") ? "Vue" : "Étape"} ${x + 1}/${i.img.length}</em>` : ""}</div>`).join("")}</div>` : "")
     + `<div class="txt">${kindOf(i)}<h2>${i.t}</h2>${i.s ? `<p><i>${i.s}</i></p>` : ""}${gain(i) ? `<p class="why">${why(i)}</p>` : ""}<p>${i.d}</p>${i.at ? `<p class="at"><i>Y aller :</i> ${i.at}</p>` : ""}${MORE[i.id] ? `<ul class="steps">${MORE[i.id].map(x => `<li>${x}</li>`).join("")}</ul>` : ""}${guide ? ext(guide, "Soluce illustrée ↗") : ""}</div>`;
   $("tbody").scrollTop = 0;
-  $("tdone").textContent = ok ? "Déjà coché, décocher" : "Trouvé ✓";
+  $("tdone").textContent = ok ? "Déjà coché, décocher" : i.k === "cup" && i.id !== "c4" ? "Gagnée ✓" : i.k === "game" ? "Réussi ✓" : i.k === "rap" ? "Obtenu ✓" : "Trouvé ✓";
   const nx = list[n + 1]?.img?.[0]; if (nx) { const p = new Image(); p.referrerPolicy = "no-referrer"; p.src = nx; }   // la capture suivante arrive sans attente
 }
 $("tbody").addEventListener("click", e => {
@@ -437,11 +466,16 @@ $("tbody").addEventListener("click", e => {
 $("tprev").onclick = () => { R.n--; drawTour(); };
 $("tskip").onclick = () => { R.n++; drawTour(); };
 $("tdone").onclick = () => {
-  const n = R.n, { id, t } = R.list[n], was = done(id), before = { ...S.done };
+  const n = R.n, list = R.list, { id, t } = list[n], was = done(id), before = { ...S.done };
   setDone(id, !was); save();
-  if (!was) { R.n++; navigator.vibrate?.(20); }
+  if (!was) {
+    /* La suite du tour tient compte de cette victoire : on retire ce qui vient d'être coché avec, on ajoute ce qui s'ouvre */
+    const seen = list.slice(0, n + 1), next = list.slice(n + 1).filter(i => !done(i.id));
+    const fresh = todo(R.w).filter(i => !list.includes(i) && !blocked(i) && (!R.only || gain(i)));
+    R.list = [...seen, ...fresh, ...next]; R.n++; navigator.vibrate?.(20);
+  }
   drawTour();
-  toast(`${t} : ${was ? "décoché" : "coché"}.`, "Annuler", () => { S.done = before; save(); if (R) { R.n = n; drawTour(); } else sync(); });
+  toast(`${t} : ${was ? "décoché" : "coché"}.`, "Annuler", () => { S.done = before; save(); if (R) { R.n = n; R.list = list; drawTour(); } else refresh(); });
 };
 
 /* ---------- Glissé gauche / droite -------------------------------------------------------- */
@@ -509,7 +543,7 @@ $("share").onclick = async () => {
 /* ---------- Réglages : sauvegarde --------------------------------------------------------- */
 $("gear").onclick = () => show($("set"));
 $("exp").onclick = async () => {
-  const txt = JSON.stringify({ kh15: 6, done: Object.keys(S.done), stage: S.stage });
+  const txt = JSON.stringify({ kh15: 7, done: Object.keys(S.done), stage: S.stage });
   $("imp").value = txt;
   try { await navigator.clipboard.writeText(txt); $("exp").textContent = "Copié"; } catch { $("imp").select(); $("exp").textContent = "Copie le texte ci-dessous"; }
   setTimeout(() => { $("exp").textContent = "Copier ma progression"; }, 2500);
@@ -517,7 +551,7 @@ $("exp").onclick = async () => {
 $("doimp").onclick = () => {
   try {
     const o = JSON.parse($("imp").value);
-    if (![2, 3, 4, 5, 6].includes(o.kh15) || !Array.isArray(o.done)) throw 0;     // refuse tout autre format
+    if (![2, 3, 4, 5, 6, 7].includes(o.kh15) || !Array.isArray(o.done)) throw 0;     // refuse tout autre format
     load({ v: o.kh15 === 2 ? 0 : o.kh15, stage: o.stage, jaune: o.jaune, done: Object.fromEntries(o.done.map(i => [i, 1])) });
     save(); render(); hide(); toast("Progression importée.");
   } catch { $("doimp").textContent = "Texte non reconnu"; setTimeout(() => { $("doimp").textContent = "Importer"; }, 2500); }

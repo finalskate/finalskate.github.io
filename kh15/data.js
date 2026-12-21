@@ -804,6 +804,14 @@ const LINKS = `s107=b01 s108=b02 s205=b03 s206=b04 s207=b05 s303=b06 s304=b07 s5
  a601>t06 a604>t07 s302>t39 s505>t45 s506>t44
  q06>w01 q06>w02 q06>w03 q06>w04 q06>w05 q06>w06 q06>w07`;
 
+/* Ce qu'un élément PROUVE : cocher à gauche coche aussi à droite, jamais l'inverse
+   (décocher « en solo » n'enlève pas la coupe). app.js y ajoute tout seul :
+   le butin d'une source (sauf SOFT), et les Trio jaunes, qui supposent la Coupe Hercule. */
+const PROOF = `c1s>c1 c1t>c1 c2s>c2 c2t>c2 c3s>c3 c3t>c3 c5s>c5 c5t>c5 c4>c1 c4>c2 c4>c3 b17>c5 b18>c5
+ k16>c1 w05>c1 h78>c1 x05>c1 x06>c1 d94>c1`;
+/* Gagnés en cours de coupe : ils ne prouvent pas que la coupe entière est finie */
+const SOFT = ["k04", "k07", "q04", "r08"];
+
 /* Ce qu'il faut avoir avant. Sert à ordonner les tournées et à étiqueter les fiches. */
 const NEED = {
   d04: ["t05"], d07: ["t08"], e05: ["t08"], d10: ["t06"], t10: ["t06"], v1: ["t06"], d46: ["t29"], d85: ["t40"], d97: ["t45"],
