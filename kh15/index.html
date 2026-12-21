@@ -86,7 +86,8 @@
     .shot.ko { display: grid; place-items: center; padding: 16px; color: var(--dim); font-size: 15px; }
 
     .fold { margin-bottom: 12px; }
-    .fold > summary { cursor: pointer; padding: 12px 4px; min-height: 44px; color: var(--dim); font-weight: 600; }
+    .fold > summary::-webkit-details-marker { display: none; }
+    .fold > summary { list-style: none; display: flex; justify-content: space-between; align-items: center; cursor: pointer; padding: 12px 4px; min-height: 44px; color: var(--dim); font-weight: 600; }
     .more { margin: 0 2px 18px; }
     /* ===== Dépliants natifs (<details>) ===== */
     details.card > summary { list-style: none; cursor: pointer; display: flex; gap: 10px; align-items: center; padding: 13px 14px; min-height: 56px; }
