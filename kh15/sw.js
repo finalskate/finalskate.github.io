@@ -17,7 +17,7 @@ self.addEventListener("fetch", e => {
   const url = new URL(e.request.url);
   if (e.request.method !== "GET") return;
 
-  if (url.hostname === "www.destinyislands.com") {
+  if (["www.destinyislands.com", "universalsoluce.com"].includes(url.hostname)) {
     e.respondWith(caches.open(IMG).then(async c => {
       const hit = await c.match(e.request.url);
       if (hit) return hit;

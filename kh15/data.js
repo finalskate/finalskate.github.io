@@ -5,6 +5,8 @@
    Sources recoupées en décembre 2026 (version Final Mix / HD 1.5 ReMIX) :
    - KHDestiny (FR)      : noms français, recettes, statistiques, soluce, boss
    - Destiny Islands (EN): emplacements et captures d'écran fléchées
+   - Universal Soluce (FR) : Bolets blancs, Truffes, Fungus, Surf et lianes (d'après la version PS2,
+     les récompenses du Surf restent celles de Final Mix)
 
    Champ `st` = étape de l'histoire à partir de laquelle l'objet est accessible.
    Il correspond à l'index dans STAGES. `y: 1` = Coupe Hercule (c3) requise en plus. Pour les boss secrets, `u` = comment lancer le combat.
@@ -50,7 +52,7 @@ const TRIO = [
     { id: "t06", c: "rouge", st: 5, t: "Ruelle, devant la grille", d: "Dans l'eau. Ouvre la Grotte Secrète.", img: [T("06-kh1-5-red-alleyway-in-the-water-near-the-grate")] },
     { id: "t07", c: "rouge", st: 5, t: "Deuxième Quartier, toit de la boutique de gadgets", d: "Sur les planches. Ouvre l'accès à la cloche.", img: [T("07-kh1-5-red-second-district-on-some-wooden-planks")] },
     { id: "t08", c: "vert", st: 7, t: "Boutique d'accessoires", d: "Au centre de la pièce. Fait descendre l'échelle de l'Atelier des Mogs.", img: [T("08-kh1-5-green-accessory-shop-on-the-floor")] },
-    { id: "t09", c: "jaune", st: 11, y: 1, t: "Manoir aux hiboux, derrière la maison", d: "Près des caisses. Donne un Bonus PC.", img: [T("09-kh1-5-yellow-mystical-house-behind-the-house")] },
+    { id: "t09", c: "jaune", st: 11, y: 1, t: "Manoir aux hiboux, derrière la maison", d: "Près des caisses, dans l'île derrière la porte à la flamme du Troisième Quartier. Donne un Bonus PC.", img: [T("09-kh1-5-yellow-mystical-house-behind-the-house")] },
     { id: "t10", c: "blanc", st: 12, t: "Grotte Secrète", d: "Au sol, là où Léon s'entraînait. Orichalque.", img: [T("10-kh1-5-white-secret-waterway-on-the-ground")] }
   ]},
   { w: "Pays des Merveilles", items: [
@@ -126,13 +128,13 @@ const DALM = [
     { id: "d58", n: "58-60", st: 12, t: "Forêt des lotus, zone fermée", d: "Entre par le tableau de la Pièce mystérieuse, puis lance Foudre sur les clochettes. À faire avec la Trio blanche juste à côté.", img: [D("29-kh-final-mix-58-60-wonderland-lotus-forest"), D("30-kh-final-mix-58-60-wonderland-lotus-forest-cast-thunder-on-the-pink-flowers")] }
   ]},
   { w: "Colisée de l'Olympe", items: [
-    { id: "d22", n: "22-24", st: 3, t: "Entrée du Colisée", d: "Trio bleue devant la statue est.", img: [D("13-kh-final-mix-22-24-olympus-coliseum-gates")] }
+    { id: "d22", by: "t17", n: "22-24", st: 3, t: "Entrée du Colisée", d: "Trio bleue devant la statue est.", img: [D("13-kh-final-mix-22-24-olympus-coliseum-gates")] }
   ]},
   { w: "Jungle Profonde", items: [
     { id: "d25", n: "25-27", st: 4, t: "Marais aux hippopotames", d: "Au bout du marais, en sautant sur les hippopotames.", img: [D("14-kh-final-mix-25-27-deep-jungle-hippos-lagoon")] },
     { id: "d28", n: "28-30", st: 4, t: "Jungle de lianes Nord", d: "En haut d'un arbre, près de l'accès à la première zone de lianes.", img: [D("15-kh-final-mix-28-30-deep-jungle-vines")] },
     { id: "d31", n: "31-33", st: 4, t: "Grotte de la cascade", d: "Une corniche au-dessus de celle du Bout de mithril.", img: [D("16-kh-final-mix-31-33-deep-jungle-waterfall-cavern")] },
-    { id: "d34", n: "34-36", st: 4, t: "Campement", d: "Trio bleue près de la table de laboratoire.", img: [D("17-kh-final-mix-34-36-deep-jungle-camp")] }
+    { id: "d34", by: "t21", n: "34-36", st: 4, t: "Campement", d: "Trio bleue près de la table de laboratoire.", img: [D("17-kh-final-mix-34-36-deep-jungle-camp")] }
   ]},
   { w: "Agrabah", items: [
     { id: "d37", n: "37-39", st: 6, t: "Salle du trésor", d: "Plate-forme au-dessus de l'entrée. Saute depuis la montagne d'or.", img: [D("18-kh-final-mix-37-39-agrabah-cave-of-wonders-treasure-room")] },
@@ -149,11 +151,11 @@ const DALM = [
   { w: "Ville d'Halloween", items: [
     { id: "d40", n: "40-42", st: 9, t: "Manoir d'Oogie Boogie", d: "Après Am, Stram et Gram, frappe le levier, puis coffre dans l'alcôve à mi-hauteur. Raté ? Il t'attend dans la cavité une fois le manoir détruit.", img: [D("19-kh-final-mix-40-42-halloween-town-oogies-manor"), D("20-kh-final-mix-40-42-halloween-town-oogies-manor-open-the-chest")] },
     { id: "d64", n: "64-66", st: 10, t: "Jardin des tombeaux", d: "Serrure scellée, quitte le monde et reviens : une tombe de la Colline s'ouvre. Coffre devant la stèle « RIP ».", img: [D("32-kh-final-mix-64-66-halloween-town-cemetery")] },
-    { id: "d67", n: "67-69", st: 12, t: "Colline aux citrouilles", d: "Trio blanche au pied de la colline.", img: [D("33-kh-final-mix-67-69-halloween-town-moonlight-hill")] },
+    { id: "d67", by: "t38", n: "67-69", st: 12, t: "Colline aux citrouilles", d: "Trio blanche au pied de la colline.", img: [D("33-kh-final-mix-67-69-halloween-town-moonlight-hill")] },
     { id: "d70", n: "70-72", st: 11, t: "Place de la guillotine", d: "Plane jusqu'à la bouche de la citrouille géante, coffre de droite.", img: [D("34-kh-final-mix-70-72-halloween-town-guillotine-square"), D("35-kh-final-mix-70-72-halloween-town-guillotine-square-open-the-righthand-chest")] }
   ]},
   { w: "Pays Imaginaire", items: [
-    { id: "d43", n: "43-45", st: 12, t: "Pont du bateau", d: "Trio blanche près du gouvernail.", img: [D("21-kh-final-mix-43-45-neverland-pirate-ship")] },
+    { id: "d43", by: "t41", n: "43-45", st: 12, t: "Pont du bateau", d: "Trio blanche près du gouvernail.", img: [D("21-kh-final-mix-43-45-neverland-pirate-ship")] },
     { id: "d82", n: "82-84", st: 11, t: "Cale, sur la poutre", d: "En hauteur, contre le mur est. Vol Plané.", img: [D("39-kh-final-mix-82-84-neverland-hold-in-the-upper-rafters")] },
     { id: "d85", n: "85-87", st: 11, y: 1, t: "Cale, pièce fermée", d: "Trio jaune sur la porte, puis coffre vert à droite.", img: [D("40-kh-final-mix-85-87-neverland-hold-activate-the-yellow-trinity-mark"), D("41-kh-final-mix-85-87-neverland-hold-open-the-green-chest-to-the-right")] },
     { id: "d88", n: "88-90", st: 10, t: "Cabine du Capitaine", d: "Coffre vert à la tête du lit, après Anti Sora.", img: [D("42-kh-final-mix-88-90-neverland-captains-captain")] }
@@ -205,7 +207,7 @@ const COLISEE = [
 const CARDS = [
   { id: "e01", n: "1", st: 1, t: "Boutique d'objets", d: "Frappe le ventilateur du plafond.", img: [P("02-kh-final-mix-first-district-1")] },
   { id: "e02", n: "2", st: 1, t: "Toit de la Joaillerie", d: "Depuis le haut du Premier Quartier, saute sur le toit et passe derrière : la carte est dans un coffre.", img: [P("03-kh-final-mix-first-district-2-1"), P("04-kh-final-mix-first-district-2-2")] },
-  { id: "e03", n: "3", st: 2, t: "Balcon du café", d: "La Trio bleue devant le café t'y fait monter. Coffre à côté.", img: [P("05-kh-final-mix-first-district-3-1"), P("06-kh-final-mix-first-district-3-2")] },
+  { id: "e03", by: "t01", n: "3", st: 2, t: "Balcon du café", d: "La Trio bleue devant le café t'y fait monter. Coffre à côté.", img: [P("05-kh-final-mix-first-district-3-1"), P("06-kh-final-mix-first-district-3-2")] },
   { id: "e04", n: "4", st: 1, t: "Coffre-fort bleu", d: "Parle à Youfie dans la Chambre verte de l'Hôtel, puis examine le coffre-fort du Premier Quartier.", img: [P("07-kh-final-mix-first-district-4-1"), P("08-kh-final-mix-first-district-4-2")] },
   { id: "e05", n: "5", st: 7, t: "Atelier des Mogs", d: "Affiche à gauche du fourneau. Il faut la Trio verte pour monter.", img: [P("09-kh-final-mix-first-district-5")] },
   { id: "e06", n: "6", st: 8, t: "Maison de Geppetto", d: "Petit pot sur l'étagère. Geppetto s'installe en ville après Monstro.", img: [P("10-kh-final-mix-first-district-6")] },
@@ -255,7 +257,7 @@ const RARE = [
 /* Mini-jeux : score utile et récompense. La Forêt s'ouvre page par page. */
 const FO = "Forêt des Rêves Bleus";
 const GAMES = [
-  { id: "g1", st: 5, w: "Jungle Profonde", t: "Surf de la Jungle, 5 parcours", d: "Saute dans l'arbre creux. 10 fruits en une descente ouvrent le parcours suivant, puis 20, 30 et 40. Au bout : Élixir, Bonus PC, Matière noire, Bonus Défense, Bonus Attaque.", url: KHD + "quetes-mini-jeux-jungle-profonde.html" },
+  { id: "g1", st: 5, w: "Jungle Profonde", t: "Surf de la Jungle, 5 parcours", d: "Serrure scellée, saute dans l'arbre creux. En Final Mix, dans l'ordre : Élixir, Bonus PC, Matière noire, Bonus Défense, Bonus Attaque.", url: KHD + "quetes-mini-jeux-jungle-profonde.html" },
   { id: "g2", st: 5, w: "Jungle Profonde", t: "Course de lianes, 4 modes", d: "Touche la fleur du point de sauvegarde de la Jungle de lianes Sud. Rien à gagner, mais compte dans le Carnet.", url: KHD + "quetes-mini-jeux-jungle-profonde.html" },
   { id: "f1", st: 5, w: FO, t: "Maison de Winnie", d: "Par le livre de Merlin. Tronc couché : Bout de mithril. Cheminée : Mégaéther. Placard : Élixir." },
   { id: "f2", st: 6, w: FO, t: "Arbre à Miel (1 page)", d: "Protège le ballon des abeilles. Donne l'Orbe de la nature (Bambi). Vise 100 points pour Transe." },
@@ -264,6 +266,24 @@ const GAMES = [
   { id: "f5", st: 8, w: FO, t: "Terrain de jeu (4 pages)", d: "Suis Tigrou de souche en souche, puis casse le pot. Cinq noix rares à rapporter une par une à Maître Hibou : dont Bonus PC, Bonus Défense et Orichalque. Garde un Bonus Attaque, l'une d'elles s'échange contre." },
   { id: "f6", st: 9, w: FO, t: "Chemin boueux, puis la Serrure (5 pages)", d: "Retrouve les cinq amis de Winnie, en moins de 5 minutes pour Transe. Donne la Bague d'XP. La Serrure compte pour la fin secrète." }
 ];
+
+/* ---------------------------------------------------------------------------
+   3 quater. BREVETS DES BOLETS BLANCS — les sept réunis donnent la Targe des rêves
+   Chaque monde ne demande que certains sorts. `w` = le trajet le plus court :
+   quatre brevets dans la Jungle, puis un à Agrabah, Atlantica et Halloween.
+   ------------------------------------------------------------------------- */
+const U = n => "https://universalsoluce.com/images/games/kh/secrets/boletsblancs" + n + ".jpg";
+const US = "https://universalsoluce.com/18/kh/guide/quetesannexes/";
+const PARTOUT = "Aussi : Ville de Traverse (Hôtel, Chambre rouge), Forêt des lotus, Salle du trésor, Épave d'Atlantica, Cimetière d'Halloween.";
+const BREVETS = [
+  { id: "w01", st: 5, w: "Jungle Profonde", t: "Brevet Brasier", d: "Campement ou Cabane. Il tremble de froid : lance Brasier trois fois. " + PARTOUT, img: [U(4)] },
+  { id: "w02", st: 5, w: "Jungle Profonde", t: "Brevet Glacier", d: "Campement ou Cabane. Il a chaud et s'évente : lance Glacier trois fois. " + PARTOUT, img: [U(3)] },
+  { id: "w03", st: 5, w: "Jungle Profonde", t: "Brevet Foudre", d: "Campement ou Cabane. Une lumière s'allume au-dessus de lui : lance Foudre trois fois. " + PARTOUT, img: [U(5)] },
+  { id: "w04", st: 5, w: "Jungle Profonde", t: "Brevet Soin", d: "Campement ou Cabane. Il s'allonge au sol : lance Soin trois fois. Seul autre endroit : la Fin du Monde.", img: [U(7)] },
+  { id: "w05", st: 6, w: "Agrabah", t: "Brevet Gravité", d: "Caverne, Salle du trésor. Il flotte en l'air : lance Gravité trois fois. Seul autre endroit : la Fin du Monde.", img: [U(9)] },
+  { id: "w06", st: 8, w: "Atlantica", t: "Brevet Stop", d: "Soute de l'Épave ou Grotte sous-marine. Il ne bouge plus : lance Stop trois fois. Seul autre endroit : la Fin du Monde.", img: [U(8)] },
+  { id: "w07", st: 9, w: "Ville d'Halloween", t: "Brevet Rafale", d: "Cimetière. Il tourne sur lui-même : lance Rafale trois fois. Seul autre endroit : la Fin du Monde.", img: [U(6)] }
+].map(i => ({ ...i, url: US + "1125" }));
 
 /* Rapports d'Ansem : tous liés à un boss ou à Aerith (champ `by`, voir LINKS) */
 const REPORTS = [
@@ -558,9 +578,11 @@ const SYNTH = [
 /* Sans-cœur spéciaux : n = nom, g = butin, w = lieu, h = méthode */
 const FARM_URL = KHD + "quetes-sans-coeur-speciaux.html";
 const FARM = [
-  { n: "Bolet blanc", g: "Larme de joie, brevets", w: "Forêt des lotus, Campement, Salle du trésor, Épave, Cimetière…", h: "Il mime un sort : lance-le trois fois de suite. Une erreur ou un coup de Keyblade et il fuit.",
+  { n: "Bolet blanc", g: "Larme de joie, brevets", w: "Hôtel de Traverse (Chambre rouge), Forêt des lotus, Campement et Cabane, Salle du trésor, Épave, Cimetière. Le plus souvent : Fin du Monde, Croisée des Mondes", h: "Il mime un sort : lance-le trois fois de suite. Une erreur ou un coup de Keyblade et il fuit.",
     tab: [["Il frissonne", "Brasier"], ["Il s'évente", "Glacier"], ["Lumière au-dessus de sa tête", "Foudre"], ["Allongé au sol", "Soin"], ["Il flotte", "Gravité"], ["Il ne bouge plus", "Stop"], ["Il tourne sur lui-même", "Rafale"]] },
-  { n: "Truffe bleue", g: "Larme de joie", w: "Halloween (Pont), Pays Imaginaire (pont du bateau), Monstro (Gorge)", h: "Fais-la rebondir sans qu'elle touche le sol. Avec Rafale X, coince-la dans un angle : elle rebondit toute seule." },
+  { n: "Truffe bleue", g: "Élixir, Larme de joie, beaucoup d'XP", w: "Monstro (Gorge), Halloween (Pont), Pays Imaginaire (pont du bateau). Le plus souvent : Fin du Monde, Croisée des Mondes", h: "Frappe-la, puis saute et refrappe-la avant qu'elle touche le sol, toujours au même rythme. Chaque coup rapporte autant d'XP que son numéro : 100 coups font 5050 XP. Déséquipe les combos aériens et Cyclone. Autre méthode : lance Rafale et laisse-la rebondir sur toi. Meilleur endroit, le Pont d'Halloween, dans la rivière : dos à la paroi, un peu écarté de la grille. Relance Rafale tous les 20 rebonds.",
+    th: ["Coups", "Butin"], tab: [["Moins de 10", "Rien"], ["10 à 50", "Élixir, Larme de joie à 20 %"], ["50 à 100", "Élixir, Prix Shiitake, Larme de joie à 40 %"], ["Plus de 100", "Élixir, Prix Matsutake, Larme de joie"]] },
+  { n: "Fungus noir", g: "Étrange objet, Larme de joie", w: "Agrabah (Souk), Halloween (Colline aux citrouilles, Pont). Le plus souvent : Fin du Monde, Croisée des Mondes", h: "Il empoisonne ceux qui l'approchent et se change en pierre, invulnérable, si tu traînes. Il ne laisse quelque chose que si tu l'achèves d'un coup critique : équipe Coups critiques. Même là, 4 fois sur 5 il ne donne rien. À ne chasser que si tu veux tous les objets du jeu." },
   { n: "Agaric rose", g: "Cristal serein (pour Ultima)", w: "Jungle Profonde (Cabane), Atlantica (Couloir des Courants)", h: "Satisfais trois Bolets blancs figés avec Stop. Ensuite Rafale X sur toi, Stop X sur sa tête, Ragnarok puis combos aériens. À 100 coups, le cristal est garanti. Tes alliés ne doivent pas le toucher." },
   { n: "Primate patrouilleur", g: "Gemme force", w: "Ville de Traverse, Deuxième Quartier", h: "Ne te fais jamais voir. Stop, élimine-le, puis deux, puis trois, et ça recommence. 24 éliminés = gemme garantie." },
   { n: "Giga-Ombre", g: "Gemme colère", w: "Pièce mystérieuse (Merveilles)", h: "Bats trois vagues d'Ombres. Ensuite, chaque Giga-Ombre qui te touche disparaît : utilise Stop." },
@@ -634,7 +656,7 @@ const SHIELDS = [
   { id: "q03", st: 13, w: CO, t: "Save the King", s: "Att. +10, magie +2", d: "Coupe Hadès en temps limité.", by: "c5t" },
   { id: "q04", st: 13, w: CO, t: "Bouclier Genji", s: "Att. +9", d: "Youfie, Coupe Hadès.", by: "c5" },
   { id: "q05", st: 11, w: CO, t: "Targe d'Hercule", s: "Att. +8", d: "Coupe Hercule.", by: "c3" },
-  { id: "q06", st: 8, w: TT, t: "Targe des rêves", s: "Att. +5, magie +1", d: "Gagne les sept brevets : pour chaque sort, réussis trois mimes d'un Bolet blanc à la suite (tableau dans Synthèse, « Où trouver »). Puis parle à Merlin." },
+  { id: "q06", st: 9, w: TT, t: "Targe des rêves", s: "Att. +5, magie +1", d: "Réunis les sept brevets des Bolets blancs, puis parle à Merlin. Le dernier, Rafale, s'obtient à Halloween." },
   { id: "q07", st: 7, w: TT, t: "Sept éléments", s: "Att. +3, magie +3", d: "Synthèse, liste 6.", by: "y51" },
   { id: "q08", st: 1, w: TT, shop: 1, t: "Poing de fer", s: "Att. +2", d: "450 munnies." },
   { id: "q09", st: 1, w: TT, shop: 1, t: "Grand écu", s: "Sans bonus", d: "450 munnies." },
@@ -706,15 +728,78 @@ const KEYHOW = {
   "Ultima": "Synthèse, liste 6. Fabrique d'abord les 30 autres objets une fois chacun."
 };
 
+/* Explications longues, dans un dépliant « En détail » */
+const BOLET = [
+  "Ne le frappe jamais, il est inoffensif. Une erreur de sort ou trop d'attente, et il disparaît.",
+  "Le même sort trois fois de suite donne le brevet à coup sûr, et parfois une Larme de joie. Il change souvent de mime : dans ce cas, réponds juste mais tu n'auras pas le brevet.",
+  "Il n'est pas là ? Éloigne-toi de deux zones et reviens. Même chose s'il t'a échappé.",
+  "Mets les sorts demandés sur tes raccourcis avant d'entrer, et garde des Éthers.",
+  "Ne vends aucun brevet : Merlin veut les sept dans ton inventaire en même temps."
+];
+const MORE = {
+  w01: BOLET, w02: BOLET, w03: BOLET, w04: BOLET, w05: BOLET, w06: BOLET, w07: BOLET, q06: BOLET,
+  g1: [
+    "Dix fruits par parcours. Il faut tous ceux des parcours précédents pour ouvrir le suivant : on refait donc le début à chaque fois.",
+    "Gain de temps : le dernier fruit pris, attends le petit son, puis Pause et « Recommencer ». Pas besoin de finir ni de revenir à l'arbre.",
+    "<b>1. Cimes :</b> trois fruits à gauche, trois à droite dans la courbe, trois au milieu. Saute les deux branches, puis la suivante : le dernier est juste derrière. Ensuite, bifurque à gauche.",
+    "<b>2. Grotte :</b> six fruits au milieu, évite les stalagmites. Dans la grande salle : tout droit, puis à gauche, puis vite à droite près de la colonne. Reste ensuite à gauche.",
+    "<b>3. Spirale :</b> trois au milieu, trois tout à gauche, quatre au milieu. Prends ensuite à droite.",
+    "<b>4. Cascade :</b> trois au milieu, un derrière la petite branche (inutile de sauter), deux à droite, quatre à gauche. Reste ensuite à gauche.",
+    "<b>5. Grotte de la cascade :</b> fruits très rapprochés. Freine tout le long, stick vers le bas."
+  ],
+  g2: [
+    "Du Campement, entre dans le Marais et grimpe à l'arbre juste à gauche. La fleur est à côté du point de sauvegarde.",
+    "« Sauter » n'apparaît dans le menu que près de la liane suivante, en te balançant.",
+    "Une liane tient 50 secondes, un serpent 2 : sur un serpent, saute aussitôt. Il y en a 22 en tout.",
+    "Mode Acrobatique : la dernière liane manque. Saute à la main depuis l'avant-dernière.",
+    "Astuce : avec le Vol Plané, tu passes de plate-forme en plate-forme sans les lianes."
+  ]
+};
+
 /* ---------------------------------------------------------------------------
    8. LIENS — cocher à gauche coche aussi à droite (et inversement si `=`)
    ------------------------------------------------------------------------- */
 const LINKS = `s107=b01 s108=b02 s205=b03 s206=b04 s207=b05 s303=b06 s304=b07 s503=b08 s508>b09 s508>b10 s509=b11 s605>b12 s703=b13 s705=b14
  a103=b20 a203=b21 a204=b22 a303=b23 a306>b24 a403=b25 a404=b26 a505=b27 a507=b28 a605>b29 a704=b30 a705=b31 a707>b32 a707>b33 a803=b34 a805=b35
- s102=p4 s201=p5 s404=p1 s401=c3 s402=c4 a606=c1 a807=c2 a804>h57 s403>t40 s602>v6 a806>k15 a806>k16 s604>k03 s604>d61 s606>k02 a708>v2 s305>v5 f2>v3`;
+ s102=p4 s201=p5 s404=p1 s401=c3 s402=c4 a606=c1 a807=c2 a804>h57 s403>t40 s602>v6 a806>k15 a806>k16 s604>k03 s604>d61 s606>k02 a708>v2 s305>v5 f2>v3
+ a601>t06 a604>t07 s302>t39 s505>t45 s506>t44
+ q06>w01 q06>w02 q06>w03 q06>w04 q06>w05 q06>w06 q06>w07`;
 
-/* Les objets qui changent vraiment la partie, du plus utile au moins urgent */
-const PRIO = ["h57", "c1", "k15", "k16", "k10", "c3", "c4", "t40", "k02", "k03", "q06", "m05", "x06", "x04", "x05"];
+/* Ce qu'il faut avoir avant. Sert à ordonner les tournées et à étiqueter les fiches. */
+const NEED = {
+  d04: ["t05"], d07: ["t08"], e05: ["t08"], d10: ["t06"], t10: ["t06"], v1: ["t06"], d46: ["t29"], d85: ["t40"], d97: ["t45"],
+  d49: ["h57"], d52: ["h57"], d55: ["h57"], d73: ["h57"], d79: ["h57"], t34: ["h57"], p3: ["h57"], h72: ["h57"],
+  h78: ["c1"], x05: ["c1"], x06: ["c1"], d94: ["c1"], k16: ["c1"], w05: ["c1"], q06: ["w01", "w02", "w03", "w04", "w05", "w06", "w07"], c4: ["c1", "c2", "c3"], c5s: ["c5"], c5t: ["c5"]
+};
+const SHORT = { h57: "Super Saut", c1: "Gravité (Coupe Philoctète)", c2: "Coupe Pégase", c3: "Coupe Hercule", c5: "Coupe Hadès" };
+
+/* Détours rentables : [intérêt sur 100, pourquoi]. Rien ici = pure complétion, ça peut attendre.
+   {n} = nombre d'éléments pas encore trouvés que ça ouvre. */
+const GAIN = {
+  h57: [100, "Ouvre {n} autres trouvailles, dont une Page déchirée."],
+  k02: [98, "Attaque +13, la plus forte hors Ultima. Au même endroit, Aerith améliore Soin."],
+  c3: [95, "Débloque les Marques Trio jaunes, la Targe d'Hercule (+8) et Chocobo d'acier (+9)."],
+  c4: [94, "Attaque +10 avant les gros boss de la Forteresse."],
+  c1: [92, "Gravité : fait descendre les coffres hauts de la Forteresse, et mène à Clairvoyante."],
+  t40: [90, "Rafale + : bien meilleure défense contre les boss qui suivent."],
+  k03: [88, "Attaque +11, longue portée."],
+  t15: [85, "As de cœur : attaque +7 et MP +2, le meilleur équilibre pour la magie."],
+  t20: [80, "Donald : attaque +10."],
+  k16: [76, "MP +2 : plus de Soin et de Rafale en combat."],
+  h72: [75, "Bonus Attaque, définitif."],
+  h07: [72, "Bonus Défense, définitif."], h15: [72, "Bonus Défense, définitif."], h55: [72, "Bonus Défense, définitif."], h73: [72, "Bonus Défense, définitif."], h81: [72, "Bonus Défense, définitif."],
+  t28: [68, "Bonus PC : une compétence de plus."], t09: [68, "Bonus PC : une compétence de plus."], h76: [68, "Bonus PC : une compétence de plus."], h77: [68, "Bonus PC : une compétence de plus."],
+  p1: [66, "Récompense des 51 Dalmatiens : Page déchirée et Mithril. Les paliers d'avant paient aussi."],
+  g1: [64, "Au bout des parcours : Bonus PC, Défense et Attaque."],
+  x06: [62, "MP +2 et résistance au feu, à la glace et à la foudre."],
+  t30: [58, "Ceinture d'Ifrit : attaque +3."], x05: [55, "PC +2, forte résistance à la foudre."],
+  f4: [54, "Améliore le sort Stop."], f6: [54, "Bague d'XP : 20 % d'expérience en plus."],
+  w06: [50, "Brevet Stop : avant la Fin du Monde, il ne s'obtient qu'à Atlantica."], w07: [50, "Brevet Rafale : avant la Fin du Monde, il ne s'obtient qu'ici."],
+  c3s: [52, "Compétence Coups critiques."]
+};
+/* À partir de cette étape, toutes les Marques Trio et tous les Dalmatiens sont accessibles :
+   un seul tour des mondes suffit alors pour la complétion. */
+const SWEEP = 12;
 
 /* ---------------------------------------------------------------------------
    9. COMPLÉTION — Serrures, fins secrètes, trophées (liste de la version PS3)

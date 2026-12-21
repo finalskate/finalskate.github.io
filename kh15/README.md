@@ -13,5 +13,5 @@ L'accueil donne la prochaine étape et une tournée par monde : une fiche à la 
 
 L'étape choisie filtre ce qui est faisable et masque la suite. La progression reste sur chaque téléphone : chacun a la sienne.
 
-Les captures ne sont pas copiées ici : elles s'affichent depuis Destiny Islands et sont gardées dans le cache du téléphone.
-Sources : KHDestiny (FR) et Destiny Islands (EN). Projet non officiel ; Kingdom Hearts appartient à Square Enix et Disney.
+Les captures ne sont pas copiées ici : elles s'affichent depuis Destiny Islands et Universal Soluce et sont gardées dans le cache du téléphone.
+Sources : KHDestiny (FR), Destiny Islands (EN) et Universal Soluce (FR). Projet non officiel ; Kingdom Hearts appartient à Square Enix et Disney.

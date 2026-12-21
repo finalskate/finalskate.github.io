@@ -15,12 +15,12 @@ const flat = l => l.flatMap(g => g.items.map(i => ({ ...i, w: g.w })));
 const tag = (l, k) => l.map(i => ({ ...i, k }));
 /* FINDS : tout ce qui se trouve quelque part. L'ordre des types = ordre des tournées. */
 const FINDS = [
-  ...tag(BLADES, "key"), ...tag(SUMMONS, "inv"), ...tag(RARE, "rare"), ...tag(STAFFS, "staff"), ...tag(SHIELDS, "shield"), ...tag(ACCS, "acc"),
+  ...tag(BLADES, "key"), ...tag(SUMMONS, "inv"), ...tag(RARE, "rare"), ...tag(STAFFS, "staff"), ...tag(SHIELDS, "shield"), ...tag(BREVETS, "brev"), ...tag(ACCS, "acc"),
   ...tag(flat(TRIO), "trio"), ...tag(flat(DALM), "dalm"), ...tag(PAGES.map(i => ({ ...i, w: i.t, t: "Page déchirée" })), "page"),
   ...tag(CARDS.map(i => ({ ...i, w: "Ville de Traverse" })), "card"), ...tag(GAMES, "game"), ...tag(COLISEE.map(i => ({ ...i, w: "Colisée de l'Olympe" })), "cup"), ...tag(REPORTS, "rap")
 ];
-const KINDS = { key: "Keyblade", inv: "Invocation", rare: "Objet rare", staff: "Sceptre", shield: "Bouclier", acc: "Accessoire", trio: "Marque Trio", dalm: "Dalmatiens", page: "Page", card: "Carte postale", game: "Mini-jeu", cup: "Coupe", rap: "Rapport" };
-const PLURAL = { key: "Keyblades", inv: "Invocations", rare: "Objets rares", staff: "Sceptres", shield: "Boucliers", acc: "Accessoires", trio: "Trio", dalm: "Dalmatiens", page: "Pages", card: "Cartes postales", game: "Mini-jeux", cup: "Coupes", rap: "Rapports" };
+const KINDS = { key: "Keyblade", inv: "Invocation", rare: "Objet rare", staff: "Sceptre", shield: "Bouclier", brev: "Brevet", acc: "Accessoire", trio: "Marque Trio", dalm: "Dalmatiens", page: "Page", card: "Carte postale", game: "Mini-jeu", cup: "Coupe", rap: "Rapport" };
+const PLURAL = { key: "Keyblades", inv: "Invocations", rare: "Objets rares", staff: "Sceptres", shield: "Boucliers", brev: "Brevets", acc: "Accessoires", trio: "Trio", dalm: "Dalmatiens", page: "Pages", card: "Cartes postales", game: "Mini-jeux", cup: "Coupes", rap: "Rapports" };
 const WORLDS = ["Ville de Traverse", "Pays des Merveilles", "Colisée de l'Olympe", "Jungle Profonde", "Forêt des Rêves Bleus", "Agrabah", "Monstro", "Atlantica", "Ville d'Halloween", "Pays Imaginaire", "Forteresse Oubliée", "Fin du Monde"];
 const STEPS = STORY.flatMap(s => s.items);
 const BY_ID = new Map([...FINDS, ...BOSS, ...STEPS, ...TROPHIES.filter(t => t.id)].map(i => [i.id, i]));
@@ -38,10 +38,12 @@ const KNOWN = new Set([...ALL, ...TROPHIES.map(t => t.id).filter(Boolean)]);
 const LINK = {};
 const link = (a, b) => (LINK[a] ||= []).push(b);
 for (const p of LINKS.split(/\s+/)) { const [, a, op, b] = p.match(/^(\w+)([=>])(\w+)$/); link(a, b); if (op === "=") link(b, a); }
-FINDS.forEach(i => i.by && link(i.by, i.id));
+FINDS.forEach(i => { if (!i.by) return; link(i.by, i.id); if (i.by[0] === "t") link(i.id, i.by); });   // butin d'une Trio : les deux vont ensemble
+const LOOT = id => FINDS.filter(i => i.by === id && i.k !== "rap");         // ce qu'un élément rapporte en même temps
+const isTrio = id => id?.[0] === "t";
 
 /* ---------- État sauvegardé --------------------------------------------------- */
-const DEFAULTS = { v: 5, done: {}, stage: 0, future: false, tab: "home", kind: "all", world: "all", now: true, hide: true, bossKind: "story", gearKind: "key", synthKind: "recipes" };
+const DEFAULTS = { v: 6, done: {}, stage: 0, future: false, tab: "home", kind: "all", world: "all", now: true, hide: true, bossKind: "story", gearKind: "key", synthKind: "recipes" };
 let S = { ...DEFAULTS };
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { toast("Sauvegarde impossible sur ce navigateur."); } };
 const done = id => BASE.has(id) || !!S.done[id];
@@ -57,9 +59,10 @@ function load(o) {
   const list = Object.keys(o.done || {}).filter(i => KNOWN.has(i));
   if (o.jaune) list.push("c3");                                           // ancienne case « J'ai la Trio jaune »
   const old = (o.v || 0) < 4;
-  S = { ...DEFAULTS, ...o, v: 5, done: {}, stage: STAGES[o.stage] ? o.stage : 0 };
+  S = { ...DEFAULTS, ...o, v: 6, done: {}, stage: STAGES[o.stage] ? o.stage : 0 };
   if (old) Object.assign(S, { tab: "home", kind: "all", world: "all", hide: true });
   if ((o.v || 0) < 5) S.hide = true;                                       // cochés masqués par défaut
+  if ((o.v || 0) < 6) ["a601", "a604", "s302", "s505", "s506"].filter(x => S.done[x] || list.includes(x)).forEach(x => list.push(...LINK[x].filter(isTrio)));   // Trio imposées par l'histoire
   delete S.jaune;
   list.forEach(i => old ? setDone(i, true) : (S.done[i] = 1));            // ajoute ce que les anciennes versions ne liaient pas
 }
@@ -69,8 +72,32 @@ const count = list => list.filter(i => done(i.id)).length;
 /* Accessible à l'étape choisie ? Les Trio jaunes demandent en plus la Coupe Hercule. */
 const reachable = i => i.st <= S.stage && (!i.y || done("c3"));
 /* `by` : arrive tout seul avec un autre élément. `shop` : s'achète. Inutile de les chercher. */
-const hunt = i => !i.by && !i.shop && !i.base;
-const todo = w => FINDS.filter(i => i.w === w && hunt(i) && reachable(i) && !done(i.id));
+const hunt = i => !i.shop && !i.base && !(i.by && !done(i.by));            // source faite mais objet pas coché : on le remontre
+/* Conditions qui se comptent : chiots sauvés pour la 1re page, Pages trouvées pour la Forêt */
+const PUPS = () => count(FINDS.filter(i => i.k === "dalm")) * 3, SHEETS = () => count(FINDS.filter(i => i.k === "page"));
+function short(i) {
+  if (i.id === "p1") { const n = 51 - PUPS(); return n > 0 ? `${n} Dalmatiens de plus` : ""; }
+  const need = { f2: 1, f3: 2, f4: 3, f5: 4, f6: 5 }[i.id], n = need ? need - SHEETS() : 0;
+  return n > 0 ? `${n} Page${n > 1 ? "s" : ""} déchirée${n > 1 ? "s" : ""} de plus` : "";
+}
+const blocked = i => missing(i).length > 0 || !!short(i);
+const missing = i => (NEED[i.id] || []).filter(n => !done(n));
+/* Intérêt d'un détour : 0 si l'arme n'apporte rien de mieux que celles déjà obtenues */
+const own = n => Math.max(...KEYS.filter(k => done(KEYX[k[0]][0])).map(k => k[n]));
+function gain(i) {
+  if (!GAIN[i.id] || done(i.id)) return 0;
+  const k = i.k === "key" && KEYS.find(x => x[0] === i.t);
+  return k && k[1] <= own(1) && k[2] <= own(2) ? 0 : GAIN[i.id][0];
+}
+const why = i => GAIN[i.id][1].replace("{n}", FINDS.filter(x => !done(x.id) && (NEED[x.id] || []).includes(i.id)).length);
+/* Tournée : l'utile d'abord, chaque Trio juste avant ce qu'elle ouvre, et en dernier ce qui bloque encore */
+function todo(w) {
+  const l = FINDS.filter(i => i.w === w && hunt(i) && reachable(i) && !done(i.id)), here = new Set(l.map(i => i.id)), out = [];
+  const stuck = i => !!short(i) || missing(i).some(n => !here.has(n));
+  const add = i => { if (out.includes(i)) return; missing(i).forEach(n => here.has(n) && add(l.find(x => x.id === n))); out.push(i); l.filter(x => (NEED[x.id] || []).includes(i.id) && missing(x).length === 1 && isTrio(i.id)).forEach(add); };
+  [...l].sort((a, b) => stuck(a) - stuck(b) || gain(b) - gain(a)).forEach(add);
+  return out;
+}
 const backlog = () => [...STORY.filter(s => s.st < S.stage).flatMap(s => s.items.filter(i => !i.o)), ...BOSS.filter(b => !b.x && b.st < S.stage)].filter(i => !done(i.id));
 
 /* ---------- Petits composants HTML -------------------------------------------- */
@@ -84,15 +111,26 @@ const where = () => `<label class="where"><span>Où en es-tu ?</span><select dat
   STAGES.map((s, i) => `<option value="${i}" ${i === S.stage ? "selected" : ""}>${s}</option>`).join("") + `</select></label>`;
 const ext = (url, label) => `<a class="go" href="${url}" target="_blank" rel="noopener noreferrer">${label}</a>`;
 const COLORS = { bleu: "bleue", rouge: "rouge", vert: "verte", jaune: "jaune", blanc: "blanche" };
-const kindOf = i => `<span class="kind">${i.c ? `<i class="dot" style="background:var(--${i.c})"></i>` : ""}${KINDS[i.k]}${i.c ? " " + COLORS[i.c] : i.n ? " " + i.n : ""}</span>`;
+/* Étiquette : type, puis ce qui vient avec. Tout ce qui dépend d'une Trio porte sa pastille. */
+const dot = c => `<i class="dot" style="background:var(--${c})"></i>`;
+const name = i => KINDS[i.k] + (i.k === "trio" ? " " + COLORS[i.c] : i.n ? " " + i.n : "");
+const kindOf = i => {
+  const loot = LOOT(i.id).map(x => x.k === "dalm" || x.k === "card" ? name(x) : x.t), trio = [i.by, ...(NEED[i.id] || [])].filter(isTrio).map(t => BY_ID.get(t));
+  const seals = missing(i).filter(n => n[0] === "w");                      // brevets manquants, résumés en une ligne
+  const lack = [short(i), seals.length && `${seals.length} brevet${seals.length > 1 ? "s" : ""} (${seals.map(n => BY_ID.get(n).t.slice(7)).join(", ")})`, ...missing(i).filter(n => SHORT[n]).map(n => SHORT[n])].filter(Boolean);
+  return `<span class="kind">${i.c ? dot(i.c) : ""}${name(i)}${loot.length ? " + " + loot.join(", ") : ""}</span>`
+    + trio.map(t => `<span class="kind req">${dot(t.c)}Trio ${COLORS[t.c]}${done(t.id) ? " ✓" : " : " + (t.w === i.w ? "" : t.w + ", ") + t.t}</span>`).join("")
+    + (lack.length ? `<span class="late">Il te faut d'abord : ${lack.join(", ")}</span>` : "");
+};
 const lateOf = i => reachable(i) ? "" : `<span class="late">${i.y && i.st <= S.stage ? "Demande la Trio jaune (Coupe Hercule)" : "Plus tard : " + STAGES[i.st]}</span>`;
 const img = (src, alt) => `<img src="${src}" alt="${alt}" loading="lazy" decoding="async" referrerpolicy="no-referrer">`;
+const moreOf = i => MORE[i.id] ? `<details class="way"><summary>En détail</summary><ul>${MORE[i.id].map(x => `<li>${x}</li>`).join("")}</ul></details>` : "";
 const atOf = i => i.at ? `<details class="way"><summary>Comment y aller</summary><p>${i.at[0].toUpperCase() + i.at.slice(1)}</p></details>` : "";
 /* Ligne : la vignette ouvre la capture en grand, le reste coche. « Lieu » = capture du même endroit. */
 const row = i => `<article class="row">${i.img
-  ? `<button class="thumb" data-view="${i.id}" aria-label="Voir la capture : ${i.t}">${img(i.img[0], "")}${i.loc ? "<em>Lieu</em>" : i.img.length > 1 ? `<em>${i.img.length} vues</em>` : ""}</button>`
+  ? `<button class="thumb${i.loc ? " loc" : ""}" data-view="${i.id}" aria-label="Voir la capture : ${i.t}">${img(i.img[0], "")}${i.loc ? "<em>Même lieu</em>" : i.img.length > 1 ? `<em>${i.img.length} vues</em>` : ""}</button>`
   : `<a class="thumb none" href="${guideOf(i)}" target="_blank" rel="noopener noreferrer">Soluce ↗</a>`}${
-  tick(i.id, i.t, (i.s ? `<i>${i.s}</i><br>` : "") + i.d + lateOf(i), kindOf(i))}${atOf(i)}</article>`;
+  tick(i.id, i.t, (i.s ? `<i>${i.s}</i><br>` : "") + i.d + lateOf(i), kindOf(i))}${atOf(i)}${moreOf(i)}</article>`;
 
 /* ---------- Onglets ------------------------------------------------------------ */
 const VIEWS = {
@@ -108,15 +146,22 @@ const VIEWS = {
       : `<section class="next"><small>${STAGES[S.stage]}</small><h2>Histoire terminée ici</h2><p>${S.stage < STAGES.length - 1 ? "Fais tes tournées, ou passe à la suite." : "Il reste la complétion, juste en dessous."}</p>
         ${S.stage < STAGES.length - 1 ? `<button class="btn main" data-stage-next>Continuer : ${STAGES[S.stage + 1]}</button>` : ""}</section>`;
 
-    const top = PRIO.map(id => BY_ID.get(id)).filter(i => reachable(i) && !done(i.id)).slice(0, 3);
-    if (top.length) h += `<div class="sec"><h2>À prendre en premier</h2></div><div class="card list">${top.map(i => row({ ...i, d: `<i>${i.w}</i>. ${i.d}` })).join("")}</div>`;
+    /* Détours rentables, regroupés par monde pour voyager le moins possible */
+    const trips = WORLDS.map(w => [w, todo(w).filter(i => gain(i) && !blocked(i))]).filter(x => x[1].length)
+      .map(([w, l]) => [w, l, Math.max(...l.map(gain)) + 6 * (l.length - 1)]).sort((a, b) => b[2] - a[2]);
+    h += `<div class="sec"><h2>Détours rentables</h2><small>${trips.length ? "ça t'aide pour la suite" : ""}</small></div>`;
+    h += trips.length ? trips.slice(0, 3).map(([w, l]) => `<section class="card trip"><div class="triph"><h3>${w}</h3><button class="btn small" data-tour="${w}" data-only="1">J'y vais</button></div>
+        <ul>${l.slice(0, 4).map(i => `<li><b>${i.k === "trio" ? dot(i.c) + "Trio " + COLORS[i.c] + ", " + i.t.toLowerCase() : i.t}</b>${i.st === S.stage && S.stage ? ' <span class="new">Nouveau</span>' : ""}<br><span class="dim">${why(i)}</span></li>`).join("")}</ul></section>`).join("")
+        + (trips.length > 3 ? `<p class="note dim">Ensuite : ${trips.slice(3).map(x => x[0]).join(", ")}.</p>` : "")
+      : `<p class="note">Rien d'urgent : avance dans l'histoire, je te préviens dès qu'un détour vaut le coup.</p>`;
 
-    const left = WORLDS.map(w => [w, todo(w)]).filter(x => x[1].length);
-    h += `<div class="sec"><h2>Tournées</h2><small>${left.length ? "ce qui te manque" : "rien pour l'instant"}</small></div>`;
-    h += left.length ? `<div class="card list">${left.map(([w, l]) => {
-      const by = {}; l.forEach(i => by[i.k] = (by[i.k] || 0) + (i.k === "dalm" ? 3 : 1));
+    const left = WORLDS.map(w => [w, todo(w)]).filter(x => x[1].length), sweep = S.stage >= SWEEP;
+    if (left.length) h += `<details class="card" ${sweep ? "open" : ""}><summary><span class="g"><b>Complétion, monde par monde</b><small>${left.reduce((a, x) => a + x[1].length, 0)} à prendre dans ${left.length} monde${left.length > 1 ? "s" : ""}</small></span></summary>
+      <p class="in dim">${sweep ? "C'est le bon moment : tout est accessible, un seul tour des mondes suffit." : `Rien ne presse. Après la 1re visite de la Forteresse, un seul tour suffira pour toutes les Trio et tous les Dalmatiens. D'ici là, prends ce qui est sur ta route.`}</p>
+      <div class="list">${left.map(([w, l]) => {
+      const by = {}; l.flatMap(i => [i, ...LOOT(i.id)]).filter(i => !done(i.id)).forEach(i => by[i.k] = (by[i.k] || 0) + (i.k === "dalm" ? 3 : 1));
       return `<button class="world" data-tour="${w}"><span><b>${w}</b><small>${Object.entries(by).map(([k, c]) => `${c} ${c > 1 ? PLURAL[k] : KINDS[k]}`).join(", ")}</small></span><strong>${l.length}</strong></button>`;
-    }).join("")}</div>` : `<p class="note">Rien à chercher à cette étape. Avance dans l'histoire pour ouvrir la suite.</p>`;
+    }).join("")}</div></details>`;
 
     const c = (label, list, go, mul = 1) => { const ok = list.filter(done).length; return `<button class="stat${ok === list.length ? " full" : ""}" data-goto="${go}"><b>${ok * mul}<small>/${list.length * mul}</small></b><span>${label}</span></button>`; };
     const k = x => FINDS.filter(i => i.k === x).map(i => i.id);
@@ -124,7 +169,7 @@ const VIEWS = {
       ${c("Dalmatiens", k("dalm"), "find:dalm", 3)}${c("Marques Trio", k("trio"), "find:trio")}${c("Keyblades", k("key"), "gear:key")}
       ${c("Rapports", k("rap"), "find:rap")}${c("Sceptres", k("staff"), "gear:staff")}${c("Boucliers", k("shield"), "gear:shield")}
       ${c("Invocations", k("inv"), "find:inv")}${c("Pages", k("page"), "find:page")}${c("Synthèse", synthIds(), "gear:synth")}
-      ${c("Coupes", k("cup"), "find:cup")}${c("Mini-jeux", k("game"), "find:game")}${c("Boss secrets", BOSS.filter(b => b.x).map(b => b.id), "boss:secret")}</div>`;
+      ${c("Coupes", k("cup"), "find:cup")}${c("Mini-jeux", k("game"), "find:game")}${c("Brevets", k("brev"), "find:brev")}${c("Objets rares", k("rare"), "find:rare")}${c("Boss secrets", BOSS.filter(b => b.x).map(b => b.id), "boss:secret")}</div>`;
 
     const li = (ok, t) => `<li class="${ok ? "ok" : ""}">${ok ? "✓" : "○"} ${t}</li>`;
     const locks = LOCKS.filter(l => done(l[1])).length, pups = k("dalm").filter(done).length * 3;
@@ -210,6 +255,7 @@ function results(q) {
   if (S.kind === "card") h += `<p class="note"><b>À glisser dans la boîte aux lettres rouge du Premier Quartier.</b> Seul le total compte : ${CARD_REWARDS}.</p>`;
   if (S.kind === "dalm") { const p = count(FINDS.filter(i => i.k === "dalm")) * 3, n = DALM_REWARDS.find(r => r[0] > p); h += `<p class="note"><b>${p} Dalmatiens sur 99.</b> ${n ? `À ${n[0]} : ${n[1]}.` : "Tous retrouvés !"} Vérifie les numéros dans le Carnet de Jiminy.</p>`; }
   if (S.kind === "page" || S.kind === "game") h += `<p class="note">Les Pages ouvrent la Forêt une par une. ${ext(KHD + "quetes-foret-des-reves-bleus.html", "Forêt des Rêves Bleus illustrée ↗")}</p>`;
+  if (S.kind === "brev") h += `<p class="note"><b>Les sept brevets donnent la Targe des rêves</b> (Dingo, attaque +5, magie +1). ${ext(US + "1125", "Bolets blancs illustrés ↗")}</p>`;
   if (!list.length) return h + `<p class="note">Rien à afficher ici.${S.hide || S.now ? " Tout est trouvé, ou se débloque plus tard." : ""}</p>`;
   return h + WORLDS.map(w => {
     const g = list.filter(i => i.w === w);
@@ -221,7 +267,7 @@ function synth() {
   const tabs = chips("synthKind", [["recipes", "Recettes"], ["need", "À réunir"], ["farm", "Où trouver"]], "sub");
   if (S.synthKind === "farm") return tabs + `<p class="note">Ils n'apparaissent pas à chaque passage : quitte la zone et reviens. ${ext(FARM_URL, "Fiches illustrées ↗")}</p>` + FARM.map(f => `
     <details class="card"><summary><span class="g"><b>${f.n}</b><small>${f.g}</small></span></summary><div class="in"><p class="dim">${f.w}</p><p>${f.h}</p>
-    ${f.tab ? `<table><tr><th>Mime</th><th>Sort</th></tr>${f.tab.map(r => `<tr><td>${r[0]}</td><td><b>${r[1]}</b></td></tr>`).join("")}</table>` : ""}</div></details>`).join("");
+    ${f.tab ? `<table><tr><th>${(f.th || ["Mime", "Sort"])[0]}</th><th>${(f.th || ["Mime", "Sort"])[1]}</th></tr>${f.tab.map(r => `<tr><td>${r[0]}</td><td><b>${r[1]}</b></td></tr>`).join("")}</table>` : ""}</div></details>`).join("");
   if (S.synthKind === "need") {
     /* Liste de courses : additionne les ingrédients des recettes non cochées */
     const sum = {};
@@ -290,7 +336,10 @@ function onClick(e) {
   else if ("catch" in d) bulk("Histoire et boss précédents cochés.", () => backlog().forEach(i => setDone(i.id, true)));
   /* Coche seulement ce qui est affiché dans ce monde */
   else if (d.all) bulk(`${d.all} : tout est coché.`, () => document.querySelectorAll(`[data-group="${d.all}"] [data-tick]`).forEach(t => setDone(t.dataset.tick, true)));
-  else if ("stageNext" in d) { S.stage++; save(); render(true); }
+  else if ("stageNext" in d) {
+    S.stage++; save(); render(true);
+    const n = FINDS.filter(i => i.st === S.stage && reachable(i) && gain(i)).length; if (n) toast(`${n} nouveau${n > 1 ? "x" : ""} détour${n > 1 ? "s" : ""} rentable${n > 1 ? "s" : ""}.`);
+  }
   else if ("reset" in d) { Object.assign(S, { kind: "all", world: "all", now: true }); save(); render(); }
   else if (d.go) { S.tab = d.go; save(); render(true); }
   else if (d.goto) {
@@ -300,7 +349,7 @@ function onClick(e) {
   } else if (d.boss) {
     const b = BY_ID.get(d.boss); S.tab = "boss"; S.bossKind = b.x ? "secret" : "story"; save(); render(true);
     const c = $("card-" + d.boss); if (c) { const f = c.closest(".fold"); if (f) f.open = true; c.open = true; c.scrollIntoView({ block: "start" }); }
-  } else if (d.tour) openTour(d.tour);
+  } else if (d.tour) openTour(d.tour, !!d.only);
   else if (d.open) { drawFilters(); show($(d.open)); }
   else if (d.view) openView(BY_ID.get(d.view), Number(d.n || 0));
 }
@@ -353,8 +402,9 @@ $("vnext").onclick = () => { V.n++; drawView(); };
 let R = null, lock = null;
 async function awake() { try { lock = await navigator.wakeLock?.request("screen"); } catch { /* refusé ou batterie faible : sans gravité */ } }
 document.addEventListener("visibilitychange", () => { if (R && document.visibilityState === "visible") awake(); });   // Android le coupe quand on change d'appli
-function openTour(w) {
-  R = { w, list: todo(w), n: 0 }; awake(); drawTour();
+function openTour(w, only) {
+  /* `only` : seulement les détours rentables, le reste est proposé à la fin */
+  R = { w, list: only ? todo(w).filter(i => gain(i) && !blocked(i)) : todo(w), n: 0, only }; awake(); drawTour();
   if (!$("tour").open) show($("tour"));
 }
 function endTour() { R = null; lock?.release().catch(() => {}); lock = null; render(); bars(true); }
@@ -365,13 +415,13 @@ function drawTour() {
   $("tprev").disabled = n === 0; $("tskip").hidden = $("tdone").hidden = !i;
   if (!i) {
     const left = todo(w).length, other = WORLDS.filter(x => x !== w).map(x => [x, todo(x).length]).filter(x => x[1]);
-    $("tbody").innerHTML = `<div class="end"><h2>${left ? "Tour terminé" : w + " : tout est pris"}</h2><p class="dim">${left ? `Il t'en reste ${left} ici, passés pour l'instant.` : "À cette étape de l'histoire."}</p>
-      ${left ? `<button class="btn main" data-w="${w}">Revoir ceux que j'ai passés</button>` : ""}${other.slice(0, 3).map(o => `<button class="btn" data-w="${o[0]}">${o[0]} (${o[1]})</button>`).join("")}<button class="btn" data-close>Fermer</button></div>`;
+    $("tbody").innerHTML = `<div class="end"><h2>${R.only ? "L'essentiel est fait" : left ? "Tour terminé" : w + " : tout est pris"}</h2><p class="dim">${left ? `Il reste ${left} trouvaille${left > 1 ? "s" : ""} ici${R.only ? ", pour la complétion. Tant que tu y es ?" : ", passées pour l'instant."}` : "À cette étape de l'histoire."}</p>
+      ${left ? `<button class="btn main" data-w="${w}">${R.only ? "Prendre le reste" : "Revoir ce que j'ai passé"}</button>` : ""}${other.slice(0, 3).map(o => `<button class="btn" data-w="${o[0]}">${o[0]} (${o[1]})</button>`).join("")}<button class="btn" data-close>Fermer</button></div>`;
     return;
   }
   const ok = done(i.id), guide = (i.url || !i.img || i.loc) && guideOf(i);
   $("tbody").innerHTML = (i.img ? `<div class="slides">${i.img.map((s, x) => `<div class="slide" data-n="${x}">${img(s, `${i.t}, étape ${x + 1}`)}${i.loc ? "<em>Même lieu</em>" : i.img.length > 1 ? `<em>Étape ${x + 1}/${i.img.length}</em>` : ""}</div>`).join("")}</div>` : "")
-    + `<div class="txt">${kindOf(i)}<h2>${i.t}</h2>${i.s ? `<p><i>${i.s}</i></p>` : ""}<p>${i.d}</p>${i.at ? `<p class="at"><i>Y aller :</i> ${i.at}</p>` : ""}${guide ? ext(guide, "Soluce illustrée ↗") : ""}</div>`;
+    + `<div class="txt">${kindOf(i)}<h2>${i.t}</h2>${i.s ? `<p><i>${i.s}</i></p>` : ""}${gain(i) ? `<p class="why">${why(i)}</p>` : ""}<p>${i.d}</p>${i.at ? `<p class="at"><i>Y aller :</i> ${i.at}</p>` : ""}${MORE[i.id] ? `<ul class="steps">${MORE[i.id].map(x => `<li>${x}</li>`).join("")}</ul>` : ""}${guide ? ext(guide, "Soluce illustrée ↗") : ""}</div>`;
   $("tbody").scrollTop = 0;
   $("tdone").textContent = ok ? "Déjà coché, décocher" : "Trouvé ✓";
   const nx = list[n + 1]?.img?.[0]; if (nx) { const p = new Image(); p.referrerPolicy = "no-referrer"; p.src = nx; }   // la capture suivante arrive sans attente
@@ -389,6 +439,33 @@ $("tdone").onclick = () => {
   drawTour();
   toast(`${t} : ${was ? "décoché" : "coché"}.`, "Annuler", () => { S.done = before; save(); if (R) { R.n = n; drawTour(); } else sync(); });
 };
+
+/* ---------- Glissé gauche / droite -------------------------------------------------------- */
+/* go(±1) si le geste est net : assez long, bien horizontal, rapide, et pas parti du bord
+   (réservé au Retour d'Android) ni d'une zone qui défile elle-même de côté. */
+function swipe(el, go, skip) {
+  let p = null;
+  el.addEventListener("touchstart", e => {
+    const t = e.touches[0];
+    p = e.touches.length > 1 || t.clientX < 28 || t.clientX > innerWidth - 28 || e.target.closest(skip) ? null : { x: t.clientX, y: t.clientY, at: Date.now() };
+  }, { passive: true });
+  el.addEventListener("touchmove", e => { if (e.touches.length > 1) p = null; }, { passive: true });
+  el.addEventListener("touchend", e => {
+    if (!p) return;
+    const t = e.changedTouches[0], x = t.clientX - p.x, y = t.clientY - p.y, ms = Date.now() - p.at; p = null;
+    if (Math.abs(x) > 60 && Math.abs(x) > 2 * Math.abs(y) && ms < 700) go(x < 0 ? 1 : -1);
+  }, { passive: true });
+  el.addEventListener("touchcancel", () => { p = null; });
+}
+const slide = (el, way) => { if (!matchMedia("(prefers-reduced-motion: reduce)").matches) el.animate([{ transform: `translateX(${way * 36}px)`, opacity: .3 }, { transform: "none", opacity: 1 }], { duration: 170, easing: "ease-out" }); };
+const TABS = [...document.querySelectorAll("nav button")].map(b => b.dataset.tab);
+swipe($("app"), way => {
+  const t = TABS[TABS.indexOf(S.tab) + way]; if (!t) return;                 // pas de boucle aux extrémités
+  $("toast").hidden = true; S.tab = t; save(); render(true); slide($("app"), way);
+}, ".chips, input, select, textarea");
+/* En tournée : fiche suivante ou précédente, sans rien cocher */
+swipe($("tbody"), way => { if (!R || R.n + way < 0 || R.n + way > R.list.length) return; R.n += way; drawTour(); slide($("tbody"), way); }, ".slides:has(.slide + .slide)");
+swipe($("view"), way => { if (V && V.it.img[V.n + way]) { V.n += way; drawView(); slide($("vimg"), way); } }, "button");
 
 /* ---------- Message temporaire ------------------------------------------------------- */
 let timer;
@@ -428,7 +505,7 @@ $("share").onclick = async () => {
 /* ---------- Réglages : sauvegarde --------------------------------------------------------- */
 $("gear").onclick = () => show($("set"));
 $("exp").onclick = async () => {
-  const txt = JSON.stringify({ kh15: 5, done: Object.keys(S.done), stage: S.stage });
+  const txt = JSON.stringify({ kh15: 6, done: Object.keys(S.done), stage: S.stage });
   $("imp").value = txt;
   try { await navigator.clipboard.writeText(txt); $("exp").textContent = "Copié"; } catch { $("imp").select(); $("exp").textContent = "Copie le texte ci-dessous"; }
   setTimeout(() => { $("exp").textContent = "Copier ma progression"; }, 2500);
@@ -436,7 +513,7 @@ $("exp").onclick = async () => {
 $("doimp").onclick = () => {
   try {
     const o = JSON.parse($("imp").value);
-    if (![2, 3, 4, 5].includes(o.kh15) || !Array.isArray(o.done)) throw 0;     // refuse tout autre format
+    if (![2, 3, 4, 5, 6].includes(o.kh15) || !Array.isArray(o.done)) throw 0;     // refuse tout autre format
     load({ v: o.kh15 === 2 ? 0 : o.kh15, stage: o.stage, jaune: o.jaune, done: Object.fromEntries(o.done.map(i => [i, 1])) });
     save(); render(); hide(); toast("Progression importée.");
   } catch { $("doimp").textContent = "Texte non reconnu"; setTimeout(() => { $("doimp").textContent = "Importer"; }, 2500); }
