@@ -7,7 +7,7 @@
    ========================================================================== */
 importScripts("jeux.js");
 const APP = "kh-app", IMG = "kh-img", SITES = ["www.destinyislands.com", "universalsoluce.com", "www.gamerguides.com"];
-const FILES = ["./", "commun.css", "legendes.css", "accueil.css", "jeux.js", "demarre.js", "moteur.js", "accueil.js", "manifest.webmanifest", "titre.woff2", "icon-192.png", "icon-512.png",
+const FILES = ["./", "commun.css", "legendes.css", "accueil.css", "jeux.js", "demarre.js", "moteur.js", "films.js", "accueil.js", "manifest.webmanifest", "titre.woff2", "icon-192.png", "icon-512.png",
   ...PRETS.flatMap(j => ["data.js", "jeu.js", "style.css", "icone.png"].map(f => `${j.id}/${f}`))];
 
 self.addEventListener("install", e => {

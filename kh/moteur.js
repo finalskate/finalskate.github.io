@@ -32,14 +32,17 @@ const save = () => { try { localStorage.setItem(GUIDE.cle, JSON.stringify(S)); }
 /* Recherche sans accents ni majuscules */
 const norm = s => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/œ/g, "oe").replace(/’/g, "'");
 
-/* ---------- Manette ------------------------------------------------------------
-   Les data.js nomment les boutons comme sur PlayStation. Pour un jeu marqué « manette » dans
-   jeux.js, touches() les traduit au moment de l'affichage selon le choix fait dans les réglages.
-   Sur Switch, Attaque est sur A et Saut sur B : ✕ devient donc A, et ○ devient B.
-   ◯ et ✗ (autres caractères) ne sont pas des boutons : le jeu de Luxord, les listes. Jamais traduits. */
-const SWITCH = { "△": "Ⓧ", "✕": "Ⓐ", "○": "Ⓑ", "▢": "Ⓨ", L1: "L", R1: "R", L2: "ZL", R2: "ZR" };
+/* ---------- Version du jeu ------------------------------------------------------
+   Un seul réglage (« kh-manette » : switch ou ps), commun à tous les guides. Il décide :
+   - des boutons. Les data.js les nomment comme sur PlayStation, touches() les traduit à
+     l'affichage. Sur Switch, Attaque est sur A et Saut sur B : ✕ devient A, ○ devient B ;
+   - des trophées. La Switch n'en a pas : leur liste disparaît, ainsi que les morceaux de
+     texte écrits entre <ps> et </ps>. Les trophées déjà cochés restent enregistrés.
+   ◯ et ✗ (autres caractères) ne sont pas des boutons (jeu de Luxord, listes) : jamais traduits. */
+const SWITCH = { "△": "Ⓧ", "✕": "Ⓐ", "○": "Ⓑ", "▢": "Ⓨ", "□": "Ⓨ", L1: "L", R1: "R", L2: "ZL", R2: "ZR" };
 let manette = lire("kh-manette") || "switch";
-const touches = s => GUIDE?.manette && manette === "switch" && s ? s.replace(/[△✕○▢]|\b[LR][12]\b/g, b => SWITCH[b]) : s;
+const touches = s => manette === "switch" && s ? s.replace(/<ps>.*?<\/ps>/g, "").replace(/[△✕○▢□]|\b[LR][12]\b/g, b => SWITCH[b]) : s;
+const trophees = () => manette !== "switch";
 
 /* ---------- Petits composants HTML -------------------------------------------- */
 /* Tout le texte vient des data.js ; la recherche n'est jamais réinjectée dans la page. */
@@ -296,10 +299,10 @@ $("share").onclick = async () => {
 
 /* ---------- Réglages : sauvegarde ------------------------------------------------------- */
 $("gear").onclick = () => show($("set"));
-/* Choix de la manette : commun à tous les jeux qui le proposent, gardé hors de la progression */
+/* Choix de la version : gardé hors de la progression, donc jamais effacé avec elle */
 const drawPad = () => document.querySelectorAll("[data-pad]").forEach(b => b.setAttribute("aria-pressed", b.dataset.pad === manette));
-document.querySelectorAll("[data-pad]").forEach(b => { b.onclick = () => { manette = b.dataset.pad; ecrire("kh-manette", manette); drawPad(); render(); }; });
-$("pad").hidden = !GUIDE?.manette; drawPad();
+document.querySelectorAll("[data-pad]").forEach(b => { b.onclick = () => { manette = b.dataset.pad; ecrire("kh-manette", manette); drawPad(); if (GUIDE) render(); }; });
+drawPad();
 $("exp").onclick = async () => {
   const txt = JSON.stringify(JEU.exporter());
   $("imp").value = txt;

@@ -9,6 +9,7 @@ Tous les guides dans une seule application, pour téléphone, installable et uti
 | `moteur.js` | Tout ce qui est commun : coches, tournées, captures, gestes, sauvegarde |
 | `commun.css` | Styles communs |
 | `accueil.js`, `accueil.css` | Accueil avec tous les jeux |
+| `films.js` | Histoires des films, lues depuis l'accueil |
 | `sw.js` | Fonctionnement hors ligne |
 | `legendes.css` | Captures légendées et avertissements, importé par `com/` et `kh2/` |
 | `kh1/`, `com/`, `kh2/` | Un dossier par jeu |

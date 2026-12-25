@@ -224,7 +224,7 @@ const STORY = {
   sora: {
     vt: [
       ["vt1", "Utiliser la carte Ville de Traverse", "C'est ta seule carte Monde. Donald et Dingo ne sont pas encore là : l'arrivée sert de leçon de combat. Ramasse leurs cartes quand elles traversent l'arène pour les appeler en renfort.", {}],
-      ["vt2", "Lancer une caisse sur un Sans-cœur", "Approche-toi de la caisse, soulève-la avec △, puis lance-la sur un ennemi avant que le combat commence. Tu l'assommes, et tu gagnes le trophée Pro du lancer. Frappe aussi le tonneau et les lampadaires.", { cap: ["caisse", "brise"] }],
+      ["vt2", "Lancer une caisse sur un Sans-cœur", "Approche-toi de la caisse, soulève-la avec △, puis lance-la sur un ennemi avant que le combat commence. Tu l'assommes<ps>, et tu gagnes le trophée Pro du lancer</ps>. Frappe aussi le tonneau et les lampadaires.", { cap: ["caisse", "brise"] }],
       ["vt3", "Créer ta première salle", "Devant une porte, choisis une carte Lieu dont la valeur est égale ou supérieure à celle demandée. Pour commencer, la seule qui convient est Espace sécurisant : elle crée une salle avec un point de sauvegarde.", {}],
       ["vt4", "Troisième Quartier : Léon et Youfie", "Léon t'apprend à briser les cartes et à en stocker trois. Il te laisse la carte Simba. En sortant, tu reçois la Clé conseillère.", { k: "o", g: ["i-simba"], cap: ["porteAg"] }],
       ["vt5", "Maisonnette : Aerith", "La carte du monde montre la nouvelle salle qui scintille. Aerith, Léon et Youfie t'y attendent et te donnent la Clé véridique.", { k: "c", cap: ["carte"] }],
@@ -728,7 +728,7 @@ const GAMES = [
   ["g-ballons", "Ballons flottants", "arriver en haut", "500", "Barreur", ["○ fait monter Sora. Monte par petits coups.", "500 est le score maximum utile : il faut ramasser toutes les pièces.", "Trois ballons au plus. Une abeille ou une branche en éclate un."], ["balG", "balD"]],
   ["g-tigrou", "Défi bondissant de Tigrou", "25", "120", "Sauteur", ["Chaque souche a sa touche. Tigrou ajoute des bonds à chaque tour.", "Il n'y a pas de chrono : mets le jeu en pause et note la suite sur papier.", "Prévois un moment calme : une erreur et tout est à refaire."], ["tigG", "tigD"]],
   ["g-ange", "Saut de l'ange", "arriver en bas", "2 000", "Voltigeur", ["Ramasse les pièces pendant la chute, avec Winnie accroché à toi. Sans lui, tu ne marques rien.", "□ avec une direction fait une vrille pour éviter les obstacles.", "Winnie t'a lâché ? Approche-toi et appuie vite sur △."], ["angeG", "angeD"]],
-  ["g-abeilles", "Chasse aux abeilles", "50 essaims", "70 essaims en 1 min 40", "Chasseur d'abeilles", ["Le trophée demande une deuxième partie : la première ne compte que 50 essaims.", "La méthode : stocke Keyblade, Vent et Miel, dans cet ordre. Ce Tour élimine dix essaims.", "Recharge aussitôt et recommence jusqu'à la fin.", "Garde un œil sur la jauge de Winnie : une carte Miel la remplit."], ["abeG", "abeD"]]
+  ["g-abeilles", "Chasse aux abeilles", "50 essaims", "70 essaims en 1 min 40", "Chasseur d'abeilles", ["Le score de 70 demande une deuxième partie : la première ne compte que 50 essaims.", "La méthode : stocke Keyblade, Vent et Miel, dans cet ordre. Ce Tour élimine dix essaims.", "Recharge aussitôt et recommence jusqu'à la fin.", "Garde un œil sur la jauge de Winnie : une carte Miel la remplit."], ["abeG", "abeD"]]
 ];
 
 /* ---------------------------------------------------------------------------
@@ -770,13 +770,13 @@ const TIPS = {
     ["Trouver une Clé réconfort", ["Elle tombe à partir du palier 7, après un combat gagné. Le meilleur endroit est l'Île du Destin (18 %) ou le palier 13 (20 %).", "Combats dans la première salle du monde. Tu ne peux en porter <b>qu'une</b> à la fois : utilise-la avant d'en chercher une autre.", "Chaque Pièce des récompenses a un second coffre, lié à 358/2 Days : ses scènes, ses rapports et ses fiches de personnages doivent être ouverts. Le faire après n'est pas grave : il te faudra seulement une deuxième Clé réconfort par monde."], ["porteFo"]],
     ["Trouver les cartes Malus", ["Seul le <b>dernier</b> ennemi battu peut laisser sa carte. Garde donc celui que tu veux pour la fin.", "Cherche-les dans un " + BOOST + " : les chances y sont deux fois et demie plus grandes.", "Dans un Lieu assoupi, les ennemis dorment : tu choisis facilement lequel tu bats en dernier."], ["dort"]],
     ["Points Mog", ["Frappe tout le décor. À Agrabah, fige les ennemis avec Stop X, puis joue des cartes Aladdin : chaque coup fait tomber des points.", "Une Terre d'amitié fait apparaître une carte Allié dès le début du combat.", "Dans la Salle Mogs, achète des paquets et vends tes doubles faibles."], ["monPlaie"]],
-    ["Cartes Extra", ["Une carte Extra coûte moins cher en PC, mais elle ne se recharge pas en combat avec une recharge normale.", "La Salle Extra en donne souvent. C'est la façon simple d'obtenir le trophée des 20 cartes Extra."], ["extra"]]
+    ["Cartes Extra", ["Une carte Extra coûte moins cher en PC, mais elle ne se recharge pas en combat avec une recharge normale.", "La Salle Extra en donne souvent.<ps> C'est la façon simple d'obtenir le trophée des 20 cartes Extra.</ps>"], ["extra"]]
   ],
   riku: [
     ["Un jeu imposé", ["Tu ne choisis pas tes cartes : chaque monde a les siennes. Seules les cartes Malus des boss restent avec toi.", "Regarde l'ordre des cartes au début d'un monde : tu sauras où sont tes 9 et tes 0."], ["rFoCbt"]],
     ["Le mode Dark", ["Brise des cartes : ta jauge DP monte. À 30, Riku passe en mode Dark et ses Tours deviennent disponibles.", "Se faire briser ou frapper fait redescendre la jauge. À 0, le mode s'arrête."], ["rVexD"]],
     ["Les Duels", ["Joue une carte de <b>même valeur</b> que l'ennemi, puis appuie sur △ quand le symbole apparaît.", "Bats ensuite toutes ses cartes dans le temps donné : 3, 5 ou 7. Plus il y en a, plus le Tour est fort."], ["rAnsD"]],
-    ["Que choisir en montant de niveau ?", ["Les <b>AP</b> d'abord : ils ne sont proposés qu'une fois tous les cinq niveaux, et tous les prendre donne un trophée.", "Ensuite des HP, car les soins sont rares. Les DP prolongent le mode Dark."], []],
+    ["Que choisir en montant de niveau ?", ["Les <b>AP</b> d'abord : ils ne sont proposés qu'une fois tous les cinq niveaux<ps>, et tous les prendre donne un trophée</ps>.", "Ensuite des HP, car les soins sont rares. Les DP prolongent le mode Dark."], []],
     ["Mickey", ["Sa carte traverse l'arène de temps en temps : ramasse-la toujours.", "Stocke-en deux ou trois pour te soigner. Avec deux cartes Attaque, elle balaie les groupes."], ["rAgD"]],
     ["Niveau 99", ["Le sous-sol 1 est de loin le meilleur endroit. Joue la carte Lexaeus, passe en mode Dark, et enchaîne dans des Lieux grouillants."], ["rManb"]]
   ]

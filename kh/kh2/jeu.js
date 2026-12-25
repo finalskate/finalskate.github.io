@@ -181,7 +181,7 @@ const VIEWS = {
     h += `<details class="card"><summary><span class="g"><b>Couronnes et film secret</b><small>${cour.filter(c => c[2]).length}/3 couronnes</small></span></summary><div class="in"><ul class="need">${cour.map(c => `<li class="${c[2] ? "ok" : ""}">${c[2] ? "✓" : "◯"} ${c[0]} : ${c[1]}</li>`).join("")}</ul>
       <h3>Le film secret</h3><ul><li><b>Facile :</b> impossible.</li><li><b>Normal :</b> Carnet de Jiminy complet, et toutes les missions gummi.</li><li><b>Expert :</b> Carnet de Jiminy complet.</li><li><b>Maître :</b> finir le jeu et obtenir la couronne d'or.</li></ul></div></details>`;
     const tro = TRO.map(t => ({ ...t, r: trophy(t) })).sort((a, b) => a.r.ok - b.r.ok);
-    h += `<details class="card"><summary><span class="g"><b>${manette === "switch" ? "Défis bonus" : "Trophées"}</b><small>${manette === "switch" ? "Les trophées des autres consoles. " : ""}${tro.filter(t => t.r.ok).length}/${tro.length}, une partie se coche toute seule</small></span></summary><div class="list">${tro.map(t => {
+    if (trophees()) h += `<details class="card"><summary><span class="g"><b>Trophées</b><small>${tro.filter(t => t.r.ok).length}/${tro.length}, une partie se coche toute seule</small></span></summary><div class="list">${tro.map(t => {
       const d = `${t.d}${t.tip ? `<br>${t.tip}` : ""}${t.r.m > 1 ? `<br>${t.r.g}/${t.r.m}` : ""}`;
       return t.auto ? `<div class="tick auto" data-ok="${t.r.ok}"><span class="box">✓</span><span><b>${t.t}</b><span class="d">${d}</span></span></div>` : tick(t.id, t.t, d); }).join("")}</div></details>`;
     return h;

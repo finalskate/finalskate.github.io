@@ -27,6 +27,6 @@ const DISCRET = demande.has("discret");
   const style = new Promise((ok, non) => { const l = d.createElement("link"); l.rel = "stylesheet"; l.href = GUIDE ? dossier + "style.css" : "accueil.css"; l.onload = ok; l.onerror = non; d.head.append(l); });
   const script = src => new Promise((ok, non) => { const s = d.createElement("script"); s.src = src; s.async = false; s.onload = ok; s.onerror = non; d.head.append(s); });
   Promise.all([pret, style])
-    .then(() => Promise.all((GUIDE ? ["moteur.js", dossier + "data.js", dossier + "jeu.js"] : ["moteur.js", "accueil.js"]).map(script)))
+    .then(() => Promise.all((GUIDE ? ["moteur.js", dossier + "data.js", dossier + "jeu.js"] : ["moteur.js", "films.js", "accueil.js"]).map(script)))
     .catch(() => { d.getElementById("app").innerHTML = `<p class="note">Le guide n'a pas pu se charger. Vérifie ta connexion, puis recharge la page.</p>`; });
 })();

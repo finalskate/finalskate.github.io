@@ -7,7 +7,10 @@
 function accueil() {
   const resume = lire("kh-resume") || {}, dernier = lire("kh-dernier");
   $("app").innerHTML = `<ol class="route">` + JEUX.map(j => {
-    if (!j.id) return `<li><div class="plus"><i></i><span><b>${j.titre}</b><small>${j.film ? `Film à regarder, ${j.ou.toLowerCase()}` : `${j.ou}, guide à venir`}</small></span></div></li>`;
+    /* Film : son histoire se déplie sur place. La mise en garde passe avant le récit. */
+    if (j.film) { const f = FILMS[j.film]; return `<li><details class="film" id="film-${j.film}"><summary class="plus"><i></i><span class="g"><b>${j.titre}</b><small>Film, ${j.ou.toLowerCase()}</small><em>Lire l'histoire, ${f.duree}</em></span></summary>
+      <div class="recit"><p class="quand">${f.quand}</p>${f.texte.map(([t, l]) => `<h3>${t}</h3>${l.map(p => `<p>${p}</p>`).join("")}`).join("")}<h3>À retenir pour la suite</h3><ul>${f.suite.map(p => `<li>${p}</li>`).join("")}</ul></div></details></li>`; }
+    if (!j.id) return `<li><div class="plus"><i></i><span><b>${j.titre}</b><small>${j.ou}, guide à venir</small></span></div></li>`;
     const r = resume[j.id], ici = j.id === dernier, commence = !!lire(j.cle);
     return `<li class="pret"><a class="jeu${ici ? " ici" : ""}" href="./?jeu=${j.id}" style="--t:${j.teinte};--p:${r?.pc || 0}"><span class="medal"><img src="${j.id}/icone.png" alt="" width="54" height="54"></span>
       <span class="g"><b>${j.titre}</b><small>${commence && r ? r.ou : j.ou}</small><em>${commence ? `${ici ? "Continuer" : "Reprendre"}${r ? `, ${r.pc} %` : ""}` : "Commencer"}</em></span></a></li>`;
@@ -33,3 +36,5 @@ const JEU = {
 $("sauv").textContent = "La progression de tous les jeux, en un seul texte à recopier sur un autre appareil.";
 $("src").textContent = "Les sources de chaque guide sont dans ses propres réglages.";
 accueil(); rattrape();
+/* « ?film=days » : lien venu d'un guide, ouvre directement le récit */
+const voulu = $("film-" + demande.get("film")); if (voulu) { voulu.open = true; voulu.scrollIntoView(); }

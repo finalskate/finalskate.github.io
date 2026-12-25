@@ -382,7 +382,8 @@ const STORY = [
     ["Monter les cinq fusions au niveau 7", "Elles donnent toute la mobilité de Sora. Sans elles, ni Caverne du Souvenir, ni la moitié des pièces du puzzle Crépuscule. L'onglet Équiper, partie Fusions, donne la méthode de chacune."],
     ["Traverser la Caverne du Souvenir", "L'entrée est un trou dans le mur de la Poterne. Au bout, le Jardin de l'Assemblée ouvre les 13 Répliques."],
     ["Obtenir les trois couronnes", "Bronze, argent puis or : la Volonté Persistante, les 13 Répliques et les 13 Bolets, dans l'ordre que tu veux."],
-    ["Voir le film secret", "Facile : impossible. Normal : Carnet de Jiminy complet et toutes les missions gummi. Expert : Carnet complet. Maître : la couronne d'or."]] }
+    ["Voir le film secret", "Facile : impossible. Normal : Carnet de Jiminy complet et toutes les missions gummi. Expert : Carnet complet. Maître : la couronne d'or."],
+    ["Connaître l'histoire de Roxas", "Le film 358/2 Days raconte sa vie avant ce jeu. Pas envie de le regarder ? <a href=\"./?film=days\">Lis son résumé</a>, il est fait pour ce moment."]] }
 ];
 
 /* ---------- Boss ------------------------------------------------------------------------------------- */
@@ -695,7 +696,7 @@ const THINGS = [
   ["j11", "jeu", "Skate festival : 200 points", "fo", 16, "Parle à Picsou au Centre-ville. Enchaîne les rampes."], ["j12", "jeu", "Entraînement de Phil : 1 000 points", "co", 6, "Portes du Colisée. Lampe magique, Profusion et Attraction. Combo négatif contre les gros pots."],
   ["j13", "jeu", "L'épreuve de la Caverne aux Merveilles", "ag", 10, "Refais l'épreuve : tous les ennemis en 2 minutes."], ["j14", "jeu", "Tapis volant : 65 ennemis", "ag", 21, "Interrupteur de la Salle dévastée. Coupe tes compétences de combo, garde Combo négatif et Finish Plus."],
   ["j15", "jeu", "Skate des sables : 10 cristaux", "ag", 10, "Boutique du marchand. Trente secondes : mémorise leur place."], ["j16", "jeu", "Confection de cadeaux : 150 points", "ha", 22, "Parle au lutin de la salle d'emballage. Vise les grosses boîtes, et étourdis Am, Stram et Gram."],
-  ["j17", "jeu", "Skate à l'usine : 1 000 points", "ha", 11, "Parle à Am, sur la Colline de Noël. Glisse sur le bord des tapis. Aussi l'endroit le plus rapide pour les 5 000 points du trophée."], ["j18", "jeu", "Skate contre la montre : 23 cristaux en 40 s", "po", 9, "Parle à Will Turner sur les Remparts. Mémorise le circuit."],
+  ["j17", "jeu", "Skate à l'usine : 1 000 points", "ha", 11, "Parle à Am, sur la Colline de Noël. Glisse sur le bord des tapis.<ps> Aussi l'endroit le plus rapide pour les 5 000 points du trophée.</ps>"], ["j18", "jeu", "Skate contre la montre : 23 cristaux en 40 s", "po", 9, "Parle à Will Turner sur les Remparts. Mémorise le circuit."],
   ["j19", "jeu", "Light Cycle : 30 points", "sp", 15, "Terminal de l'ordinateur. Un point par ennemi : ne les laisse pas s'écraser seuls."],
   /* Invocations : niveaux utiles */
   ["v5", "jeu", "Invocations au niveau 5", "", 15, "89 points d'expérience, un par jauge utilisée. Invoque dès que tu peux, et n'arrête jamais une invocation avant la fin."], ["v7", "jeu", "Invocations au niveau 7", "", 19, "250 points. Stitch, près d'un point de sauvegarde, reste la méthode la plus simple.", { need: ["v5"] }],

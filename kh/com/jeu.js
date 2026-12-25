@@ -35,7 +35,7 @@ DUOS.forEach(([card, t2, t3, c, e], n) => [t2, t3].forEach((t, i) => put({ id: `
 DUOX.forEach(([t, combo, e], n) => put({ id: `dx${n}`, k: "tour", t, combo, d: e, src: "auto", by: "vt1", w: "" }));
 Object.entries(BOSS).forEach(([b, o]) => { if (o.gad && o.h !== "riku") put({ id: `gad-${b}`, k: "gad", t: `Carte Gadget : ${o.n}`, w: o.w, src: "gad", boss: b, d: `${o.gad[0]} ${o.gad[1]}`, cap: o.cap }); });
 MAPS.forEach(([id, t, col, e, d]) => put({ id, k: "lieu", t, col, w: "", src: "lieu", d: [e, d].filter(Boolean).join(" ") }));
-GAMES.forEach(([id, t, need, score, , how, cap]) => put({ id, k: "game", t: `${t} : ${score}`, w: "fr", src: "score", how, cap, d: `Histoire : ${need}. Trophée : ${score}.` }));
+GAMES.forEach(([id, t, need, score, , how, cap]) => put({ id, k: "game", t: `${t} : ${score}`, w: "fr", src: "score", how, cap, d: `Histoire : ${need}.<ps> Trophée : ${score}.</ps>` }));
 KINDS.game = ["Score de mini-jeu", "Scores de mini-jeux"];
 /* Riku */
 RTOURS.forEach(([t, combo, note, e], n) => put({ id: `rt${n}`, h: "riku", k: "tour", t, combo, note, d: e, src: "hist", by: "rh1", w: "" }));
@@ -232,7 +232,7 @@ const VIEWS = {
     const all = mine(), c = (label, l, kind) => { const ok = count(l); return l.length ? `<button class="stat${ok === l.length ? " full" : ""}" data-goto="${kind}"><b>${ok}<small>/${l.length}</small></b><span>${label}</span></button>` : ""; };
     out += `<div class="sec"><h2>Collection</h2></div><div class="stats">${Object.keys(KINDS).map(k => c(KINDS[k][1], all.filter(i => i.k === k), k)).join("")}</div>`;
     const tro = TRO.map(t => ({ ...t, r: trophy(t) })).sort((a, b) => a.r.ok - b.r.ok || !!b.miss - !!a.miss);
-    out += `<details class="card"><summary><span class="g"><b>Trophées</b><small>${tro.filter(t => t.r.ok).length}/${tro.length}, une partie se coche toute seule</small></span></summary><div class="list">${tro.map(t => {
+    if (trophees()) out += `<details class="card"><summary><span class="g"><b>Trophées</b><small>${tro.filter(t => t.r.ok).length}/${tro.length}, une partie se coche toute seule</small></span></summary><div class="list">${tro.map(t => {
       const d = `${t.d}${t.tip ? `<br>${t.tip}` : ""}${t.r.m ? `<br>${t.r.g}/${t.r.m}` : ""}`, x = t.miss ? '<span class="late">Peut se rater</span>' : "";
       return t.auto ? `<div class="tick auto" data-ok="${t.r.ok}"><span class="box">✓</span><span>${x}<b>${t.t}</b><span class="d">${d}</span></span></div>` : tick(t.id, t.t, d, x); }).join("")}</div></details>`;
     return out;

@@ -218,16 +218,16 @@ const VIEWS = {
       ${c("Invocations", k("inv"), "find:inv")}${c("Pages", k("page"), "find:page")}${c("Synthèse", synthIds(), "gear:synth")}
       ${c("Coupes", k("cup"), "find:cup")}${c("Mini-jeux", k("game"), "find:game")}${c("Brevets", k("brev"), "find:brev")}${c("Objets rares", k("rare"), "find:rare")}${c("Boss secrets", BOSS.filter(b => b.x).map(b => b.id), "boss:secret")}</div>`;
 
-    const li = (ok, t) => `<li class="${ok ? "ok" : ""}">${ok ? "✓" : "○"} ${t}</li>`;
+    const li = (ok, t) => `<li class="${ok ? "ok" : ""}">${ok ? "✓" : "◯"} ${t}</li>`;
     const locks = LOCKS.filter(l => done(l[1])).length, pups = k("dalm").filter(done).length * 3;
     const tro = TROPHIES.map(t => { if (!t.n) return { ...t, ok: done(t.id) }; const l = t.n(), g = l.filter(done).length, m = t.min || l.length; return { ...t, ok: g >= m, g: Math.min(g, m), m }; });
     h += `<details class="card"><summary><span class="g"><b>Fins secrètes</b><small>${locks}/10 Serrures, ${pups}/99 Dalmatiens</small></span></summary><div class="in">
         <p class="dim">À remplir avant le combat final. Impossible en Débutant.</p>
         <h3>Normal, 1re scène</h3><ul class="need">${li(locks === 10, "Les dix Serrures")}${li(pups === 99, "Les 99 Dalmatiens")}</ul>
         <h3>Normal, 2e scène</h3><ul class="need">${li(false, "Les deux conditions ci-dessus, et tout le Carnet de Jiminy")}</ul>
-        <h3>Expert ou Critique</h3><ul class="need"><li>○ 1re scène : finir le jeu suffit</li>${li(locks === 10 && done("c5"), "2e scène : les dix Serrures et la Coupe Hadès")}</ul>
-        <h3>Les Serrures</h3><ul class="need">${LOCKS.map(l => li(done(l[1]), l[0])).join("")}</ul></div></details>
-      <details class="card"><summary><span class="g"><b>Trophées</b><small>${tro.filter(t => t.ok).length}/${tro.length}, une partie se coche toute seule</small></span></summary>
+        <h3>Expert ou Critique</h3><ul class="need"><li>◯ 1re scène : finir le jeu suffit</li>${li(locks === 10 && done("c5"), "2e scène : les dix Serrures et la Coupe Hadès")}</ul>
+        <h3>Les Serrures</h3><ul class="need">${LOCKS.map(l => li(done(l[1]), l[0])).join("")}</ul></div></details>`;
+    if (trophees()) h += `<details class="card"><summary><span class="g"><b>Trophées</b><small>${tro.filter(t => t.ok).length}/${tro.length}, une partie se coche toute seule</small></span></summary>
         <div class="list">${tro.sort((a, b) => a.ok - b.ok).map(t => t.id ? tick(t.id, t.t, t.d) : `<div class="tick auto" data-ok="${t.ok}"><span class="box">✓</span><span><b>${t.t}</b><span class="d">${t.d}${t.m > 1 ? `, ${t.g}/${t.m}` : ""}</span></span></div>`).join("")}</div></details>`;
     return h;
   },
