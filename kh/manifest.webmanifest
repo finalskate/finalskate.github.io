@@ -17,6 +17,7 @@
   "shortcuts": [
     { "name": "Tous les jeux", "url": "./", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] },
     { "name": "Kingdom Hearts", "url": "./?jeu=kh1", "icons": [{ "src": "kh1/icone.png", "sizes": "192x192" }] },
-    { "name": "Chain of Memories", "url": "./?jeu=com", "icons": [{ "src": "com/icone.png", "sizes": "192x192" }] }
+    { "name": "Chain of Memories", "url": "./?jeu=com", "icons": [{ "src": "com/icone.png", "sizes": "192x192" }] },
+    { "name": "Kingdom Hearts II", "url": "./?jeu=kh2", "icons": [{ "src": "kh2/icone.png", "sizes": "192x192" }] }
   ]
 }

@@ -10,7 +10,8 @@ Tous les guides dans une seule application, pour téléphone, installable et uti
 | `commun.css` | Styles communs |
 | `accueil.js`, `accueil.css` | Accueil avec tous les jeux |
 | `sw.js` | Fonctionnement hors ligne |
-| `kh1/`, `com/` | Un dossier par jeu |
+| `legendes.css` | Captures légendées et avertissements, importé par `com/` et `kh2/` |
+| `kh1/`, `com/`, `kh2/` | Un dossier par jeu |
 
 Dans chaque dossier de jeu :
 

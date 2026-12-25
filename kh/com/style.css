@@ -1,4 +1,5 @@
 /* Re:Chain of Memories : tout se lit comme une carte. Complète commun.css. */
+@import "../legendes.css";
 :root {
   --noir: #0d0912;
   --bg: #17111f; --card: #251b31; --raise: #33264a; --line: #4d3d66; --w: #f2a33c;
@@ -24,29 +25,6 @@
 .door { flex: 0 0 100%; margin: 0 14px 12px; padding: 10px 12px; width: auto; flex-basis: calc(100% - 28px); background: color-mix(in srgb, var(--w) 12%, var(--bg)); border-left: 3px solid var(--or); border-radius: 0 12px 12px 0; }
 .next .door, .txt .door { margin: 12px 0 0; } .door p { margin-top: 8px; font-size: 16px; line-height: 1.45; } .pos { color: var(--or); }
 
-/* Captures avec légende : on sait toujours quoi regarder */
-.shots { flex: 0 0 100%; display: flex; gap: 10px; overflow-x: auto; margin: 0 0 12px; padding: 0 14px 4px; scrollbar-width: none; scroll-snap-type: x proximity; scroll-padding: 0 14px; }
-.shots::-webkit-scrollbar { display: none; }
-.in .shots, .next .shots, .tip .shots { padding: 0; margin: 12px 0; }
-figure { margin: 0; } .shots figure { flex: 0 0 min(86%, 330px); scroll-snap-align: start; } .shots figure:only-child { flex-basis: min(100%, 420px); }
-.shots .thumb { display: block; width: 100%; height: auto; aspect-ratio: 596 / 337; margin: 0; }
-figcaption { font-size: 15px; line-height: 1.4; color: var(--txt); padding: 7px 2px 0; }
-.slides figure { flex: 0 0 100%; scroll-snap-align: center; } .slides figure:not(:only-child) { flex-basis: 92%; margin-right: 4px; } .slides .slide, .slides .slide:not(:only-child) { flex: none; margin: 0; width: 100%; aspect-ratio: 596 / 337; }
-.slides figcaption { padding: 9px 16px 11px; font-size: 16px; background: var(--card); min-height: 100%; }
-
-.txt .d, .txt .kind { display: block; } .txt .d { margin-top: 8px; } .txt .door { width: 100%; }
-.in .shots, .next .shots, .tip .shots { scroll-padding: 0; }
-.row.step { padding-bottom: 2px; } .row .tick { flex: 1 0 100%; } .inl { margin: -6px 14px 6px; } .d + .d { margin-top: 5px; }
-.d b, .door b { color: var(--txt); display: inline; } .stat1, .note2 { color: var(--or) !important; }
-.how { flex: 0 0 calc(100% - 28px); box-sizing: border-box; margin: 0 14px 12px; padding-left: 20px; } .how li { margin-bottom: 6px; }
-.warn { flex: 0 0 calc(100% - 28px); margin: 0 14px 12px; border: 1px solid #ff9d6b; border-radius: var(--eclat); background: #4a24182e; padding: 10px 12px 0; overflow: hidden; }
-.warn > b { color: #ffb48c; } .warn p { font-size: 15px; } .warn .tick { margin: 8px -12px 0; width: calc(100% + 24px); border-top: 1px solid #ff9d6b66; padding: 11px 12px; }
-.in .warn, .next .warn { margin: 12px 0; } .in .warn .tick { margin: 8px -12px 0; width: calc(100% + 24px); }
-.sub { border-top: 1px solid var(--line); } .sub > summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; align-items: center; min-height: 48px; padding: 0 14px; color: var(--ciel); }
-.sub > summary::-webkit-details-marker { display: none; } .sub[open] { padding-bottom: 2px; } details.card > .list { border-top: 1px solid var(--line); }
-.heart { padding-top: 12px; border-top: 1px solid var(--line); } .sub2 { margin: -6px 0 10px; font-size: 15px; }
-.tip { padding: 14px; } .tip h3 { font: 700 20px Titre, Georgia, serif; } .tip ul { margin: 8px 0 0; padding-left: 20px; } .tip li { margin-bottom: 8px; }
-.btn.wide { width: 100%; margin-bottom: 14px; } .kind { flex-wrap: wrap; }
 .switch { display: flex; gap: 12px; align-items: flex-start; background: var(--card); border: 1px solid var(--line); border-radius: var(--eclat); padding: 13px 14px; margin: 0 0 12px; cursor: pointer; }
 .switch input { width: 26px; height: 26px; flex: none; accent-color: var(--ok); margin: 0; } .switch b, .switch small { display: block; } .switch small { color: var(--dim); font-size: 15px; margin-top: 2px; }
 .ord { display: flex; align-items: center; gap: 10px; border-bottom: 1px solid var(--line); min-height: 52px; } .ord span { width: 92px; flex: none; color: var(--dim); }

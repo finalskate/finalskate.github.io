@@ -1,0 +1,32 @@
+/* Kingdom Hearts II Final Mix : l'heure du crépuscule. Complète commun.css. */
+@import "../legendes.css";
+:root {
+  --noir: #120a10;
+  --bg: #1f1219; --card: #321f2a; --raise: #452c39; --line: #6d4857; --w: #f59a4a;
+  --eclat: 4px 16px; --lead: #120a10;
+  --txt: #fbf1ea; --dim: #d3b7bb; --or: #ffb454; --ciel: #8fd0ff;
+}
+/* L'atlas : les mondes en route, au-dessus de l'horloge de la gare */
+.atlas { text-align: center; margin: 0 -14px 14px; overflow: hidden; } .atlas svg { width: min(100%, 420px); display: block; margin: auto; overflow: visible; } .atlas p { font-size: 14px; color: var(--dim); margin: 8px 14px 0; }
+.chemin { fill: none; stroke: var(--or); stroke-width: 1.6; stroke-dasharray: 2 6; stroke-linecap: round; opacity: .75; }
+.ville { fill: #120a10; } .heure { fill: #fff3dc; stroke: var(--or); stroke-width: 3; } .cran { stroke: #7a4a1c; stroke-width: 2; stroke-linecap: round; } .atlas .pc { font: 700 16px Titre, Georgia, serif; fill: #3a1d0c; }
+.astre { cursor: pointer; outline: none; } .astre .fond { fill: var(--bg); stroke: var(--line); stroke-width: 3; } .astre .tour { fill: none; stroke-width: 3.500; stroke-linecap: round; }
+.astre .sym { fill: none; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; } .atlas text { font: 600 13px system-ui, Roboto, sans-serif; fill: var(--txt); text-anchor: middle; paint-order: stroke; stroke: #1f1219; stroke-width: 5px; stroke-linejoin: round; }
+.atlas text.pc { stroke: none; }
+.astre.far .sym, .astre.far .tour { opacity: .45; } .astre.far text { fill: var(--dim); } .astre .gilt { fill: none; stroke: var(--or); stroke-width: 2; } .astre:active .fond { fill: var(--raise); } .astre:focus-visible .fond { stroke: var(--ciel); }
+
+/* Mobilité : cinq cases, trois crans chacune */
+.mobs { display: grid; grid-template-columns: repeat(auto-fit, minmax(104px, 1fr)); gap: 8px; margin-bottom: 14px; }
+.mobi { background: var(--card); border: 1px solid var(--line); border-radius: var(--eclat); padding: 10px 6px; min-height: 62px; } .mobi b { display: block; font-size: 15px; font-weight: 600; } .mobi span { display: flex; justify-content: center; gap: 5px; margin-top: 7px; }
+.mobi i { width: 20px; height: 7px; border-radius: 9px; background: var(--raise); } .mobi i.on { background: var(--or); } .mobi:active { filter: brightness(1.2); }
+
+.warn.plain { padding-bottom: 10px; } .row.step > .warn { margin: 14px 14px 0; } .next .warn { margin: 10px 0; }
+.tipin { border-left: 3px solid var(--or); padding-left: 10px; } .pzl { padding: 8px 0; } .pzl + .pzl { border-top: 1px solid var(--line); }
+.sub .in p + p { margin-top: 10px; } .forme h3 { font: 700 24px Titre, Georgia, serif; margin: 14px 0 6px; } .forme .in p { margin-bottom: 8px; } .forme .list { border-top: 1px solid var(--line); } .forme table { font-size: 14px; } .forme th, .forme td { padding: 7px 3px; }
+
+/* Visite terminée : un soleil couchant porte le symbole du monde */
+.seal { position: fixed; inset: 0; z-index: 30; pointer-events: none; display: grid; place-content: center; justify-items: center; gap: 6px; text-align: center; background: radial-gradient(circle, #1f1219f2 34%, #1f121999); animation: veil 2.300s both; }
+.lune { width: 160px; height: 160px; border-radius: 50%; display: grid; place-items: center; background: linear-gradient(180deg, #ffd58a, #ff8a4c 60%, #b8433f); box-shadow: 0 0 50px #ff8a4c99; animation: leve 1s cubic-bezier(.2, 1.200, .4, 1) both; }
+.lune svg { width: 92px; fill: none; stroke: #3a1420; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; } .seal b { font: 700 29px Titre, Georgia, serif; margin-top: 10px; } .seal span { color: var(--or); font-size: 18px; }
+@keyframes veil { 0%, 100% { opacity: 0; } 12%, 80% { opacity: 1; } } @keyframes leve { from { transform: translateY(120px) scale(.7); } }
+@media (prefers-reduced-motion: reduce) { *, *::before { transition: none !important; } .lune, .seal, .bye .box { animation: none; } }
