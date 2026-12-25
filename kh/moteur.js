@@ -32,6 +32,15 @@ const save = () => { try { localStorage.setItem(GUIDE.cle, JSON.stringify(S)); }
 /* Recherche sans accents ni majuscules */
 const norm = s => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/œ/g, "oe").replace(/’/g, "'");
 
+/* ---------- Manette ------------------------------------------------------------
+   Les data.js nomment les boutons comme sur PlayStation. Pour un jeu marqué « manette » dans
+   jeux.js, touches() les traduit au moment de l'affichage selon le choix fait dans les réglages.
+   Sur Switch, Attaque est sur A et Saut sur B : ✕ devient donc A, et ○ devient B.
+   ◯ et ✗ (autres caractères) ne sont pas des boutons : le jeu de Luxord, les listes. Jamais traduits. */
+const SWITCH = { "△": "Ⓧ", "✕": "Ⓐ", "○": "Ⓑ", "▢": "Ⓨ", L1: "L", R1: "R", L2: "ZL", R2: "ZR" };
+let manette = lire("kh-manette") || "switch";
+const touches = s => GUIDE?.manette && manette === "switch" && s ? s.replace(/[△✕○▢]|\b[LR][12]\b/g, b => SWITCH[b]) : s;
+
 /* ---------- Petits composants HTML -------------------------------------------- */
 /* Tout le texte vient des data.js ; la recherche n'est jamais réinjectée dans la page. */
 const tick = (id, title, desc = "", extra = "") =>
@@ -47,7 +56,7 @@ function render(top) {
   if (!VIEWS[S.tab]) S.tab = "home";
   const m = JEU.monde();
   $("world").innerHTML = glyph(m); document.body.dataset.tab = S.tab; document.body.style.setProperty("--w", tint(m));   // l'ambiance suit le monde en cours
-  $("app").innerHTML = VIEWS[S.tab]();
+  $("app").innerHTML = touches(VIEWS[S.tab]());
   /* À l'accueil d'un guide, le titre est le nom du jeu : le toucher mène à tous les jeux */
   $("title").innerHTML = S.tab === "home" ? `<a href="./" aria-label="${GUIDE.court}. Changer de jeu">${GUIDE.court}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9.500l6 6 6-6"/></svg></a>` : TITLES[S.tab];
   document.querySelectorAll("nav button").forEach(b => b.dataset.tab === S.tab ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current"));
@@ -92,7 +101,7 @@ function refresh() {
   const thumbs = new Map(all(".thumb[data-view]").map(t => [photo(t), t])), strips = all(".chips").map(c => c.scrollLeft);
   const near = all("[data-tick]").filter(t => t.checkVisibility() && t.getBoundingClientRect().top > 60).map(t => [t.dataset.tick, t.getBoundingClientRect().top]);
   render();
-  if (q) { $("q").value = q; $("res").innerHTML = results(q); tidy(); }
+  if (q) { $("q").value = q; $("res").innerHTML = touches(results(q)); tidy(); }
   if (typing) $("q")?.focus({ preventScroll: true });
   all(".thumb[data-view]").forEach(t => { const old = thumbs.get(photo(t)); if (old) t.replaceWith(old); });
   all("details").forEach(d => { const k = key(d); if (open.has(k)) d.open = true; else if (shut.has(k)) d.open = false; });
@@ -134,7 +143,7 @@ if (GUIDE) {
   $("app").addEventListener("click", onClick);
   $("app").addEventListener("keydown", e => { if ((e.key === "Enter" || e.key === " ") && e.target.closest("g[role=button]")) { e.preventDefault(); onClick(e); } });
   $("filters").addEventListener("click", onClick);
-  $("app").addEventListener("input", e => { if (e.target.id === "q") { $("res").innerHTML = results(e.target.value); tidy(); } });
+  $("app").addEventListener("input", e => { if (e.target.id === "q") { $("res").innerHTML = touches(results(e.target.value)); tidy(); } });
   $("app").addEventListener("change", e => JEU.change(e.target));
   document.querySelector("nav").addEventListener("click", e => { const b = e.target.closest("button"); if (b) { $("toast").hidden = true; S.tab = b.dataset.tab; save(); render(true); } });
   $("eye").onclick = () => { S.hide = !S.hide; save(); render(); toast(S.hide ? "Éléments cochés masqués." : "Éléments cochés affichés."); };
@@ -170,8 +179,8 @@ let V = null;                                                               // {
 function openView(l, n) { V = { l, n }; drawView(); show($("view")); }
 function drawView() {
   const { l, n } = V, v = l[n];
-  $("vimg").src = v.src; $("vimg").alt = v.alt; $("vcap").innerHTML = v.txt;
-  $("vloc").hidden = !v.note; $("vloc").textContent = v.note || "";
+  $("vimg").src = v.src; $("vimg").alt = touches(v.alt); $("vcap").innerHTML = touches(v.txt);
+  $("vloc").hidden = !v.note; $("vloc").textContent = touches(v.note) || "";
   $("vprev").hidden = $("vnext").hidden = l.length < 2;
   $("vprev").disabled = n === 0; $("vnext").disabled = n === l.length - 1;
 }
@@ -200,7 +209,7 @@ function drawTour() {
       ${left ? `<button class="btn main" data-w="${w}">${only ? "Prendre le reste" : "Revoir ce que j'ai passé"}</button>` : ""}${other.slice(0, 5).map(o => `<button class="btn" data-w="${o[0]}">${JEU.nom(o[0])} (${o[1]})</button>`).join("")}<button class="btn" data-close>Fermer</button></div>`;
     return;
   }
-  $("tbody").innerHTML = JEU.fiche(i);
+  $("tbody").innerHTML = touches(JEU.fiche(i));
   $("tdone").textContent = done(i.id) ? "Déjà coché, décocher" : JEU.verbe(i);
   const nx = list[n + 1] && JEU.vuesDe(list[n + 1])[0]; if (nx) { const p = new Image(); p.referrerPolicy = "no-referrer"; p.src = nx.src; }   // la capture suivante arrive sans attente
 }
@@ -287,6 +296,10 @@ $("share").onclick = async () => {
 
 /* ---------- Réglages : sauvegarde ------------------------------------------------------- */
 $("gear").onclick = () => show($("set"));
+/* Choix de la manette : commun à tous les jeux qui le proposent, gardé hors de la progression */
+const drawPad = () => document.querySelectorAll("[data-pad]").forEach(b => b.setAttribute("aria-pressed", b.dataset.pad === manette));
+document.querySelectorAll("[data-pad]").forEach(b => { b.onclick = () => { manette = b.dataset.pad; ecrire("kh-manette", manette); drawPad(); render(); }; });
+$("pad").hidden = !GUIDE?.manette; drawPad();
 $("exp").onclick = async () => {
   const txt = JSON.stringify(JEU.exporter());
   $("imp").value = txt;
