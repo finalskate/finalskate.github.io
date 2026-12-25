@@ -102,7 +102,7 @@ function trophy(t) {
 /* ---------- Captures ------------------------------------------------------------------ */
 const src = k => { const [f, side] = CAP[k]; return `https://www.gamerguides.com/assets/media/17/68/${f}.jpg${side && "#" + side}`; };
 const legend = k => CAP[k][2];
-const PCAP = { "p-dr3": ["piecedr2"], "p-dr6": ["piecedr1"], "p-dr7": ["vent"], "p-ag10": ["chute"], "p-ag11": ["chute"], "p-li5": ["sautlion"], "f-sou3": ["mille1"] };
+const PCAP = { "p-dr3": ["piecedr2"], "p-dr6": ["piecedr1"], "p-dr7": ["vent"], "p-ag10": ["chute"], "p-ag11": ["chute"], "p-li10": ["sautlion"], "f-sou3": ["mille1"] };
 const capOf = i => i.cap || PCAP[i.id] || [];
 const img = (k, lazy = true) => `<img src="${src(k)}" alt="${legend(k)}" ${lazy ? 'loading="lazy"' : ""} decoding="async" referrerpolicy="no-referrer">`;
 const shots = (l, title) => l?.length ? `<div class="shots">${l.map((k, n) => `<figure><button class="thumb" data-view="${l.join()}" data-n="${n}" data-title="${title}" aria-label="Agrandir : ${legend(k)}">${img(k)}</button><figcaption>${legend(k)}</figcaption></figure>`).join("")}</div>` : "";
@@ -167,10 +167,10 @@ const VIEWS = {
     h += mobility();
 
     const left = ROUTE.map(x => [x, todo(x)]).filter(x => x[1].length);
-    if (left.length) h += `<details class="card" ${st === LAST ? "open" : ""}><summary><span class="g"><b>Complétion, monde par monde</b><small>${left.reduce((a, x) => a + x[1].length, 0)} choses à prendre dès maintenant</small></span></summary>
+    if (left.length) h += `<details class="card" ${st === LAST ? "open" : ""}><summary><span class="g"><b>Complétion, monde par monde</b><small>À prendre dès maintenant : ${left.reduce((a, x) => a + x[1].length, 0)}</small></span></summary>
       ${st < 26 ? `<p class="in dim">Prends ce qui est sur ta route. Un grand tour des mondes sera bien plus rapide avec Double saut et Vol plané.</p>` : ""}<div class="list">${left.map(([x, l2]) => {
         const c = {}; l2.forEach(i => c[i.k] = (c[i.k] || 0) + 1);
-        return `<button class="world" data-tour="${x}">${glyph(x)}<span><b>${WORLDS[x].n}</b><small>${Object.entries(c).map(([k, v]) => `${v} ${KINDS[k][v > 1 ? 1 : 0].toLowerCase()}`).join(", ")}</small></span><strong>${l2.length}</strong></button>`; }).join("")}</div></details>`;
+        return `<button class="world" data-tour="${x}">${glyph(x)}<span><b>${WORLDS[x].n}</b><small>${Object.entries(c).map(([k, v]) => `${v} ${KINDS[k][v > 1 ? 1 : 0].replace(/^./, c => c.toLowerCase())}`).join(", ")}</small></span><strong>${l2.length}</strong></button>`; }).join("")}</div></details>`;
 
     const stat = (label, list, go) => { const ok = count(list); return `<button class="stat${ok === list.length ? " full" : ""}" data-goto="${go}"><b>${ok}<small>/${list.length}</small></b><span>${label}</span></button>`; }, k = x => FINDS.filter(i => i.k === x);
     h += `<div class="sec"><h2>Collection</h2></div><div class="stats">${stat("Puzzles", k("puz"), "find:puz")}${stat("Keyblades", k("key"), "gear:key")}${stat("Fusions", k("fus"), "gear:fus")}${stat("Magies", k("mag"), "gear:mag")}${stat("Invocations", k("inv"), "find:inv")}${stat("Pages", k("page"), "find:page")}
