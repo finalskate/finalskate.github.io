@@ -141,7 +141,7 @@ const CAP = {
   foss2: ["93096-1422489600-right-86ad51d7", "", "« Antivol » le stoppe net et te rend des pièces."],
   hades1: ["93088-1422489600-left-500fa517", "", "Hadès rouge est invincible. Renvoie-lui les sphères d'Hercule."],
   hades2: ["93088-1422489600-right-a10c67a4", "", "Hadès bleu : frappe, il est enfin vulnérable."],
-  jafar1: ["93101-1422489600", "g", "La tête de Jafar : la cible qui compte."],
+  jafar1: ["93101-1422489600", "g", "Vide d'abord la jauge du ventre, puis vise la tête : c'est elle qui fait baisser sa vie."],
   jafar2: ["93101-1422489600", "d", "« Toupie » le renverse et te laisse frapper librement."],
   exp1: ["93102-1422489600", "g", "L'Expérience : une coopération lui enlève beaucoup de vie."],
   exp2: ["93102-1422489600", "d", "« Projeter » lance le torse sur les autres morceaux."],
