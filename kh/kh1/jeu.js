@@ -1,12 +1,9 @@
 /* ============================================================================
-   app.js — affichage, filtres, tournées, sauvegarde et mode hors ligne
-   Principe : un objet `S` (l'état), render() redessine l'onglet courant, et une
-   seule écoute de clic (data-…) pour tout le contenu.
+   kh1/jeu.js — règles propres à Kingdom Hearts Final Mix
+   Étapes, liens entre éléments, vitrail de l'accueil, onglets. Le reste (coches,
+   tournées, gestes, sauvegarde) est dans moteur.js, partagé avec les autres guides.
    ========================================================================== */
 "use strict";
-const $ = id => document.getElementById(id);
-const KEY = "kh15-guide-v2";
-
 /* ---------- Éléments suivis -------------------------------------------------- */
 SYNTH.forEach((l, i) => l.items.forEach((r, j) => r.push(`y${i}${j}`)));   // r = [nom, recette, id]
 const signed = n => (n > 0 ? "+" : n < 0 ? "−" : "") + Math.abs(n);
@@ -53,7 +50,6 @@ const isTrio = id => id?.[0] === "t";
 /* ---------- État sauvegardé --------------------------------------------------- */
 const DEFAULTS = { v: 7, done: {}, stage: 0, future: false, tab: "home", kind: "all", world: "all", now: true, hide: true, bossKind: "story", gearKind: "key", synthKind: "recipes" };
 let S = { ...DEFAULTS };
-const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { toast("Sauvegarde impossible sur ce navigateur."); } };
 const done = id => BASE.has(id) || !!S.done[id];
 /* Coche (ou décoche) un élément et tout ce qui arrive avec lui */
 function setDone(id, v, seen = new Set()) {
@@ -76,8 +72,6 @@ function load(o) {
   list.forEach(i => old ? setDone(i, true) : (S.done[i] = 1));            // ajoute ce que les anciennes versions ne liaient pas
   if ((o.v || 0) < 7) list.forEach(i => (IMPLY[i] || []).forEach(x => { if (!done(x)) setDone(x, true); }));   // rattrape les coupes gagnées en solo, etc.
 }
-try { const o = JSON.parse(localStorage.getItem(KEY) || "null"); if (o) load(o); } catch { /* stockage illisible : on repart de zéro */ }
-
 const count = list => list.filter(i => done(i.id)).length;
 /* Accessible à l'étape choisie ? Les Trio jaunes demandent en plus la Coupe Hercule. */
 const reachable = i => i.st <= S.stage && (!i.y || done("c3"));
@@ -159,15 +153,8 @@ function rose() {
 }
 
 /* ---------- Petits composants HTML -------------------------------------------- */
-/* Tout le texte vient de data.js ; la recherche n'est jamais réinjectée dans la page. */
-const tick = (id, title, desc = "", extra = "") =>
-  `<button class="tick" role="checkbox" aria-checked="${done(id)}" data-tick="${id}"><span class="box">✓</span><span>${extra}<b>${title}</b>${desc ? `<span class="d">${desc}</span>` : ""}</span></button>`;
-const chips = (key, opts, cls = "") => `<div class="chips ${cls}">` + opts.map(([v, l]) =>
-  `<button class="chip" data-set="${key}" data-val="${v}" aria-pressed="${S[key] === v}">${l}</button>`).join("") + `</div>`;
-const toggle = (key, label) => `<button class="chip soft" data-flip="${key}" aria-pressed="${S[key]}">${label}</button>`;
 const where = () => `<label class="where"><span>Où en es-tu ?</span><select data-stage>` +
   STAGES.map((s, i) => `<option value="${i}" ${i === S.stage ? "selected" : ""}>${s}</option>`).join("") + `</select></label>`;
-const ext = (url, label) => `<a class="go" href="${url}" target="_blank" rel="noopener noreferrer">${label}</a>`;
 const COLORS = { bleu: "bleue", rouge: "rouge", vert: "verte", jaune: "jaune", blanc: "blanche" };
 /* Étiquette : type, puis ce qui vient avec. Tout ce qui dépend d'une Trio porte sa pastille. */
 const dot = c => `<i class="dot" style="background:var(--${c})"></i>`;
@@ -297,8 +284,7 @@ const VIEWS = {
   }
 };
 
-/* Recherche sans accents ni majuscules, sur tout le guide ; sinon filtres habituels */
-const norm = s => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/œ/g, "oe").replace(/’/g, "'");
+/* Recherche sur tout le guide ; sans mot saisi, filtres habituels */
 const INDEX = [...FINDS.filter(i => !i.base), ...BOSS.map(b => ({ ...b, k: "boss", t: b.n, d: b.r }))].map(i => [norm([i.t, i.w, i.d, i.at || "", i.s && !Array.isArray(i.s) ? i.s : "", KINDS[i.k] || "boss", i.c ? COLORS[i.c] : ""].join(" ")), i]);
 function results(q) {
   const words = norm(q).split(/\s+/).filter(Boolean);
@@ -342,61 +328,8 @@ function synth() {
     + SYNTH.map(l => `<div class="sec"><h2>${l.l}</h2><small>${l.c}</small></div><div class="card list">${l.items.map(r => tick(r[2], r[0], r[1].replace(/ (?=\d|\()/g, "\u00a0"))).join("")}</div>`).join("");
 }
 
-const TITLES = { home: "Maintenant", story: "Histoire", find: "Trouver", boss: "Boss", gear: "Équipement" };
-function render(top) {
-  clearTimeout(later);
-  if (!VIEWS[S.tab]) S.tab = "home";
-  $("world").innerHTML = glyph(STAGES[S.stage]); document.body.dataset.tab = S.tab; document.body.style.setProperty("--w", tint(STAGES[S.stage]));   // l'ambiance suit le monde en cours
-  $("app").innerHTML = VIEWS[S.tab](); $("title").textContent = TITLES[S.tab];
-  document.querySelectorAll("nav button").forEach(b => b.dataset.tab === S.tab ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current"));
-  document.querySelectorAll(".chips .chip[data-set][aria-pressed=true]").forEach(c => { c.parentNode.scrollLeft = c.offsetLeft - 60; });
-  tidy(); progress();
-  if (top) { scrollTo(0, 0); bars(true); }
-}
-/* Cochés masqués : le CSS cache les lignes, ici on cache les titres de listes devenues vides */
-function tidy() {
-  document.body.classList.toggle("hidedone", S.hide); $("eye").setAttribute("aria-pressed", !S.hide);
-  document.querySelectorAll("#app .list").forEach(l => {
-    const t = l.querySelectorAll("[data-tick]"), empty = S.hide && t.length > 0 && [...t].every(x => x.getAttribute("aria-checked") === "true" && !x.closest(".bye"));
-    l.classList.toggle("empty", empty);
-    if (l.previousElementSibling?.matches(".sec")) l.previousElementSibling.classList.toggle("empty", empty);
-  });
-}
-/* Remet toutes les cases visibles en accord avec l'état, sans redessiner : la page ne saute pas */
-function sync() {
-  document.querySelectorAll("[data-tick]").forEach(t => t.setAttribute("aria-checked", done(t.dataset.tick)));
-  document.querySelectorAll("[data-count]").forEach(c => { const s = STORY.find(x => x.id === c.dataset.count); c.textContent = `${count(s.items)}/${s.items.length}`; });
-  tidy(); progress();
-}
-/* Après une coche, l'écran entier est redessiné : conditions, compteurs, éléments débloqués.
-   On garde la position, les volets ouverts, la recherche et les images déjà chargées.
-   Jamais pendant un appui : le doigt taperait à côté. */
-let later = 0, touching = false;
-for (const [n, v] of [["pointerdown", true], ["pointerup", false], ["pointercancel", false]]) addEventListener(n, () => { touching = v; }, true);
-function settle(ms = 650) { clearTimeout(later); later = setTimeout(() => touching ? settle(200) : refresh(), ms); }
-function refresh() {
-  clearTimeout(later);
-  const key = d => (d.id || d.closest(".row")?.querySelector("[data-tick]").dataset.tick || "") + (d.querySelector("summary b") || d.querySelector("summary")).textContent.replace(/\d+/g, "");
-  const app = $("app"), q = $("q")?.value || "", typing = document.activeElement?.id === "q";
-  const open = new Set([...app.querySelectorAll("details[open]")].map(key)), thumbs = new Map([...app.querySelectorAll(".row .thumb[data-view]")].map(t => [t.dataset.view, t]));
-  const near = [...app.querySelectorAll("[data-tick]")].filter(t => t.checkVisibility() && t.getBoundingClientRect().top > 60).map(t => [t.dataset.tick, t.getBoundingClientRect().top]);
-  const strips = [...app.querySelectorAll(".chips")].map(c => c.scrollLeft);
-  render();
-  if (q) { $("q").value = q; $("res").innerHTML = results(q); tidy(); }
-  if (typing) $("q")?.focus({ preventScroll: true });
-  app.querySelectorAll(".row .thumb[data-view]").forEach(t => { const old = thumbs.get(t.dataset.view); if (old) t.replaceWith(old); });
-  app.querySelectorAll("details").forEach(d => { if (open.has(key(d))) d.open = true; });
-  app.querySelectorAll(".chips").forEach((c, i) => { c.scrollLeft = strips[i] || 0; });
-  for (const [id, top] of near) { const t = app.querySelector(`[data-tick="${id}"]`); if (t?.checkVisibility()) { scrollBy(0, t.getBoundingClientRect().top - top); break; } }   // rien ne saute sous le doigt
-}
-function progress() {
-  const p = Math.floor(ALL.filter(done).length / ALL.length * 100);
-  $("fill").style.width = p + "%"; $("pct").textContent = p + " %";
-}
 
-$("eye").onclick = () => { S.hide = !S.hide; save(); render(); toast(S.hide ? "Éléments cochés masqués." : "Éléments cochés affichés."); };
-
-/* ---------- Clics --------------------------------------------------------------- */
+/* ---------- Réponses au moteur (rôle de chacune : voir moteur.js) ------------------- */
 /* Une Serrure vient d'être scellée : un éclat de lumière, sans bloquer l'écran */
 const sealed = () => LOCKS.filter(l => done(l[1])).length;
 function seal(before) {
@@ -405,243 +338,55 @@ function seal(before) {
   d.innerHTML = `<svg viewBox="0 0 200 200" aria-hidden="true"><g class="rays">${[...Array(12)].map((_, i) => `<path d="M100 100 94 0h12z" transform="rotate(${i * 30} 100 100)"/>`).join("")}</g><path class="hole" d="M100 52a24 24 0 0 1 13 44l9 50H78l9-50a24 24 0 0 1 13-44z"/></svg><b>Serrure scellée</b><span>${n} sur ${LOCKS.length}</span>`;
   (stack.at(-1) || document.body).append(d); navigator.vibrate?.([20, 60, 40]); setTimeout(() => d.remove(), 2300);
 }
-/* Applique un changement groupé avec « Annuler » */
-function bulk(msg, fn) {
-  const before = { ...S.done }; fn(); save(); render();
-  toast(msg, "Annuler", () => { S.done = before; save(); render(); });
-}
-function onClick(e) {
-  const el = e.target.closest("[data-rose],[data-tick],[data-set],[data-flip],[data-all],[data-view],[data-catch],[data-step],[data-boss],[data-go],[data-goto],[data-tour],[data-open],[data-reset],[data-stage-next]");
-  if (!el) return;
-  const d = el.dataset;
-  if (d.rose) {
-    if (todo(d.rose).length) openTour(d.rose);
-    else toast(FINDS.some(i => i.w === d.rose && reachable(i)) ? `${d.rose} : tout est pris à cette étape.` : `${d.rose} : plus tard dans l'histoire.`);
-  } else if (d.tick) {
-    const before = { ...S.done }, on = !done(d.tick), was = sealed(), line = el.closest(".row") || el;
-    setDone(d.tick, on); save();
-    /* La ligne reste visible un instant, le temps de voir ce qu'on a coché */
-    if (on && S.hide) { line.classList.add("bye"); setTimeout(() => { line.classList.remove("bye"); tidy(); }, 600); }
-    seal(was); sync(); settle(); navigator.vibrate?.(on ? 15 : 0);
-    toast(`${el.querySelector("b").textContent} : ${on ? "coché" : "décoché"}.`, "Annuler", () => { S.done = before; save(); refresh(); });
-  } else if (d.set) { S[d.set] = d.val; save(); render(); if (el.closest("#filters")) drawFilters(); }
-  else if (d.flip) { S[d.flip] = !S[d.flip]; save(); render(); if (el.closest("#filters")) drawFilters(); }
-  else if (d.step) { const was = sealed(); bulk("Étape cochée.", () => setDone(d.step, true)); seal(was); }
-  else if ("catch" in d) bulk("Histoire et boss précédents cochés.", () => backlog().forEach(i => setDone(i.id, true)));
-  /* Coche seulement ce qui est affiché dans ce monde */
-  else if (d.all) bulk(`${d.all} : tout est coché.`, () => document.querySelectorAll(`[data-group="${d.all}"] [data-tick]`).forEach(t => setDone(t.dataset.tick, true)));
-  else if ("stageNext" in d) {
+/* Captures d'un élément, avec leur légende */
+const vues = it => (it.img || []).map((src, n, l) => ({ src, alt: it.t || it.n, txt: `${it.w} : ${it.t || it.n}${l.length > 1 ? ` (${n + 1}/${l.length})` : ""}`,
+  note: it.loc && `Repère : c'est le même endroit (${it.loc}). La flèche, elle, vise autre chose.` }));
+const JEU = {
+  cibles: "[data-rose],[data-all],[data-go]",                              // boutons propres à ce guide
+  monde: () => STAGES[S.stage], ou: () => STAGES[S.stage],
+  total: () => [ALL.filter(done).length, ALL.length],
+  compte(id) { const s = STORY.find(x => x.id === id); return `${count(s.items)}/${s.items.length}`; },
+  etat: sealed, fete: seal,
+  clic(d) {
+    if (d.rose) {
+      if (todo(d.rose).length) openTour(d.rose);
+      else toast(FINDS.some(i => i.w === d.rose && reachable(i)) ? `${d.rose} : tout est pris à cette étape.` : `${d.rose} : plus tard dans l'histoire.`);
+    /* Coche seulement ce qui est affiché dans ce monde */
+    } else if (d.all) bulk(`${d.all} : tout est coché.`, () => document.querySelectorAll(`[data-group="${d.all}"] [data-tick]`).forEach(t => setDone(t.dataset.tick, true)));
+    else if (d.go) { S.tab = d.go; save(); render(true); }
+    else return false;
+    return true;
+  },
+  aller(goto) {
+    const [t, k] = goto.split(":"); S.tab = t;
+    if (t === "find") Object.assign(S, { kind: k, world: "all", now: false }); else S[t === "gear" ? "gearKind" : "bossKind"] = k;
+  },
+  boss(id) { S.tab = "boss"; S.bossKind = BY_ID.get(id).x ? "secret" : "story"; },
+  suite() {
     S.stage++; save(); render(true);
     const n = FINDS.filter(i => i.st === S.stage && reachable(i) && gain(i)).length; if (n) toast(`${n} nouveau${n > 1 ? "x" : ""} détour${n > 1 ? "s" : ""} rentable${n > 1 ? "s" : ""}.`);
-  }
-  else if ("reset" in d) { Object.assign(S, { kind: "all", world: "all", now: true }); save(); render(); }
-  else if (d.go) { S.tab = d.go; save(); render(true); }
-  else if (d.goto) {
-    const [t, k] = d.goto.split(":"); S.tab = t;
-    if (t === "find") Object.assign(S, { kind: k, world: "all", now: false }); else S[t === "gear" ? "gearKind" : "bossKind"] = k;
-    save(); render(true);
-  } else if (d.boss) {
-    const b = BY_ID.get(d.boss); S.tab = "boss"; S.bossKind = b.x ? "secret" : "story"; save(); render(true);
-    const c = $("card-" + d.boss); if (c) { const f = c.closest(".fold"); if (f) f.open = true; c.open = true; c.scrollIntoView({ block: "start" }); }
-  } else if (d.tour) openTour(d.tour, !!d.only);
-  else if (d.open) { drawFilters(); show($(d.open)); }
-  else if (d.view) openView(BY_ID.get(d.view), Number(d.n || 0));
-}
-$("app").addEventListener("click", onClick);
-$("app").addEventListener("keydown", e => { if ((e.key === "Enter" || e.key === " ") && e.target.dataset.rose) { e.preventDefault(); onClick(e); } });
-$("filters").addEventListener("click", onClick);
-$("app").addEventListener("input", e => { if (e.target.id === "q") $("res").innerHTML = results(e.target.value); });
-$("app").addEventListener("change", e => { if (e.target.matches("[data-stage]")) { S.stage = Number(e.target.value); save(); render(); } });
-document.querySelector("nav").addEventListener("click", e => { const b = e.target.closest("button"); if (b) { $("toast").hidden = true; S.tab = b.dataset.tab; save(); render(true); } });
-
-function drawFilters() {
-  $("fbody").innerHTML = `<h3>Afficher</h3><div class="wrap">${toggle("now", "Faisable maintenant")}${toggle("hide", "Masquer les cochés")}</div>
-    <h3>Type</h3>${chips("kind", [["all", "Tout"], ...Object.entries(PLURAL)], "wrap")}<h3>Monde</h3>${chips("world", [["all", "Tous"], ...WORLDS.map(w => [w, w])], "wrap")}`;
-}
-
-/* Capture introuvable (hors ligne ou retirée du site) : message clair à la place.
-   L'événement « error » ne remonte pas, d'où l'écoute en phase de capture. */
-document.addEventListener("error", e => {
-  if (e.target.tagName !== "IMG") return;
-  const b = e.target.parentNode;
-  if (b.matches(".thumb")) { b.classList.add("ko"); e.target.remove(); }
-  else if (b.matches(".slide")) { b.classList.add("ko"); b.textContent = "Capture indisponible. Hors ligne ? Télécharge-les depuis les réglages."; }
-}, true);
-
-/* ---------- Fenêtres : le bouton Retour ferme toujours celle du dessus ----------- */
-const stack = [];
-function show(d) { d.showModal(); stack.push(d); history.pushState({ d: stack.length }, ""); }
-const hide = () => { if (stack.length) history.back(); };
-addEventListener("popstate", () => { const d = stack.pop(); if (d) { document.body.append($("toast")); d.close(); if (d === $("tour")) endTour(); } });
-document.querySelectorAll("dialog").forEach(d => {
-  d.addEventListener("cancel", e => { e.preventDefault(); hide(); });       // touche Échap
-  d.addEventListener("click", e => { if (e.target === d && d.id !== "view" && d.id !== "tour" || e.target.closest("[data-close]")) hide(); });
-});
-if (history.state?.d) history.replaceState(null, "");                       // page rechargée avec une fenêtre ouverte
-
-/* ---------- Visionneuse ------------------------------------------------------------ */
-let V = null;
-function openView(it, n) { V = { it, n }; drawView(); show($("view")); }
-function drawView() {
-  const { it, n } = V, many = it.img.length > 1;
-  $("vimg").src = it.img[n]; $("vimg").alt = it.t || it.n;
-  $("vcap").textContent = `${it.w} : ${it.t || it.n}${many ? ` (${n + 1}/${it.img.length})` : ""}`;
-  $("vloc").hidden = !it.loc; $("vloc").textContent = it.loc ? `Repère : c'est le même endroit (${it.loc}). La flèche, elle, vise autre chose.` : "";
-  $("vprev").hidden = $("vnext").hidden = !many;
-  $("vprev").disabled = n === 0; $("vnext").disabled = n === it.img.length - 1;
-}
-$("vprev").onclick = () => { V.n--; drawView(); };
-$("vnext").onclick = () => { V.n++; drawView(); };
-
-/* ---------- Tournée : une fiche à la fois, écran allumé ------------------------------ */
-let R = null, lock = null;
-async function awake() { try { lock = await navigator.wakeLock?.request("screen"); } catch { /* refusé ou batterie faible : sans gravité */ } }
-document.addEventListener("visibilitychange", () => { if (R && document.visibilityState === "visible") awake(); });   // Android le coupe quand on change d'appli
-function openTour(w, only) {
+  },
+  change(el) { if (el.matches("[data-stage]")) { S.stage = Number(el.value); save(); render(); } },
+  types: () => [["all", "Tout"], ...Object.entries(PLURAL)], mondes: () => WORLDS, nom: w => w,
+  vues: d => vues(BY_ID.get(d.view)), vuesDe: vues,
   /* `only` : seulement les détours rentables, le reste est proposé à la fin */
-  R = { w, list: only ? todo(w).filter(i => gain(i) && !blocked(i)) : todo(w), n: 0, only }; awake(); drawTour();
-  if (!$("tour").open) show($("tour"));
-}
-function endTour() { R = null; lock?.release().catch(() => {}); lock = null; render(); bars(true); }
-function drawTour() {
-  const { w, list, n } = R, i = list[n];
-  $("tname").innerHTML = glyph(w) + w; $("tour").style.setProperty("--w", tint(w)); $("tnum").textContent = i ? `${n + 1}/${list.length}` : "";
-  $("tfill").style.width = (list.length ? n / list.length * 100 : 100) + "%";
-  $("tprev").disabled = n === 0; $("tskip").hidden = $("tdone").hidden = !i;
-  if (!i) {
-    const left = todo(w).length, other = WORLDS.filter(x => x !== w).map(x => [x, todo(x).length]).filter(x => x[1]);
-    $("tbody").innerHTML = `<div class="end"><h2>${R.only ? "L'essentiel est fait" : left ? "Tour terminé" : w + " : tout est pris"}</h2><p class="dim">${left ? `Il reste ${left} trouvaille${left > 1 ? "s" : ""} ici${R.only ? ", pour la complétion. Tant que tu y es ?" : ", passées pour l'instant."}` : "À cette étape de l'histoire."}</p>
-      ${left ? `<button class="btn main" data-w="${w}">${R.only ? "Prendre le reste" : "Revoir ce que j'ai passé"}</button>` : ""}${other.slice(0, 3).map(o => `<button class="btn" data-w="${o[0]}">${o[0]} (${o[1]})</button>`).join("")}<button class="btn" data-close>Fermer</button></div>`;
-    return;
-  }
-  const ok = done(i.id), guide = (i.url || !i.img || i.loc) && guideOf(i);
-  $("tbody").innerHTML = (i.img ? `<div class="slides">${i.img.map((s, x) => `<div class="slide" data-n="${x}">${img(s, `${i.t}, étape ${x + 1}`)}${i.loc ? "<em>Même lieu</em>" : i.duel ? "<em>Le boss</em>" : i.img.length > 1 ? `<em>${i.img[0].includes("#") ? "Vue" : "Étape"} ${x + 1}/${i.img.length}</em>` : ""}</div>`).join("")}</div>` : "")
-    + `<div class="txt">${kindOf(i)}<h2>${i.t}</h2>${i.s ? `<p><i>${i.s}</i></p>` : ""}${gain(i) ? `<p class="why">${why(i)}</p>` : ""}<p>${i.d}</p>${i.at ? `<p class="at"><i>Y aller :</i> ${i.at}</p>` : ""}${MORE[i.id] ? `<ul class="steps">${MORE[i.id].map(x => `<li>${x}</li>`).join("")}</ul>` : ""}${guide ? ext(guide, "Soluce illustrée ↗") : ""}</div>`;
-  $("tbody").scrollTop = 0;
-  $("tdone").textContent = ok ? "Déjà coché, décocher" : i.k === "cup" && i.id !== "c4" ? "Gagnée ✓" : i.k === "game" ? "Réussi ✓" : i.k === "rap" ? "Obtenu ✓" : "Trouvé ✓";
-  const nx = list[n + 1]?.img?.[0]; if (nx) { const p = new Image(); p.referrerPolicy = "no-referrer"; p.src = nx; }   // la capture suivante arrive sans attente
-}
-$("tbody").addEventListener("click", e => {
-  const b = e.target.closest("[data-w]"), s = e.target.closest(".slide:not(.ko)");
-  if (b) openTour(b.dataset.w); else if (s) openView(R.list[R.n], Number(s.dataset.n));
-});
-$("tprev").onclick = () => { R.n--; drawTour(); };
-$("tskip").onclick = () => { R.n++; drawTour(); };
-$("tdone").onclick = () => {
-  const n = R.n, list = R.list, { id, t } = list[n], was = done(id), before = { ...S.done }, locks = sealed();
-  setDone(id, !was); save(); seal(locks);
-  if (!was) {
-    /* La suite du tour tient compte de cette victoire : on retire ce qui vient d'être coché avec, on ajoute ce qui s'ouvre */
-    const seen = list.slice(0, n + 1), next = list.slice(n + 1).filter(i => !done(i.id));
-    const fresh = todo(R.w).filter(i => !list.includes(i) && !blocked(i) && (!R.only || gain(i)));
-    R.list = [...seen, ...fresh, ...next]; R.n++; navigator.vibrate?.(20);
-  }
-  drawTour();
-  toast(`${t} : ${was ? "décoché" : "coché"}.`, "Annuler", () => { S.done = before; save(); if (R) { R.n = n; R.list = list; drawTour(); } else refresh(); });
-};
-
-/* ---------- Glissé gauche / droite -------------------------------------------------------- */
-/* go(±1) si le geste est net : assez long, bien horizontal, rapide, et pas parti du bord
-   (réservé au Retour d'Android) ni d'une zone qui défile elle-même de côté. */
-function swipe(el, go, skip) {
-  let p = null;
-  el.addEventListener("touchstart", e => {
-    const t = e.touches[0];
-    p = e.touches.length > 1 || t.clientX < 28 || t.clientX > innerWidth - 28 || e.target.closest(skip) ? null : { x: t.clientX, y: t.clientY, at: Date.now() };
-  }, { passive: true });
-  el.addEventListener("touchmove", e => { if (e.touches.length > 1) p = null; }, { passive: true });
-  el.addEventListener("touchend", e => {
-    if (!p) return;
-    const t = e.changedTouches[0], x = t.clientX - p.x, y = t.clientY - p.y, ms = Date.now() - p.at; p = null;
-    if (Math.abs(x) > 60 && Math.abs(x) > 2 * Math.abs(y) && ms < 700) go(x < 0 ? 1 : -1);
-  }, { passive: true });
-  el.addEventListener("touchcancel", () => { p = null; });
-}
-const slide = (el, way) => { if (!matchMedia("(prefers-reduced-motion: reduce)").matches) el.animate([{ transform: `translateX(${way * 36}px)`, opacity: .3 }, { transform: "none", opacity: 1 }], { duration: 170, easing: "ease-out" }); };
-const TABS = [...document.querySelectorAll("nav button")].map(b => b.dataset.tab);
-swipe($("app"), way => {
-  const t = TABS[TABS.indexOf(S.tab) + way]; if (!t) return;                 // pas de boucle aux extrémités
-  $("toast").hidden = true; S.tab = t; save(); render(true); slide($("app"), way);
-}, ".chips, input, select, textarea");
-/* En tournée : fiche suivante ou précédente, sans rien cocher */
-swipe($("tbody"), way => { if (!R || R.n + way < 0 || R.n + way > R.list.length) return; R.n += way; drawTour(); slide($("tbody"), way); }, ".slides:has(.slide + .slide)");
-swipe($("view"), way => { if (V && V.it.img[V.n + way]) { V.n += way; drawView(); slide($("vimg"), way); } }, "button");
-
-/* ---------- Message temporaire ------------------------------------------------------- */
-let timer;
-function toast(msg, action, fn) {
-  const t = $("toast"); (stack.at(-1) || document.body).append(t);          // au-dessus de la fenêtre ouverte, s'il y en a une
-  t.textContent = msg;
-  if (action) { const b = document.createElement("button"); b.textContent = action; b.onclick = () => { t.hidden = true; fn(); }; t.append(b); }
-  t.hidden = false; clearTimeout(timer); timer = setTimeout(() => { t.hidden = true; }, action ? 8000 : 3000);
-}
-
-/* ---------- Barres : cachées en descendant, de retour dès qu'on remonte --------------- */
-let lastY = 0;
-const bars = on => document.body.classList.toggle("bare", !on);
-addEventListener("scroll", () => {
-  const y = Math.max(0, scrollY), end = innerHeight + y >= document.documentElement.scrollHeight - 40;
-  if (y < 60 || end) bars(true); else if (Math.abs(y - lastY) > 8) bars(y < lastY);
-  if (Math.abs(y - lastY) > 8 || y < 60) lastY = y;
-}, { passive: true });
-document.addEventListener("focusin", e => { if (e.target.closest("header,nav")) bars(true); });
-
-/* En plein écran, Android cache l'heure : on la remet dans l'en-tête */
-const full = matchMedia("(display-mode: fullscreen)");
-const clock = () => { document.documentElement.classList.toggle("full", full.matches); $("clock").hidden = !full.matches; $("clock").textContent = new Date().toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }); };
-clock(); setInterval(clock, 15000); full.addEventListener("change", clock);
-
-/* ---------- Installation et partage ----------------------------------------------------- */
-let ask = null;
-addEventListener("beforeinstallprompt", e => { e.preventDefault(); ask = e; $("install").hidden = false; });
-addEventListener("appinstalled", () => { ask = null; $("install").hidden = true; });
-$("install").onclick = async () => { if (ask) { ask.prompt(); await ask.userChoice; ask = null; $("install").hidden = true; } };
-if (full.matches || matchMedia("(display-mode: standalone)").matches || navigator.standalone) $("howto").hidden = true;
-$("share").onclick = async () => {
-  const url = location.origin + location.pathname;
-  try { if (navigator.share) await navigator.share({ title: document.title, url }); else { await navigator.clipboard.writeText(url); $("share").textContent = "Lien copié"; } } catch { /* partage annulé */ }
-};
-
-/* ---------- Réglages : sauvegarde --------------------------------------------------------- */
-$("gear").onclick = () => show($("set"));
-$("exp").onclick = async () => {
-  const txt = JSON.stringify({ kh15: 7, done: Object.keys(S.done), stage: S.stage });
-  $("imp").value = txt;
-  try { await navigator.clipboard.writeText(txt); $("exp").textContent = "Copié"; } catch { $("imp").select(); $("exp").textContent = "Copie le texte ci-dessous"; }
-  setTimeout(() => { $("exp").textContent = "Copier ma progression"; }, 2500);
-};
-$("doimp").onclick = () => {
-  try {
-    const o = JSON.parse($("imp").value);
+  liste: (w, only) => only ? todo(w).filter(i => gain(i) && !blocked(i)) : todo(w),
+  neuf: i => !blocked(i),
+  fiche(i) {
+    const guide = (i.url || !i.img || i.loc) && guideOf(i);
+    return (i.img ? `<div class="slides">${i.img.map((s, x) => `<div class="slide" data-n="${x}">${img(s, `${i.t}, étape ${x + 1}`)}${i.loc ? "<em>Même lieu</em>" : i.duel ? "<em>Le boss</em>" : i.img.length > 1 ? `<em>${i.img[0].includes("#") ? "Vue" : "Étape"} ${x + 1}/${i.img.length}</em>` : ""}</div>`).join("")}</div>` : "")
+      + `<div class="txt">${kindOf(i)}<h2>${i.t}</h2>${i.s ? `<p><i>${i.s}</i></p>` : ""}${gain(i) ? `<p class="why">${why(i)}</p>` : ""}<p>${i.d}</p>${i.at ? `<p class="at"><i>Y aller :</i> ${i.at}</p>` : ""}${MORE[i.id] ? `<ul class="steps">${MORE[i.id].map(x => `<li>${x}</li>`).join("")}</ul>` : ""}${guide ? ext(guide, "Soluce illustrée ↗") : ""}</div>`;
+  },
+  verbe: i => i.k === "cup" && i.id !== "c4" ? "Gagnée ✓" : i.k === "game" ? "Réussi ✓" : i.k === "rap" ? "Obtenu ✓" : "Trouvé ✓",
+  fin: (w, left, only) => [only ? "L'essentiel est fait" : left ? "Tour terminé" : w + " : tout est pris",
+    left ? `Il reste ${left} trouvaille${left > 1 ? "s" : ""} ici${only ? ", pour la complétion. Tant que tu y es ?" : ", passées pour l'instant."}` : "À cette étape de l'histoire."],
+  captures: () => [...FINDS, ...BOSS].flatMap(i => i.img || []),
+  exporter: () => ({ kh15: 7, done: Object.keys(S.done), stage: S.stage }),
+  importer(o) {
     if (![2, 3, 4, 5, 6, 7].includes(o.kh15) || !Array.isArray(o.done)) throw 0;     // refuse tout autre format
-    load({ v: o.kh15 === 2 ? 0 : o.kh15, stage: o.stage, jaune: o.jaune, done: Object.fromEntries(o.done.map(i => [i, 1])) });
-    save(); render(); hide(); toast("Progression importée.");
-  } catch { $("doimp").textContent = "Texte non reconnu"; setTimeout(() => { $("doimp").textContent = "Importer"; }, 2500); }
-};
-$("rst").onclick = () => { hide(); bulk("Progression effacée.", () => { S.done = {}; }); };
-
-/* ---------- Hors ligne ------------------------------------------------------------------------ */
-if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
-/* Charge chaque capture une par une ; le service worker les met en cache au passage.
-   Volontairement séquentiel, pour ménager le site qui les héberge. */
-$("dl").onclick = async () => {
-  const b = $("dl");
-  if (!navigator.serviceWorker?.controller) { b.textContent = "Recharge la page puis réessaie"; return; }
-  b.disabled = true;
-  navigator.storage?.persist?.();                              // évite l'effacement automatique
-  const urls = [...new Set([...FINDS, ...BOSS].flatMap(i => i.img || []).map(u => u.split("#")[0]))];
-  let ko = 0;
-  for (let n = 0; n < urls.length; n++) {
-    b.textContent = `Téléchargement ${n + 1}/${urls.length}`;
-    const ok = await new Promise(r => { const im = new Image(); im.referrerPolicy = "no-referrer"; im.onload = () => r(true); im.onerror = () => r(false); im.src = urls[n]; });
-    const c = await caches.open("kh15-img");
-    if (!ok) { ko++; await c.delete(urls[n]); }                // ne garde pas une réponse en erreur
-    /* Une capture déjà en mémoire ne repasse pas par le service worker : on l'ajoute ici */
-    else if (!await c.match(urls[n])) {
-      try { await c.put(urls[n], await fetch(urls[n], { mode: "no-cors", referrerPolicy: "no-referrer" })); } catch { ko++; }
-    }
-  }
-  b.disabled = false; b.textContent = ko ? `${ko} non gardée(s) : réessaie, hors navigation privée` : "Toutes les captures sont prêtes";
+    load({ v: o.kh15 === 2 ? 0 : o.kh15, stage: o.stage, jaune: o.jaune, done: Object.fromEntries(o.done.map(i => [i, 1])) }); save(); render();
+  },
+  effacer() { S.done = {}; }
 };
 
-render();
+demarrer();

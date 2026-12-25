@@ -12,7 +12,7 @@
    ORGANISATION DU JEU, donc du guide
    - La PORTE dépend du palier. L'HISTOIRE dépend du monde. Comme le joueur choisit
      quel monde poser sur quel palier, les deux sont décrits séparément (FLOORS et
-     WORLDS) et app.js les assemble selon l'ordre choisi.
+     WORLDS) et jeu.js les assemble selon l'ordre choisi.
    ========================================================================== */
 
 /* ---------------------------------------------------------------------------
@@ -379,7 +379,7 @@ const HALL = {
 /* ---------------------------------------------------------------------------
    4. BOSS — pv : selon le palier (Destiny Islands) ; r = récompense ; s = conseils
    gad = carte Gadget : comment l'obtenir et son effet. Côté Sora, elle compte pour le
-   Carnet de Jiminy et le combat ne se refait pas : app.js en fait une case à cocher.
+   Carnet de Jiminy et le combat ne se refait pas : jeu.js en fait une case à cocher.
    ------------------------------------------------------------------------- */
 const GG = "https://www.gamerguides.com/kingdom-hearts-hd-15-remix/guide/kingdom-hearts-re-chain-of-memories/";
 const KHD = "https://www.khdestiny.fr/kingdom-hearts-re-chain-of-memories-hd-1-5-remix-";

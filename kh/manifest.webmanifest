@@ -1,0 +1,22 @@
+{
+  "name": "Guide Kingdom Hearts",
+  "short_name": "Guide KH",
+  "description": "Tous les guides Kingdom Hearts dans une seule application",
+  "lang": "fr",
+  "id": "./",
+  "start_url": "./?reprendre",
+  "scope": "./",
+  "display": "fullscreen",
+  "display_override": ["fullscreen", "standalone"],
+  "background_color": "#0e0f24",
+  "theme_color": "#0e0f24",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Tous les jeux", "url": "./", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] },
+    { "name": "Kingdom Hearts", "url": "./?jeu=kh1", "icons": [{ "src": "kh1/icone.png", "sizes": "192x192" }] },
+    { "name": "Chain of Memories", "url": "./?jeu=com", "icons": [{ "src": "com/icone.png", "sizes": "192x192" }] }
+  ]
+}

@@ -1,20 +1,15 @@
 /* ============================================================================
-   app.js — affichage, tournées, recherche, sauvegarde et mode hors ligne
-   Principe : un objet `S` (l'état), render() redessine l'onglet courant, et une
-   seule écoute de clic (data-…) pour tout le contenu.
+   com/jeu.js — règles propres à Re:Chain of Memories
    Particularité de ce jeu : le joueur choisit quel monde poser sur quel palier.
    Tout ce qui parle d'une porte passe donc par floorOf() et worldAt().
+   Le reste (coches, tournées, gestes, sauvegarde) est dans moteur.js, partagé.
    ========================================================================== */
 "use strict";
-const $ = id => document.getElementById(id);
-const KEY = "khcom-guide-v1", IMGCACHE = "khcom-img";
-
 /* ---------- État sauvegardé --------------------------------------------------- */
 const DEFAULTS = { v: 1, hero: "sora", done: {}, stage: { sora: 1, riku: 1 }, order: { sora: { ...ORDER.sora }, riku: { ...ORDER.riku } }, days: false,
   future: false, tab: "home", kind: "all", world: "all", now: true, hide: true, gearKind: "tour" };
 const fresh = () => structuredClone(DEFAULTS);
 let S = fresh();
-const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { toast("Sauvegarde impossible sur ce navigateur."); } };
 const H = () => S.hero;
 const LAST = { sora: 13, riku: 12 };
 const stage = () => S.stage[H()];                                          // palier en cours ; LAST + 1 = histoire terminée
@@ -89,8 +84,6 @@ function load(o) {
   if (!["sora", "riku"].includes(n.hero)) n.hero = "sora";
   S = n;
 }
-try { const o = JSON.parse(localStorage.getItem(KEY) || "null"); if (o) load(o); } catch { /* stockage illisible : on repart de zéro */ }
-
 /* ---------- Ce qui est accessible, et ce qui manque --------------------------------- */
 const count = l => l.filter(i => done(i.id)).length;
 const NEEDTXT = { days: "Il faut avoir vu les scènes de 358/2 Days et consulté ses rapports et ses personnages.", riku: "Il faut avoir fini l'histoire de Riku et sauvegardé.", marlu: "Il faut avoir battu Marluxia une fois, au palier 13.", tout: "Il faut avoir toutes les autres cartes du Carnet." };
@@ -150,11 +143,6 @@ function door(f, k, h = H()) {
 const CARDCOL = { Attaque: "R", Donald: "V", Dingo: "V", Mickey: "V", Jack: "V", Aladdin: "V", Ariel: "V", "Peter Pan": "V", "La Bête": "V", Pluto: "V", Objet: "V", Mégaéther: "V", Mégalixir: "V", Duel: "X" };
 const combo = (s, note) => `<span class="combo">${s.split("+").map(c => `<span class="kc name c${CARDCOL[c] || "B"}"><b>${c}</b></span>`).join("<i>+</i>")}</span>${note ? `<span class="d note2">${note}</span>` : ""}`;
 
-const tick = (id, title, desc = "", extra = "") =>
-  `<button class="tick" role="checkbox" aria-checked="${done(id)}" data-tick="${id}"><span class="box">✓</span><span>${extra}<b>${title}</b>${desc ? `<span class="d">${desc}</span>` : ""}</span></button>`;
-const chips = (key, opts, cls = "") => `<div class="chips ${cls}">` + opts.map(([v, l]) => `<button class="chip" data-set="${key}" data-val="${v}" aria-pressed="${S[key] === v}">${l}</button>`).join("") + `</div>`;
-const toggle = (key, label) => `<button class="chip soft" data-flip="${key}" aria-pressed="${S[key]}">${label}</button>`;
-const ext = (url, label) => `<a class="go" href="${url}" target="_blank" rel="noopener noreferrer">${label}</a>`;
 const sol = (w, h = H()) => KHD + "solution-" + SOL[h][w] + ".html";
 const cost = i => i.fl ? floorName(i.fl, i.h) : i.w ? `${WORLDS[i.w].n}, ${floorName(floorIt(i), i.h).toLowerCase()}` : "";
 
@@ -289,7 +277,6 @@ const bossCard = b => `<details class="card" id="card-${b.id}"><summary>${glyph(
   ${b.gad ? (b.h === "sora" ? gadBox(b.id) + `<p><b>Effet :</b> ${b.gad[1]}</p>` : `<p><b>Carte Gadget :</b> ${b.gad.join(" ")}</p>`) : ""}<p><b>Récompense :</b> ${b.r}.</p></div>${tick(b.id, "Vaincu")}</details>`;
 
 /* ---------- Recherche et filtres ------------------------------------------------------------------- */
-const norm = s => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/œ/g, "oe").replace(/’/g, "'");
 const INDEX = [...FINDS.map(i => ({ ...i, z: "find" })), ...BOSSES.map(b => ({ ...b, z: "boss", t: b.n, d: b.r + " " + b.s.join(" ") })), ...STEPS.map(s => ({ ...s, z: "step" }))]
   .map(i => [norm([i.t, i.d, i.s && !Array.isArray(i.s) ? i.s : "", i.combo || "", i.note || "", i.w ? WORLDS[i.w].n : "", (i.ws || []).map(w => WORLDS[w].n).join(" "), i.k && KINDS[i.k] ? KINDS[i.k][0] : ""].join(" ").replace(/<[^>]+>/g, "")), i]);
 function results(q) {
@@ -309,110 +296,6 @@ function results(q) {
   return ws.map(w => { const g = l.filter(i => !used.has(i.id) && inWorld(i, w)); g.forEach(i => used.add(i.id)); return group(WORLDS[w].n, w, g); }).join("") + group("Partout", "", l.filter(i => !used.has(i.id)));
 }
 
-const TITLES = { home: "Maintenant", story: "Histoire", find: "Trouver", boss: "Boss", gear: "Équipement" };
-function render(top) {
-  clearTimeout(later);
-  if (!VIEWS[S.tab]) S.tab = "home";
-  const w = worldAt(Math.min(stage(), LAST[H()]));
-  $("world").innerHTML = glyph(w); document.body.dataset.tab = S.tab; document.body.dataset.hero = H(); document.body.style.setProperty("--w", tint(w));   // l'ambiance suit le monde en cours
-  $("app").innerHTML = VIEWS[S.tab](); $("title").textContent = TITLES[S.tab];
-  document.querySelectorAll("nav button").forEach(b => b.dataset.tab === S.tab ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current"));
-  tidy(); progress();
-  if (top) { scrollTo(0, 0); bars(true); }
-}
-/* Cochés masqués : le CSS cache les lignes, ici on cache les titres de listes devenues vides */
-function tidy() {
-  document.body.classList.toggle("hidedone", S.hide); $("eye").setAttribute("aria-pressed", !S.hide);
-  document.querySelectorAll("#app .list").forEach(l => {
-    const t = [...l.children].map(c => c.matches("[data-tick]") ? c : c.querySelector(":scope > [data-tick]")).filter(Boolean), empty = S.hide && t.length > 0 && t.every(x => x.getAttribute("aria-checked") === "true" && !x.closest(".bye"));
-    l.classList.toggle("empty", empty);
-    if (l.previousElementSibling?.matches(".sec")) l.previousElementSibling.classList.toggle("empty", empty);
-  });
-}
-function sync() {
-  document.querySelectorAll("[data-tick]").forEach(t => t.setAttribute("aria-checked", done(t.dataset.tick)));
-  document.querySelectorAll("[data-count]").forEach(c => { const s = stepsAt(Number(c.dataset.count)); c.textContent = `${count(s)}/${s.length}`; });
-  tidy(); progress();
-}
-/* Après une coche, l'écran entier est redessiné. On garde la position, les volets ouverts, la recherche
-   et les images déjà chargées. Jamais pendant un appui : le doigt taperait à côté. */
-let later = 0, touching = false;
-for (const [n, v] of [["pointerdown", true], ["pointerup", false], ["pointercancel", false]]) addEventListener(n, () => { touching = v; }, true);
-function settle(ms = 650) { clearTimeout(later); later = setTimeout(() => touching ? settle(200) : refresh(), ms); }
-function refresh() {
-  clearTimeout(later);
-  const app = $("app"), q = $("q")?.value || "", typing = document.activeElement?.id === "q";
-  const key = d => (d.closest("[id]")?.id || "") + "|" + (d.querySelector("summary b") || d.querySelector("summary")).textContent.replace(/\d+/g, "");
-  const open = new Set([...app.querySelectorAll("details[open]")].map(key)), shut = new Set([...app.querySelectorAll("details:not([open])")].map(key));
-  const thumbs = new Map([...app.querySelectorAll(".thumb")].map(t => [t.dataset.view + t.dataset.n + t.dataset.title, t]));
-  const near = [...app.querySelectorAll("[data-tick]")].filter(t => t.checkVisibility() && t.getBoundingClientRect().top > 60).map(t => [t.dataset.tick, t.getBoundingClientRect().top]);
-  render();
-  if (q) { $("q").value = q; $("res").innerHTML = results(q); tidy(); }
-  if (typing) $("q")?.focus({ preventScroll: true });
-  app.querySelectorAll(".thumb").forEach(t => { const old = thumbs.get(t.dataset.view + t.dataset.n + t.dataset.title); if (old) t.replaceWith(old); });
-  app.querySelectorAll("details").forEach(d => { const k = key(d); if (open.has(k)) d.open = true; else if (shut.has(k)) d.open = false; });
-  for (const [id, top] of near) { const t = app.querySelector(`[data-tick="${id}"]`); if (t?.checkVisibility()) { scrollBy(0, t.getBoundingClientRect().top - top); break; } }
-}
-function progress() { const t = TRACK(H()), p = Math.floor(count(t) / t.length * 100); $("fill").style.width = p + "%"; $("pct").textContent = p + " %"; }
-$("eye").onclick = () => { S.hide = !S.hide; save(); render(); toast(S.hide ? "Éléments cochés masqués." : "Éléments cochés affichés."); };
-
-/* ---------- Clics ---------------------------------------------------------------------------------- */
-/* Un palier vient d'être terminé : sa carte se retourne, sans bloquer l'écran */
-const floorsDone = () => Array.from({ length: LAST[H()] }, (_, i) => i + 1).filter(f => stepsAt(f).every(s => done(s.id)));
-function flip(before) {
-  const f = floorsDone().find(x => !before.includes(x)); if (!f) return;
-  const w = worldAt(f), d = document.createElement("div"); d.className = "seal"; d.setAttribute("role", "status"); d.style.setProperty("--w", tint(w));
-  d.innerHTML = `<div class="flip"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${WORLDS[w].p}"/></svg></div><b>${floorName(f)} terminé</b><span>${WORLDS[w].n}</span>`;
-  (stack.at(-1) || document.body).append(d); navigator.vibrate?.([20, 60, 40]); setTimeout(() => d.remove(), 2300);
-}
-function bulk(msg, fn) { const before = structuredClone(S); fn(); save(); render(); toast(msg, "Annuler", () => { S = before; save(); render(); }); }
-function goFloor(f) {
-  S.tab = "story"; save(); render(true);
-  const c = $("fl-" + f); if (c) { const p = c.closest(".fold"); if (p) p.open = true; c.open = true; c.scrollIntoView({ block: "start" }); }
-}
-function goBoss(id) {
-  const b = BY_ID.get(id); S.tab = "boss"; if ((b.fl || floorOf(b.w)) > stage()) S.future = true; save(); render(true);
-  const c = $("card-" + id); if (c) { const p = c.closest(".fold"); if (p) p.open = true; c.open = true; c.scrollIntoView({ block: "start" }); }
-}
-function onClick(e) {
-  const el = e.target.closest("[data-hero],[data-floor],[data-tick],[data-set],[data-flip],[data-view],[data-catch],[data-step],[data-boss],[data-goto],[data-tour],[data-open],[data-reset],[data-stage-next]");
-  if (!el) return;
-  const d = el.dataset;
-  if (d.hero) { S.hero = d.hero; Object.assign(S, { kind: "all", world: "all", future: false }); save(); render(true); }
-  else if (d.floor) goFloor(Number(d.floor));
-  else if (d.tick) {
-    const before = structuredClone(S), on = !done(d.tick), was = floorsDone(), line = el.closest(".row") || el;
-    setDone(d.tick, on); save();
-    if (on && S.hide) { line.classList.add("bye"); setTimeout(() => { line.classList.remove("bye"); tidy(); }, 600); }   // le temps de voir ce qu'on a coché
-    flip(was); sync(); settle(); navigator.vibrate?.(on ? 15 : 0);
-    toast(`${el.querySelector("b").textContent} : ${on ? "coché" : "décoché"}.`, "Annuler", () => { S = before; save(); refresh(); });
-  } else if (d.set) { S[d.set] = d.val; save(); render(); if (el.closest("#filters")) drawFilters(); }
-  else if (d.flip) { S[d.flip] = !S[d.flip]; save(); render(); if (el.closest("#filters")) drawFilters(); }
-  else if (d.step) { const was = floorsDone(); bulk("Étape cochée.", () => setDone(d.step, true)); flip(was); }
-  else if ("catch" in d) bulk("Histoire et boss précédents cochés.", () => backlog().forEach(i => setDone(i.id, true)));
-  else if ("stageNext" in d) { S.stage[H()]++; save(); render(true); }
-  else if ("reset" in d) { Object.assign(S, { kind: "all", world: "all", now: true }); save(); render(); }
-  else if (d.goto) { Object.assign(S, { tab: "find", kind: d.goto, world: "all", now: false }); save(); render(true); }
-  else if (d.boss) goBoss(d.boss);
-  else if (d.tour) openTour(d.tour, !!d.only);
-  else if (d.open) { d.open === "order" ? drawOrder() : drawFilters(); show($(d.open)); }
-  else if (d.view) openView(d.view.split(","), Number(d.n), d.title);
-}
-$("app").addEventListener("click", onClick);
-$("app").addEventListener("keydown", e => { if ((e.key === "Enter" || e.key === " ") && e.target.closest("g[data-floor]")) { e.preventDefault(); onClick(e); } });
-$("filters").addEventListener("click", onClick);
-$("app").addEventListener("input", e => { if (e.target.id === "q") { $("res").innerHTML = results(e.target.value); tidy(); } });
-$("app").addEventListener("change", e => {
-  if (e.target.matches("[data-stage]")) { S.stage[H()] = Number(e.target.value); save(); render(); }
-  if (e.target.matches("[data-days]")) { S.days = e.target.checked; save(); refresh(); }
-});
-document.querySelector("nav").addEventListener("click", e => { const b = e.target.closest("button"); if (b) { $("toast").hidden = true; S.tab = b.dataset.tab; save(); render(true); } });
-
-function drawFilters() {
-  const has = new Set(mine().map(i => i.k));
-  $("fbody").innerHTML = `<h3>Afficher</h3><div class="wrap">${toggle("now", "Faisable maintenant")}${toggle("hide", "Masquer les cochés")}</div>
-    <h3>Type</h3>${chips("kind", [["all", "À chercher"], ...Object.entries(KINDS).filter(([k]) => has.has(k)).map(([k, v]) => [k, v[1]])], "wrap")}<h3>Monde</h3>${chips("world", [["all", "Tous"], ...Object.values(S.order[H()]).map(w => [w, WORLDS[w].n])], "wrap")}`;
-}
 /* Ordre des mondes : choisir un monde déjà placé échange les deux paliers */
 function drawOrder() {
   const h = H();
@@ -425,174 +308,57 @@ $("obody").addEventListener("change", e => {
 });
 $("oreset").onclick = () => { S.order[H()] = { ...ORDER[H()] }; save(); drawOrder(); render(); };
 
-/* Capture introuvable (hors ligne ou retirée du site) : message clair à la place. */
-document.addEventListener("error", e => {
-  if (e.target.tagName !== "IMG") return;
-  const b = e.target.parentNode;
-  if (b.matches(".thumb")) { b.classList.add("ko"); e.target.remove(); }
-  else if (b.matches(".slide")) { b.classList.add("ko"); b.textContent = "Capture indisponible. Hors ligne ? Télécharge-les depuis les réglages."; }
-}, true);
-
-/* ---------- Fenêtres : le bouton Retour ferme toujours celle du dessus ----------- */
-const stack = [];
-function show(d) { d.showModal(); stack.push(d); history.pushState({ d: stack.length }, ""); }
-const hide = () => { if (stack.length) history.back(); };
-addEventListener("popstate", () => { const d = stack.pop(); if (d) { document.body.append($("toast")); d.close(); if (d === $("tour")) endTour(); } });
-document.querySelectorAll("dialog").forEach(d => {
-  d.addEventListener("cancel", e => { e.preventDefault(); hide(); });       // touche Échap
-  d.addEventListener("click", e => { if (e.target === d && d.id !== "view" && d.id !== "tour" || e.target.closest("[data-close]")) hide(); });
-});
-if (history.state?.d) history.replaceState(null, "");                       // page rechargée avec une fenêtre ouverte
-
-/* ---------- Visionneuse : la capture en grand, avec sa légende --------------------------------------- */
-let V = null;
-function openView(l, n, t) { V = { l, n, t }; drawView(); show($("view")); }
-function drawView() {
-  const { l, n, t } = V, many = l.length > 1;
-  $("vimg").src = src(l[n]); $("vimg").alt = legend(l[n]);
-  $("vcap").innerHTML = `<b>${t}</b>${many ? ` (${n + 1}/${l.length})` : ""}<br>${legend(l[n])}`;
-  $("vprev").hidden = $("vnext").hidden = !many;
-  $("vprev").disabled = n === 0; $("vnext").disabled = n === l.length - 1;
+/* ---------- Réponses au moteur (rôle de chacune : voir moteur.js) ------------------- */
+/* Un palier vient d'être terminé : sa carte se retourne, sans bloquer l'écran */
+const floorsDone = () => Array.from({ length: LAST[H()] }, (_, i) => i + 1).filter(f => stepsAt(f).every(s => done(s.id)));
+function flip(before) {
+  const f = floorsDone().find(x => !before.includes(x)); if (!f) return;
+  const w = worldAt(f), d = document.createElement("div"); d.className = "seal"; d.setAttribute("role", "status"); d.style.setProperty("--w", tint(w));
+  d.innerHTML = `<div class="flip"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${WORLDS[w].p}"/></svg></div><b>${floorName(f)} terminé</b><span>${WORLDS[w].n}</span>`;
+  (stack.at(-1) || document.body).append(d); navigator.vibrate?.([20, 60, 40]); setTimeout(() => d.remove(), 2300);
 }
-$("vprev").onclick = () => { V.n--; drawView(); };
-$("vnext").onclick = () => { V.n++; drawView(); };
-
-/* ---------- Tournée : une fiche à la fois, écran allumé ------------------------------------------------ */
-let R = null, lock = null;
-async function awake() { try { lock = await navigator.wakeLock?.request("screen"); } catch { /* refusé ou batterie faible : sans gravité */ } }
-document.addEventListener("visibilitychange", () => { if (R && document.visibilityState === "visible") awake(); });
-function openTour(w, only) {
-  R = { w, list: only ? todo(w).filter(gain) : todo(w), n: 0, only }; awake(); drawTour();
-  if (!$("tour").open) show($("tour"));
-}
-function endTour() { R = null; lock?.release().catch(() => {}); lock = null; render(); bars(true); }
-function drawTour() {
-  const { w, list, n } = R, i = list[n];
-  $("tname").innerHTML = glyph(w) + WORLDS[w].n; $("tour").style.setProperty("--w", tint(w)); $("tnum").textContent = i ? `${n + 1}/${list.length}` : "";
-  $("tfill").style.width = (list.length ? n / list.length * 100 : 100) + "%";
-  $("tprev").disabled = n === 0; $("tskip").hidden = $("tdone").hidden = !i;
-  if (!i) {
-    const left = todo(w).length, other = Object.values(S.order[H()]).filter(x => x !== w).map(x => [x, todo(x).length]).filter(x => x[1]);
-    $("tbody").innerHTML = `<div class="end"><h2>${R.only ? "L'essentiel est fait" : left ? "Tour terminé" : "Tout est pris ici"}</h2><p class="dim">${left ? `Il reste ${left} chose${left > 1 ? "s" : ""} à trouver ici.` : "À ce stade de l'histoire."}</p>
-      ${left ? `<button class="btn main" data-w="${w}">${R.only ? "Voir le reste" : "Revoir ce que j'ai passé"}</button>` : ""}${other.map(o => `<button class="btn" data-w="${o[0]}">${WORLDS[o[0]].n} (${o[1]})</button>`).join("")}<button class="btn" data-close>Fermer</button></div>`;
-    return;
-  }
-  const c = capOf(i);
-  $("tbody").innerHTML = (c.length ? `<div class="slides">${c.map((k, x) => `<figure><div class="slide" data-n="${x}">${img(k, false)}</div><figcaption>${legend(k)}</figcaption></figure>`).join("")}</div>` : "")
-    + `<div class="txt">${kindOf(i)}<h2>${i.t}</h2>${gain(i) ? `<p class="why">${GAIN[i.id][1]}</p>` : ""}${body(i)}${i.src === "conf" ? door(floorIt(i), "r") : ""}${i.how ? `<ul class="steps">${i.how.map(x => `<li>${x}</li>`).join("")}</ul>` : ""}</div>`;
-  $("tbody").scrollTop = 0;
-  $("tdone").textContent = done(i.id) ? "Déjà coché, décocher" : i.k === "game" ? "Réussi ✓" : "Trouvé ✓";
-}
-$("tbody").addEventListener("click", e => {
-  const b = e.target.closest("[data-w]"), s = e.target.closest(".slide:not(.ko)");
-  if (b) openTour(b.dataset.w); else if (s) openView(capOf(R.list[R.n]), Number(s.dataset.n), R.list[R.n].t);
-});
-$("tprev").onclick = () => { R.n--; drawTour(); };
-$("tskip").onclick = () => { R.n++; drawTour(); };
-$("tdone").onclick = () => {
-  const n = R.n, { id, t } = R.list[n], was = done(id), before = structuredClone(S);
-  setDone(id, !was); save(); if (!was) { R.n++; navigator.vibrate?.(20); }
-  drawTour();
-  toast(`${t} : ${was ? "décoché" : "coché"}.`, "Annuler", () => { S = before; save(); if (R) { R.n = n; drawTour(); } else refresh(); });
+/* Captures avec leur légende, à partir de leurs noms dans CAP */
+const vues = (l, t) => l.map((k, n) => ({ src: src(k), alt: legend(k), txt: `<b>${t}</b>${l.length > 1 ? ` (${n + 1}/${l.length})` : ""}<br>${legend(k)}` }));
+const JEU = {
+  cibles: "[data-hero],[data-floor],[data-open=order]",                    // boutons propres à ce guide
+  monde: () => worldAt(Math.min(stage(), LAST[H()])), ou: () => `${H() === "sora" ? "Sora" : "Riku"}, ${stageName(stage()).replace(/^./, x => x.toLowerCase())}`,
+  total() { const t = TRACK(H()); return [count(t), t.length]; },
+  compte(f) { const s = stepsAt(Number(f)); return `${count(s)}/${s.length}`; },
+  etat: floorsDone, fete: flip,
+  clic(d) {
+    if (d.hero) { S.hero = d.hero; Object.assign(S, { kind: "all", world: "all", future: false }); save(); render(true); }
+    else if (d.floor) { S.tab = "story"; save(); render(true); deplie("fl-" + d.floor); }
+    else if (d.open === "order") { drawOrder(); show($("order")); }
+    else return false;
+    return true;
+  },
+  aller(k) { Object.assign(S, { tab: "find", kind: k, world: "all", now: false }); },
+  boss(id) { const b = BY_ID.get(id); S.tab = "boss"; if ((b.fl || floorOf(b.w)) > stage()) S.future = true; },
+  suite() { S.stage[H()]++; save(); render(true); },
+  change(el) {
+    if (el.matches("[data-stage]")) { S.stage[H()] = Number(el.value); save(); render(); }
+    if (el.matches("[data-days]")) { S.days = el.checked; save(); refresh(); }
+  },
+  types() { const has = new Set(mine().map(i => i.k)); return [["all", "À chercher"], ...Object.entries(KINDS).filter(([k]) => has.has(k)).map(([k, v]) => [k, v[1]])]; },
+  mondes: () => [...new Set(Object.values(S.order[H()]))], nom: w => WORLDS[w].n,
+  vues: d => vues(d.view.split(","), d.title), vuesDe: i => vues(capOf(i), i.t),
+  /* `only` : seulement les détours utiles, le reste est proposé à la fin */
+  liste: (w, only) => only ? todo(w).filter(gain) : todo(w),
+  neuf: () => true,
+  fiche(i) {
+    const c = capOf(i);
+    return (c.length ? `<div class="slides">${c.map((k, x) => `<figure><div class="slide" data-n="${x}">${img(k, false)}</div><figcaption>${legend(k)}</figcaption></figure>`).join("")}</div>` : "")
+      + `<div class="txt">${kindOf(i)}<h2>${i.t}</h2>${gain(i) ? `<p class="why">${GAIN[i.id][1]}</p>` : ""}${body(i)}${i.src === "conf" ? door(floorIt(i), "r") : ""}${i.how ? `<ul class="steps">${i.how.map(x => `<li>${x}</li>`).join("")}</ul>` : ""}</div>`;
+  },
+  verbe: i => i.k === "game" ? "Réussi ✓" : "Trouvé ✓",
+  fin: (w, left, only) => [only ? "L'essentiel est fait" : left ? "Tour terminé" : "Tout est pris ici", left ? `Il reste ${left} chose${left > 1 ? "s" : ""} à trouver ici.` : "À ce stade de l'histoire."],
+  captures: () => Object.keys(CAP).map(src),
+  exporter: () => ({ khcom: 1, done: Object.keys(S.done), stage: S.stage, order: S.order, days: S.days, hero: S.hero }),
+  importer(o) {
+    if (o.khcom !== 1 || !Array.isArray(o.done)) throw 0;                   // refuse tout autre format
+    load({ stage: o.stage, order: o.order, days: !!o.days, hero: o.hero, done: Object.fromEntries(o.done.map(i => [i, 1])) }); save(); render();
+  },
+  effacer() { S = { ...fresh(), order: S.order }; }
 };
 
-/* ---------- Glissé gauche / droite -------------------------------------------------------- */
-/* go(±1) si le geste est net : assez long, bien horizontal, rapide, et pas parti du bord
-   (réservé au Retour d'Android) ni d'une zone qui défile elle-même de côté. */
-function swipe(el, go, skip) {
-  let p = null;
-  el.addEventListener("touchstart", e => {
-    const t = e.touches[0];
-    p = e.touches.length > 1 || t.clientX < 28 || t.clientX > innerWidth - 28 || e.target.closest(skip) ? null : { x: t.clientX, y: t.clientY, at: Date.now() };
-  }, { passive: true });
-  el.addEventListener("touchmove", e => { if (e.touches.length > 1) p = null; }, { passive: true });
-  el.addEventListener("touchend", e => {
-    if (!p) return;
-    const t = e.changedTouches[0], x = t.clientX - p.x, y = t.clientY - p.y, ms = Date.now() - p.at; p = null;
-    if (Math.abs(x) > 60 && Math.abs(x) > 2 * Math.abs(y) && ms < 700) go(x < 0 ? 1 : -1);
-  }, { passive: true });
-  el.addEventListener("touchcancel", () => { p = null; });
-}
-const slide = (el, way) => { if (!matchMedia("(prefers-reduced-motion: reduce)").matches) el.animate([{ transform: `translateX(${way * 36}px)`, opacity: .3 }, { transform: "none", opacity: 1 }], { duration: 170, easing: "ease-out" }); };
-const TABS = [...document.querySelectorAll("nav button")].map(b => b.dataset.tab);
-swipe($("app"), way => {
-  const t = TABS[TABS.indexOf(S.tab) + way]; if (!t) return;                 // pas de boucle aux extrémités
-  $("toast").hidden = true; S.tab = t; save(); render(true); slide($("app"), way);
-}, ".chips, input, select, textarea");
-/* En tournée : fiche suivante ou précédente, sans rien cocher */
-swipe($("tbody"), way => { if (!R || R.n + way < 0 || R.n + way > R.list.length) return; R.n += way; drawTour(); slide($("tbody"), way); }, ".slides:has(figure + figure)");
-swipe($("view"), way => { if (V && V.l[V.n + way]) { V.n += way; drawView(); slide($("vimg"), way); } }, "button");
-
-/* ---------- Message temporaire ------------------------------------------------------- */
-let timer;
-function toast(msg, action, fn) {
-  const t = $("toast"); (stack.at(-1) || document.body).append(t);          // au-dessus de la fenêtre ouverte, s'il y en a une
-  t.textContent = msg;
-  if (action) { const b = document.createElement("button"); b.textContent = action; b.onclick = () => { t.hidden = true; fn(); }; t.append(b); }
-  t.hidden = false; clearTimeout(timer); timer = setTimeout(() => { t.hidden = true; }, action ? 8000 : 3000);
-}
-
-/* ---------- Barres : cachées en descendant, de retour dès qu'on remonte --------------- */
-let lastY = 0;
-const bars = on => document.body.classList.toggle("bare", !on);
-addEventListener("scroll", () => {
-  const y = Math.max(0, scrollY), end = innerHeight + y >= document.documentElement.scrollHeight - 40;
-  if (y < 60 || end) bars(true); else if (Math.abs(y - lastY) > 8) bars(y < lastY);
-  if (Math.abs(y - lastY) > 8 || y < 60) lastY = y;
-}, { passive: true });
-document.addEventListener("focusin", e => { if (e.target.closest("header,nav")) bars(true); });
-
-/* En plein écran, Android cache l'heure : on la remet dans l'en-tête */
-const full = matchMedia("(display-mode: fullscreen)");
-const clock = () => { document.documentElement.classList.toggle("full", full.matches); $("clock").hidden = !full.matches; $("clock").textContent = new Date().toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }); };
-clock(); setInterval(clock, 15000); full.addEventListener("change", clock);
-
-/* ---------- Installation et partage ----------------------------------------------------- */
-let ask = null;
-addEventListener("beforeinstallprompt", e => { e.preventDefault(); ask = e; $("install").hidden = false; });
-addEventListener("appinstalled", () => { ask = null; $("install").hidden = true; });
-$("install").onclick = async () => { if (ask) { ask.prompt(); await ask.userChoice; ask = null; $("install").hidden = true; } };
-if (full.matches || matchMedia("(display-mode: standalone)").matches || navigator.standalone) $("howto").hidden = true;
-$("share").onclick = async () => {
-  const url = location.origin + location.pathname;
-  try { if (navigator.share) await navigator.share({ title: document.title, url }); else { await navigator.clipboard.writeText(url); $("share").textContent = "Lien copié"; } } catch { /* partage annulé */ }
-};
-
-/* ---------- Réglages : sauvegarde ------------------------------------------------------------------------ */
-$("gear").onclick = () => show($("set"));
-$("exp").onclick = async () => {
-  const txt = JSON.stringify({ khcom: 1, done: Object.keys(S.done), stage: S.stage, order: S.order, days: S.days, hero: S.hero });
-  $("imp").value = txt;
-  try { await navigator.clipboard.writeText(txt); $("exp").textContent = "Copié"; } catch { $("imp").select(); $("exp").textContent = "Copie le texte ci-dessous"; }
-  setTimeout(() => { $("exp").textContent = "Copier ma progression"; }, 2500);
-};
-$("doimp").onclick = () => {
-  try {
-    const o = JSON.parse($("imp").value);
-    if (o.khcom !== 1 || !Array.isArray(o.done)) throw 0;                    // refuse tout autre format
-    load({ stage: o.stage, order: o.order, days: !!o.days, hero: o.hero, done: Object.fromEntries(o.done.map(i => [i, 1])) });
-    save(); render(); hide(); toast("Progression importée.");
-  } catch { $("doimp").textContent = "Texte non reconnu"; setTimeout(() => { $("doimp").textContent = "Importer"; }, 2500); }
-};
-$("rst").onclick = () => { hide(); bulk("Progression effacée.", () => { S = { ...fresh(), order: S.order }; }); };
-
-/* ---------- Hors ligne ----------------------------------------------------------------------------------- */
-if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
-/* Charge chaque capture une par une ; le service worker les garde au passage. Séquentiel pour ménager le site source. */
-$("dl").onclick = async () => {
-  const b = $("dl");
-  if (!navigator.serviceWorker?.controller) { b.textContent = "Recharge la page puis réessaie"; return; }
-  b.disabled = true; navigator.storage?.persist?.();
-  const urls = [...new Set(Object.keys(CAP).map(k => src(k).split("#")[0]))];
-  let ko = 0;
-  for (let n = 0; n < urls.length; n++) {
-    b.textContent = `Téléchargement ${n + 1}/${urls.length}`;
-    const ok = await new Promise(r => { const im = new Image(); im.referrerPolicy = "no-referrer"; im.onload = () => r(true); im.onerror = () => r(false); im.src = urls[n]; });
-    const c = await caches.open(IMGCACHE);
-    if (!ok) { ko++; await c.delete(urls[n]); }                              // ne garde pas une réponse en erreur
-    else if (!await c.match(urls[n])) { try { await c.put(urls[n], await fetch(urls[n], { mode: "no-cors", referrerPolicy: "no-referrer" })); } catch { ko++; } }
-  }
-  b.disabled = false; b.textContent = ko ? `${ko} non gardée(s) : réessaie, hors navigation privée` : "Toutes les captures sont prêtes";
-};
-
-render();
+demarrer();

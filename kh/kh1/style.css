@@ -1,0 +1,28 @@
+/* Kingdom Hearts Final Mix : nuit étoilée et vitrail. Complète commun.css. */
+:root {
+  --noir: #060a17;
+  --bg: #0a0f2c; --card: #151c45; --raise: #212b61; --line: #34407c; --w: #2fc4d2;
+  --eclat: 4px 16px; --lead: #060920;
+  --txt: #eef2fb; --dim: #b0badf; --or: #f2c14e; --ciel: #74c7f5;
+}
+.rose { text-align: center; margin: -4px 0 12px; background:                /* étoiles, jamais derrière un texte */
+  radial-gradient(1.5px 1.5px at 5% 12%, #fff, #0000), radial-gradient(1px 1px at 9% 71%, #cfe0ff, #0000), radial-gradient(1.5px 1.5px at 93% 9%, #ffe9b0, #0000),
+  radial-gradient(1px 1px at 97% 38%, #fff, #0000), radial-gradient(1.5px 1.5px at 91% 78%, #fff, #0000), radial-gradient(1px 1px at 2% 42%, #ffe9b0, #0000); }
+.rose svg { width: min(100%, 330px, 44dvh); display: block; margin: auto; overflow: visible; filter: drop-shadow(0 0 22px color-mix(in srgb, var(--w) 38%, transparent)); }
+.rose p { font-size: 14px; color: var(--dim); margin-top: 4px; }
+.petal { cursor: pointer; outline: none; }
+.petal .shard { fill: #fff; opacity: .1; } .petal .shard.two { fill: #000; opacity: .14; }
+.petal .lead { fill: none; stroke: var(--lead); stroke-width: 2.5; stroke-linejoin: round; }
+.petal circle { fill: #0a0f2cd9; } .petal .sym { fill: none; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.petal:active .pane { filter: brightness(1.5); } .petal:focus-visible .lead { stroke: var(--ciel); }
+.gilt { fill: none; stroke: var(--or); stroke-width: 3; stroke-linejoin: round; pointer-events: none; }
+.hub { fill: var(--bg); stroke: var(--or); stroke-width: 2.5; } .hub.in { stroke-width: 1; stroke-opacity: .5; }
+.rose text { font: 700 24px Titre, Georgia, serif; fill: var(--txt); text-anchor: middle; } .rose text.sub { font: 14px system-ui, Roboto, sans-serif; fill: var(--dim); }
+
+/* Serrure scellée */
+.seal { position: fixed; inset: 0; z-index: 30; pointer-events: none; display: grid; place-content: center; justify-items: center; background: radial-gradient(circle, #0a0f2cf2 30%, #0a0f2c99); animation: veil 2.300s both; }
+.seal svg { width: 210px; } .seal b { font: 700 31px Titre, Georgia, serif; } .seal span { color: var(--or); font-size: 18px; }
+.seal .hole { fill: #fff8e0; filter: drop-shadow(0 0 14px var(--or)); animation: lock 1s cubic-bezier(.2, 1.4, .4, 1) both; transform-origin: center; }
+.seal .rays { fill: var(--or); opacity: .35; transform-origin: center; animation: turn 2.300s ease-out both; }
+@keyframes veil { 0%, 100% { opacity: 0; } 12%, 80% { opacity: 1; } } @keyframes lock { from { transform: scale(.2); } } @keyframes turn { from { transform: scale(.1) rotate(-50deg); } }
+@media (prefers-reduced-motion: reduce) { *, *::before { transition: none !important; } .seal .hole, .seal .rays, .bye .box { animation: none; } }

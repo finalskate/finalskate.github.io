@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <!-- Le zoom au pincement reste autorisé : utile pour lire les captures -->
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <!-- Seules sources externes autorisées : les captures. À compléter si un nouveau guide en utilise d'autres. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' https://www.destinyislands.com https://universalsoluce.com https://www.gamerguides.com; connect-src 'self' https://www.destinyislands.com https://universalsoluce.com https://www.gamerguides.com; style-src 'self' 'unsafe-inline'">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#0e0f24">
+  <title>Guide Kingdom Hearts</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon-192.png">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <link rel="stylesheet" href="commun.css">
+  <script src="jeux.js" defer></script>
+  <script src="demarre.js" defer></script>
+</head>
+<body>
+  <header><div class="head">
+    <span id="world" aria-hidden="true"></span><h1 id="title">Kingdom Hearts</h1>
+    <div class="bar"><i id="fill"></i></div><span id="pct">0 %</span>
+    <span id="clock" hidden></span>
+    <button class="ico" id="eye" aria-label="Afficher les éléments cochés" aria-pressed="false"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="2.8"/><path class="slash" d="M4 20 20 4"/></svg></button>
+    <button class="ico" id="gear" aria-label="Réglages">⚙</button>
+  </div></header>
+
+  <!-- Rempli par le guide ouvert, ou par accueil.js -->
+  <main id="app"></main>
+
+  <nav aria-label="Sections">
+    <button data-tab="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d=""/></svg>Accueil</button>
+    <button data-tab="story"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6c-2-2-5-2.500-9-2v14c4-.500 7 0 9 2 2-2 5-2.5 9-2V4c-4-.500-7 0-9 2zM12 6v14"/></svg>Histoire</button>
+    <button data-tab="find"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10h16v10H4zM4 10c0-8 16-8 16 0M10 10v4h4v-4"/></svg>Trouver</button>
+    <button data-tab="boss"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3l14 14M19 3 5 17M3 15l6 6M21 15l-6 6M4 20l2-2M20 20l-2-2"/></svg>Boss</button>
+    <button data-tab="gear"><svg viewBox="0 0 24 24" aria-hidden="true"><path d=""/></svg>Équiper</button>
+  </nav>
+
+  <dialog id="tour" aria-label="Tournée">
+    <div class="thead"><b id="tname"></b><span id="tnum"></span><button class="ico" data-close aria-label="Fermer la tournée">✕</button></div>
+    <div class="bar"><i id="tfill"></i></div>
+    <div id="tbody"></div>
+    <div class="tfoot"><button class="btn" id="tprev" aria-label="Fiche précédente">‹</button><button class="btn" id="tskip">Passer</button><button class="btn main" id="tdone">Trouvé ✓</button></div>
+  </dialog>
+
+  <dialog id="filters" aria-label="Filtres"><div id="fbody"></div><button class="btn main" data-close>Voir les résultats</button></dialog>
+
+  <dialog id="order" aria-label="Ordre des mondes"><h2>Ordre des mondes</h2><div id="obody"></div><button class="btn" id="oreset">Remettre l'ordre conseillé</button><button class="btn main" data-close>C'est bon</button></dialog>
+
+  <dialog id="view" aria-label="Capture en grand">
+    <img id="vimg" alt="" referrerpolicy="no-referrer">
+    <p class="cap" id="vcap"></p>
+    <p class="cap dim" id="vloc" hidden></p>
+    <div class="ctl"><button class="btn" id="vprev">Précédente</button><button class="btn" id="vnext">Suivante</button><button class="btn main" data-close>Fermer</button></div>
+  </dialog>
+
+  <dialog id="set" aria-label="Réglages">
+    <h2>Réglages</h2>
+    <div id="howto"><h3>Installer en plein écran</h3>
+    <p class="dim">Menu du navigateur, puis « Installer l'application » ou « Ajouter à l'écran d'accueil ». Plus aucune barre : glisse depuis un bord pour les revoir.</p>
+    <button class="btn main" id="install" hidden>Installer maintenant</button></div>
+    <div class="guide"><h3>Autres jeux</h3>
+    <a class="btn" href="./">Voir tous les jeux</a></div>
+    <h3>Partager</h3>
+    <p class="dim">Le lien s'ouvre au début, sans ta progression.</p>
+    <button class="btn" id="share">Envoyer le lien</button>
+    <div class="guide"><h3>Captures hors ligne</h3>
+    <p class="dim">Chaque capture consultée est gardée. Tu peux aussi toutes les télécharger maintenant, de préférence en Wi-Fi.</p>
+    <button class="btn main" id="dl">Télécharger les captures</button></div>
+    <h3>Sauvegarde</h3>
+    <p class="dim" id="sauv">Ta progression reste sur cet appareil. Copie-la pour la reporter ailleurs.</p>
+    <button class="btn" id="exp">Copier ma progression</button>
+    <textarea id="imp" aria-label="Progression à importer" placeholder="Colle ici une progression copiée"></textarea>
+    <button class="btn" id="doimp">Importer</button>
+    <button class="btn red guide" id="rst">Effacer ma progression dans ce jeu</button>
+    <h3>Sources</h3>
+    <p class="dim" id="src"></p>
+    <p class="dim">Guide personnel non officiel ; Kingdom Hearts appartient à Square Enix et Disney.</p>
+    <button class="btn" data-close>Fermer</button>
+  </dialog>
+
+  <div id="toast" role="status" hidden></div>
+</body>
+</html>

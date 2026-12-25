@@ -1,0 +1,68 @@
+/* Re:Chain of Memories : tout se lit comme une carte. Complète commun.css. */
+:root {
+  --noir: #0d0912;
+  --bg: #17111f; --card: #251b31; --raise: #33264a; --line: #4d3d66; --w: #f2a33c;
+  --eclat: 4px 16px; --lead: #0d0912;
+  --txt: #f7f2ea; --dim: #c3b6d4; --or: #f2c14e; --ciel: #74c7f5;
+}
+/* =====================================================================
+   PROPRE À RE:CHAIN OF MEMORIES — tout se lit comme une carte
+   ===================================================================== */
+.hero { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+.hero button { min-height: 46px; border-radius: var(--eclat); border: 1px solid var(--line); background: var(--card); font: 700 18px Titre, Georgia, serif; }
+.hero button[aria-pressed=true] { background: linear-gradient(180deg, #ffdc82, var(--or) 55%, #dfa52f); border-color: #ffe5a3; color: #1a1403; }
+
+/* Carte dessinée : couronne à trois pointes en haut, comme les cartes du jeu. La couleur est aussi écrite à côté. */
+.kc { --k: #8b7fa3; display: inline-grid; place-items: center; min-width: 50px; height: 54px; padding: 13px 9px 3px; background: linear-gradient(180deg, color-mix(in srgb, var(--k) 78%, #fff), var(--k) 45%, color-mix(in srgb, var(--k) 72%, #000)); color: #fff;
+  clip-path: polygon(0 0, 0 0, 16% 20%, 33% 12%, 50% 0, 67% 12%, 84% 20%, 100% 0, 100% 100%, 0 100%); }
+.kc b { font: 700 19px/1 system-ui, Roboto, sans-serif; text-shadow: 0 1px 2px #000a; white-space: nowrap; }
+.cR { --k: #c93b3b; } .cV { --k: #1f8a4c; } .cB { --k: #3267cf; } .cX { --k: #6f6486; } .cG { --k: #a87a14; }
+.kc svg { width: 24px; height: 24px; fill: none; stroke: #fff; stroke-width: 2.2; stroke-linecap: round; }
+.kc.name { height: 44px; min-width: 0; padding: 11px 9px 2px; } .kc.name b { font-size: 15px; }
+.combo, .keys { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 6px; } .combo { margin: 6px 0 2px; }
+.combo i, .keys i { font-style: normal; color: var(--dim); font-weight: 700; }
+.door { flex: 0 0 100%; margin: 0 14px 12px; padding: 10px 12px; width: auto; flex-basis: calc(100% - 28px); background: color-mix(in srgb, var(--w) 12%, var(--bg)); border-left: 3px solid var(--or); border-radius: 0 12px 12px 0; }
+.next .door, .txt .door { margin: 12px 0 0; } .door p { margin-top: 8px; font-size: 16px; line-height: 1.45; } .pos { color: var(--or); }
+
+/* Captures avec légende : on sait toujours quoi regarder */
+.shots { flex: 0 0 100%; display: flex; gap: 10px; overflow-x: auto; margin: 0 0 12px; padding: 0 14px 4px; scrollbar-width: none; scroll-snap-type: x proximity; scroll-padding: 0 14px; }
+.shots::-webkit-scrollbar { display: none; }
+.in .shots, .next .shots, .tip .shots { padding: 0; margin: 12px 0; }
+figure { margin: 0; } .shots figure { flex: 0 0 min(86%, 330px); scroll-snap-align: start; } .shots figure:only-child { flex-basis: min(100%, 420px); }
+.shots .thumb { display: block; width: 100%; height: auto; aspect-ratio: 596 / 337; margin: 0; }
+figcaption { font-size: 15px; line-height: 1.4; color: var(--txt); padding: 7px 2px 0; }
+.slides figure { flex: 0 0 100%; scroll-snap-align: center; } .slides figure:not(:only-child) { flex-basis: 92%; margin-right: 4px; } .slides .slide, .slides .slide:not(:only-child) { flex: none; margin: 0; width: 100%; aspect-ratio: 596 / 337; }
+.slides figcaption { padding: 9px 16px 11px; font-size: 16px; background: var(--card); min-height: 100%; }
+
+.txt .d, .txt .kind { display: block; } .txt .d { margin-top: 8px; } .txt .door { width: 100%; }
+.in .shots, .next .shots, .tip .shots { scroll-padding: 0; }
+.row.step { padding-bottom: 2px; } .row .tick { flex: 1 0 100%; } .inl { margin: -6px 14px 6px; } .d + .d { margin-top: 5px; }
+.d b, .door b { color: var(--txt); display: inline; } .stat1, .note2 { color: var(--or) !important; }
+.how { flex: 0 0 calc(100% - 28px); box-sizing: border-box; margin: 0 14px 12px; padding-left: 20px; } .how li { margin-bottom: 6px; }
+.warn { flex: 0 0 calc(100% - 28px); margin: 0 14px 12px; border: 1px solid #ff9d6b; border-radius: var(--eclat); background: #4a24182e; padding: 10px 12px 0; overflow: hidden; }
+.warn > b { color: #ffb48c; } .warn p { font-size: 15px; } .warn .tick { margin: 8px -12px 0; width: calc(100% + 24px); border-top: 1px solid #ff9d6b66; padding: 11px 12px; }
+.in .warn, .next .warn { margin: 12px 0; } .in .warn .tick { margin: 8px -12px 0; width: calc(100% + 24px); }
+.sub { border-top: 1px solid var(--line); } .sub > summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; align-items: center; min-height: 48px; padding: 0 14px; color: var(--ciel); }
+.sub > summary::-webkit-details-marker { display: none; } .sub[open] { padding-bottom: 2px; } details.card > .list { border-top: 1px solid var(--line); }
+.heart { padding-top: 12px; border-top: 1px solid var(--line); } .sub2 { margin: -6px 0 10px; font-size: 15px; }
+.tip { padding: 14px; } .tip h3 { font: 700 20px Titre, Georgia, serif; } .tip ul { margin: 8px 0 0; padding-left: 20px; } .tip li { margin-bottom: 8px; }
+.btn.wide { width: 100%; margin-bottom: 14px; } .kind { flex-wrap: wrap; }
+.switch { display: flex; gap: 12px; align-items: flex-start; background: var(--card); border: 1px solid var(--line); border-radius: var(--eclat); padding: 13px 14px; margin: 0 0 12px; cursor: pointer; }
+.switch input { width: 26px; height: 26px; flex: none; accent-color: var(--ok); margin: 0; } .switch b, .switch small { display: block; } .switch small { color: var(--dim); font-size: 15px; margin-top: 2px; }
+.ord { display: flex; align-items: center; gap: 10px; border-bottom: 1px solid var(--line); min-height: 52px; } .ord span { width: 92px; flex: none; color: var(--dim); }
+#order { width: min(94vw, 460px); max-height: 88dvh; border-radius: 16px; background: var(--card); padding: 18px; overflow-y: auto; } #order h2 { font: 700 21px Titre, Georgia, serif; margin-bottom: 6px; } #order h3 { margin: 16px 0 2px; font-size: 16px; } #order .btn { width: 100%; margin-top: 12px; }
+
+/* Le Manoir : pierre claire, étages allumés selon la complétion */
+.castle { text-align: center; margin: 0 0 14px; } .castle svg { width: min(100%, 430px); display: block; margin: auto; overflow: visible; filter: drop-shadow(0 0 24px color-mix(in srgb, var(--w) 26%, transparent)); }
+.castle p { font-size: 14px; color: var(--dim); margin-top: 6px; }
+.roof { fill: #2c2140; stroke: #b9a9d6; stroke-width: 1.6; stroke-linejoin: round; } .stone { fill: #21182d; stroke: #6b5a88; stroke-width: 1; } .edge { stroke: #b9a9d6; stroke-width: 2; stroke-linecap: round; opacity: .55; }
+.floor { cursor: pointer; outline: none; } .floor text { font: 600 13.500px system-ui, Roboto, sans-serif; fill: var(--txt); } .floor .num { text-anchor: middle; font: 700 15px Titre, Georgia, serif; fill: var(--or); } .floor .cnt { text-anchor: end; font-weight: 500; font-size: 12.500px; }
+.floor .sym { fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; } .floor.far .lab, .floor.far .cnt { fill: var(--dim); }
+.floor .gilt { fill: none; stroke: var(--or); stroke-width: 2.500; } .floor:focus-visible .stone { stroke: var(--ciel); stroke-width: 3; } .castle .pc { font: 700 17px Titre, Georgia, serif; fill: var(--txt); text-anchor: middle; }
+
+/* Palier terminé : la carte Monde se retourne */
+.seal { position: fixed; inset: 0; z-index: 30; pointer-events: none; display: grid; place-content: center; justify-items: center; gap: 6px; background: radial-gradient(circle, #17111ff2 34%, #17111f99); animation: veil 2.300s both; }
+.flip { width: 130px; height: 186px; display: grid; place-items: center; padding-top: 34px; background: linear-gradient(160deg, color-mix(in srgb, var(--w) 80%, #fff), var(--w) 45%, color-mix(in srgb, var(--w) 50%, #000)); clip-path: polygon(0 0, 16% 16%, 33% 10%, 50% 0, 67% 10%, 84% 16%, 100% 0, 100% 100%, 0 100%); animation: turn 1s cubic-bezier(.2, 1.2, .4, 1) both; }
+.flip svg { width: 78px; fill: none; stroke: #fff; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; } .seal b { font: 700 29px Titre, Georgia, serif; margin-top: 10px; } .seal span { color: var(--or); font-size: 18px; }
+@keyframes veil { 0%, 100% { opacity: 0; } 12%, 80% { opacity: 1; } } @keyframes turn { from { transform: perspective(700px) rotateY(200deg) scale(.5); } }
+@media (prefers-reduced-motion: reduce) { *, *::before { transition: none !important; } .flip, .seal, .bye .box { animation: none; } }

@@ -805,7 +805,7 @@ const LINKS = `s107=b01 s108=b02 s205=b03 s206=b04 s207=b05 s303=b06 s304=b07 s5
  q06>w01 q06>w02 q06>w03 q06>w04 q06>w05 q06>w06 q06>w07`;
 
 /* Ce qu'un élément PROUVE : cocher à gauche coche aussi à droite, jamais l'inverse
-   (décocher « en solo » n'enlève pas la coupe). app.js y ajoute tout seul :
+   (décocher « en solo » n'enlève pas la coupe). jeu.js y ajoute tout seul :
    le butin d'une source (sauf SOFT), et les Trio jaunes, qui supposent la Coupe Hercule. */
 const PROOF = `c1s>c1 c1t>c1 c2s>c2 c2t>c2 c3s>c3 c3t>c3 c5s>c5 c5t>c5 c4>c1 c4>c2 c4>c3 b17>c5 b18>c5
  k16>c1 w05>c1 h78>c1 x05>c1 x06>c1 d94>c1`;
