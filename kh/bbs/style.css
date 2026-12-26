@@ -1,0 +1,37 @@
+/* Birth by Sleep Final Mix : la nuit étoilée et l'Éclaireuse. Complète commun.css. */
+@import "../legendes.css";
+:root {
+  --noir: #070d18;
+  --bg: #0e1828; --card: #17263c; --raise: #21364f; --line: #3a5474; --w: #6fb7ff;
+  --eclat: 4px 16px; --lead: #070d18;
+  --txt: #eff5fc; --dim: #b1c4da; --or: #f3c969; --ciel: #86ccff;
+}
+/* Un héros, une couleur */
+.hero { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+.hero button { min-height: 48px; border-radius: var(--eclat); border: 1px solid var(--line); border-bottom: 3px solid var(--h); background: var(--card); font: 700 18px Titre, Georgia, serif; }
+.hero button[aria-pressed=true] { background: linear-gradient(180deg, color-mix(in srgb, var(--h) 70%, #fff), var(--h)); border-color: var(--h); color: #0b1422; }
+
+/* La route entre les mondes, sous l'Éclaireuse */
+.route { text-align: center; margin: 0 -14px 14px; overflow: hidden; } .route svg { width: min(100%, 420px); display: block; margin: auto; overflow: visible; } .route p { font-size: 14px; color: var(--dim); margin: 6px 14px 0; }
+.chemin { fill: none; stroke: var(--h); stroke-width: 1.8; stroke-dasharray: 2 7; stroke-linecap: round; stroke-linejoin: round; opacity: .8; }
+.petale { fill: var(--card); stroke: var(--line); stroke-width: 1.6; stroke-linejoin: round; } .petale.on { fill: color-mix(in srgb, var(--h) 72%, #0e1828); stroke: color-mix(in srgb, var(--h) 45%, #fff); } .coeur { fill: var(--noir); stroke: #c9d6e6; stroke-width: 2; }
+.astre { cursor: pointer; outline: none; } .astre .fond { fill: var(--bg); stroke: var(--line); stroke-width: 3; } .astre .tour { fill: none; stroke-width: 3.500; stroke-linecap: round; }
+.astre .sym { fill: none; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; } .route text { font: 600 13px system-ui, Roboto, sans-serif; fill: var(--txt); text-anchor: middle; paint-order: stroke; stroke: #0e1828; stroke-width: 5px; stroke-linejoin: round; }
+.route text.pc { font: 700 14px Titre, Georgia, serif; stroke: none; }
+.astre.far .sym, .astre.far .tour { opacity: .45; } .astre.far text { fill: var(--dim); } .astre .gilt { fill: none; stroke: var(--or); stroke-width: 2; } .astre:active .fond { fill: var(--raise); } .astre:focus-visible .fond { stroke: var(--ciel); }
+
+.warn.plain { padding-bottom: 10px; } .row.step > .warn { flex-basis: calc(100% - 28px); margin: 14px 14px 0; } .next .warn { margin: 10px 0; }
+.card > .tipin { border-left: 3px solid var(--or); margin: 0 14px 12px; padding: 0 0 0 10px; }
+.sub .in p + p { margin-top: 10px; } .in1 { display: inline !important; }
+/* Recettes : deux commandes, puis le résultat en dessous */
+.mix { list-style: none; margin: 0; padding: 0 14px; } .mix li { padding: 9px 0; font-size: 16px; } .mix li + li { border-top: 1px solid var(--line); } .mix small { display: block; color: var(--dim); font-size: 14px; }
+.how .link.inl { display: inline-block; width: auto; margin: 0; padding: 0 8px; min-height: 40px; min-width: 32px; font-weight: 700; }
+.zone { display: flex; gap: 12px; padding-top: 12px; } .zone .gl { flex: none; } .diff { margin-top: 10px; } .need .ok { color: var(--ok); }
+
+/* Étape terminée : l'étoile de verre s'allume avec le symbole du monde */
+.seal { position: fixed; inset: 0; z-index: 30; pointer-events: none; display: grid; place-content: center; justify-items: center; gap: 6px; text-align: center; background: radial-gradient(circle, #0e1828f2 34%, #0e182899); animation: veil 2.300s both; }
+.etoile { width: 190px; height: 182px; display: grid; place-items: center; background: linear-gradient(160deg, #fff, var(--w) 45%, color-mix(in srgb, var(--w) 55%, #000)); clip-path: polygon(50% 0, 64% 33%, 100% 38%, 73% 61%, 81% 100%, 50% 80%, 19% 100%, 27% 61%, 0 38%, 36% 33%); animation: allume 1s cubic-bezier(.2, 1.200, .4, 1) both; }
+.etoile svg { width: 62px; fill: none; stroke: #0b1422; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; } .seal b { font: 700 29px Titre, Georgia, serif; margin-top: 10px; } .seal span { color: var(--or); font-size: 18px; }
+@keyframes veil { 0%, 100% { opacity: 0; } 12%, 80% { opacity: 1; } } @keyframes allume { from { transform: rotate(-72deg) scale(.4); } }
+@media (prefers-reduced-motion: reduce) { *, *::before { transition: none !important; } .etoile, .seal, .bye .box { animation: none; } }
+.row > .sub { flex: 0 0 100%; } .row > .sub > summary { padding-left: 14px; }

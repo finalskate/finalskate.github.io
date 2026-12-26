@@ -55,7 +55,7 @@ function parcours(version) {
   const empreinte = s => { let a = 0xdeadbeef, b = 0x41c6ce57; for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); a = Math.imul(a ^ c, 2654435761); b = Math.imul(b ^ c, 1597334677); } return (a >>> 0).toString(16) + (b >>> 0).toString(16); };
   const fin = { future: true, now: false, hide: false };
   const etats = DEFAULTS.hero
-    ? ["sora", "riku"].flatMap(h => [[h + " début", { hero: h }], [h + " fin", { hero: h, ...fin, stage: { sora: LAST.sora + 1, riku: LAST.riku + 1 } }]])
+    ? Object.keys(DEFAULTS.stage).flatMap(h => [[h + " début", { hero: h }], [h + " fin", { hero: h, ...fin, stage: typeof FIN !== "undefined" ? FIN : { sora: LAST.sora + 1, riku: LAST.riku + 1 } }]])
     : [["début", {}], ["fin", { ...fin, stage: STAGES.length - 1 }]];
   /* main rogne ce qui dépasse (overflow-x: clip) : la largeur de la page ne dirait rien, on mesure chaque élément */
   const deborde = (racine, nom) => {
