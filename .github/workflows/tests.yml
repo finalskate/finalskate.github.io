@@ -1,16 +1,19 @@
-# Lance tous les tests à chaque envoi. Windows et Chrome, comme sur l'ordinateur de Brendan :
-# mêmes polices, donc mêmes débordements.
-name: Tests
+# À chaque envoi : tous les tests, puis, sur main seulement, la mise en ligne.
+# Un test raté = rien n'est publié, la version précédente reste en ligne.
+# Pages doit être réglé sur « GitHub Actions » (Settings, Pages, Source).
+name: Tests et publication
 on:
   push:
   pull_request:
   workflow_dispatch:
 permissions:
   contents: read
+# Un envoi plus récent remplace le précédent, sauf sur main : on ne coupe jamais une publication
 concurrency:
   group: tests-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 jobs:
+  # Windows et Chrome, comme sur l'ordinateur de Brendan : mêmes polices, donc mêmes débordements
   tests:
     runs-on: windows-latest
     timeout-minutes: 15
@@ -26,3 +29,24 @@ jobs:
           cache-dependency-path: tests/package-lock.json
       - run: npm ci
       - run: npm test
+  publier:
+    needs: tests
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.mise-en-ligne.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+      # Seulement le site : un nouveau dossier à la racine doit être ajouté ici
+      - run: mkdir _site && cp -r index.html kh kh15 khcom _site/
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: _site
+      - id: mise-en-ligne
+        uses: actions/deploy-pages@v5

@@ -1,7 +1,7 @@
 # Guides Kingdom Hearts
 
 PWA statique sans compilation, dans `kh/`, servie par GitHub Pages depuis `main` : <https://finalskate.github.io/kh>.
-Tout ce qui est poussé sur `main` est en ligne aussitôt. Montrer le résultat avant de commiter.
+Tout ce qui est poussé sur `main` est mis en ligne par `.github/workflows/tests.yml` si tous les tests passent (environ deux minutes) ; sinon, la version précédente reste. Le workflow ne publie que `index.html`, `kh/`, `kh15/` et `khcom/`. Montrer le résultat avant de commiter.
 
 À lire d'abord : `kh/README.md`, puis les en-têtes de `kh/jeux.js`, `kh/moteur.js` et `kh/demarre.js`. `kh/kh2/` est le modèle pour tout nouveau guide.
 
