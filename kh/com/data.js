@@ -687,30 +687,31 @@ const TOURS = [
   ["t-spirale", "Spirale aimantée", "Gravité+Gravité+Attaque", "", "Attire les ennemis et les frappe.", "hist", "ma", 8],
   ["t-gel", "Gel", "Glacier+Glacier+Stop", "", "Gèle autour de toi : les ennemis gelés prennent plus de dégâts.", "hist", "ma", 10]
 ];
-/* Tours qui viennent tout seuls avec une carte : [carte à posséder, nom ×2, nom ×3, carte, effet] */
+/* Tours qui viennent tout seuls avec une carte : [carte à posséder, nom ×2, nom ×3, carte, effet, id définitif (suivi de -2 ou -3)] */
 const DUOS = [
-  ["m-glacier", "Glacier +", "Glacier X", "Glacier", "Glace, de plus en plus forte."], ["m-soin", "Soin +", "Soin X", "Soin", "Gros soin."],
-  ["m-brasier", "Brasier +", "Brasier X", "Brasier", "Feu, de plus en plus fort."], ["m-foudre", "Foudre +", "Foudre X", "Foudre", "Foudre, de plus en plus forte."],
-  ["m-gravite", "Gravité +", "Gravité X", "Gravité", "Retire une grosse part de la vie."], ["m-stop", "Stop +", "Stop X", "Stop", "Fige plus longtemps. Avec Aladdin, idéal pour les points Mog."], ["m-rafale", "Rafale +", "Rafale X", "Rafale", "Repousse et blesse autour de toi."],
-  ["i-simba", "Rugissement Niv.2", "Rugissement Niv.3", "Simba", "Rugissement plus fort."], ["i-genie", "Pitreries Niv.2", "Pitreries Niv.3", "Génie", "Deux ou trois sorts."], ["i-cloud", "Cross-slash", "Omnislash", "Cloud", "Enchaînement d'épée."],
-  ["i-dumbo", "Asperger Niv.2", "Asperger Niv.3", "Dumbo", "Arrose plus longtemps."], ["i-clochette", "Scintillement Niv.2", "Scintillement Niv.3", "Clochette", "Soin plus fort."], ["i-bambi", "Paradis Niv.2", "Paradis Niv.3", "Bambi", "Plus d'orbes de HP."], ["i-mushu", "Air Atomnium Niv.2", "Air Atomnium Niv.3", "Mushu", "Plus de flammes."],
-  ["f-aladdin", "Tempête de sabre Niv.2", "Tempête de sabre Niv.3", "Aladdin", "Beaucoup de points Mog."], ["f-jack", "Surprise ! Niv.2", "Surprise ! Niv.3", "Jack", "Deux ou trois sorts."], ["f-ariel", "Tourbillon Niv.2", "Tourbillon Niv.3", "Ariel", "Plusieurs charges."],
-  ["f-peter", "Dague furieuse Niv.2", "Dague furieuse Niv.3", "Peter Pan", "Rafale de coups et points Mog."], ["f-bete", "Projection vive Niv.2", "Projection vive Niv.3", "La Bête", "Renvoie l'ennemi deux ou trois fois."],
-  ["", "Duo magic Niv.2", "Duo magic Niv.3", "Donald", "Deux sorts, dont des sorts X au niveau 3."], ["", "Dingo-tornade Niv.2", "Dingo-tornade Niv.3", "Dingo", "Tournoie plus longtemps."], ["", "Fouille faste Niv.2", "Fouille faste Niv.3", "Pluto", "Déterre des cartes et des HP."]
+  ["m-glacier", "Glacier +", "Glacier X", "Glacier", "Glace, de plus en plus forte.", "d0"], ["m-soin", "Soin +", "Soin X", "Soin", "Gros soin.", "d1"],
+  ["m-brasier", "Brasier +", "Brasier X", "Brasier", "Feu, de plus en plus fort.", "d2"], ["m-foudre", "Foudre +", "Foudre X", "Foudre", "Foudre, de plus en plus forte.", "d3"],
+  ["m-gravite", "Gravité +", "Gravité X", "Gravité", "Retire une grosse part de la vie.", "d4"], ["m-stop", "Stop +", "Stop X", "Stop", "Fige plus longtemps. Avec Aladdin, idéal pour les points Mog.", "d5"], ["m-rafale", "Rafale +", "Rafale X", "Rafale", "Repousse et blesse autour de toi.", "d6"],
+  ["i-simba", "Rugissement Niv.2", "Rugissement Niv.3", "Simba", "Rugissement plus fort.", "d7"], ["i-genie", "Pitreries Niv.2", "Pitreries Niv.3", "Génie", "Deux ou trois sorts.", "d8"], ["i-cloud", "Cross-slash", "Omnislash", "Cloud", "Enchaînement d'épée.", "d9"],
+  ["i-dumbo", "Asperger Niv.2", "Asperger Niv.3", "Dumbo", "Arrose plus longtemps.", "d10"], ["i-clochette", "Scintillement Niv.2", "Scintillement Niv.3", "Clochette", "Soin plus fort.", "d11"], ["i-bambi", "Paradis Niv.2", "Paradis Niv.3", "Bambi", "Plus d'orbes de HP.", "d12"], ["i-mushu", "Air Atomnium Niv.2", "Air Atomnium Niv.3", "Mushu", "Plus de flammes.", "d13"],
+  ["f-aladdin", "Tempête de sabre Niv.2", "Tempête de sabre Niv.3", "Aladdin", "Beaucoup de points Mog.", "d14"], ["f-jack", "Surprise ! Niv.2", "Surprise ! Niv.3", "Jack", "Deux ou trois sorts.", "d15"], ["f-ariel", "Tourbillon Niv.2", "Tourbillon Niv.3", "Ariel", "Plusieurs charges.", "d16"],
+  ["f-peter", "Dague furieuse Niv.2", "Dague furieuse Niv.3", "Peter Pan", "Rafale de coups et points Mog.", "d17"], ["f-bete", "Projection vive Niv.2", "Projection vive Niv.3", "La Bête", "Renvoie l'ennemi deux ou trois fois.", "d18"],
+  ["", "Duo magic Niv.2", "Duo magic Niv.3", "Donald", "Deux sorts, dont des sorts X au niveau 3.", "d19"], ["", "Dingo-tornade Niv.2", "Dingo-tornade Niv.3", "Dingo", "Tournoie plus longtemps.", "d20"], ["", "Fouille faste Niv.2", "Fouille faste Niv.3", "Pluto", "Déterre des cartes et des HP.", "d21"]
 ];
-const DUOX = [["Dingo-frappe", "Dingo+Attaque", "Une attaque à deux qui projette."], ["Coup de bélier", "Dingo+Donald+Attaque", "Porte Dingo et charge."]];
-/* Tours de Riku : tous acquis après la leçon d'Ansem, au Hall du sous-sol 12 */
+/* [nom, combinaison, effet, id définitif] */
+const DUOX = [["Dingo-frappe", "Dingo+Attaque", "Une attaque à deux qui projette.", "dx0"], ["Coup de bélier", "Dingo+Donald+Attaque", "Porte Dingo et charge.", "dx1"]];
+/* Tours de Riku : tous acquis après la leçon d'Ansem, au Hall du sous-sol 12. [nom, combinaison, condition, effet, id définitif] */
 const RTOURS = [
-  ["Dark Break", "Attaque+Attaque+Attaque", "Total 5 à 15, mode Dark", "Jusqu'à six coups plongeants : appuie sur △ quand « Press! » s'affiche."],
-  ["Dark Brasier X", "Attaque+Attaque+Attaque", "Total 16 à 25, mode Dark", "Une explosion qui suit la cible. Ton Tour de base."],
-  ["Dark Aura", "Attaque+Attaque+Attaque", "Trois 9, mode Dark", "Le plus fort de tous."],
-  ["Miracle MM Niv.2", "Mickey+Mickey", "", "Soigne, étourdit tout le monde et recharge tes cartes."],
-  ["Miracle MM Niv.3", "Mickey+Mickey+Mickey", "", "La même chose, avec un très gros soin."],
-  ["Élan sidéral", "Mickey+Attaque+Attaque", "Mode normal", "Des tirs dos à dos avec Mickey : idéal contre les groupes."],
-  ["Élan inversé", "Mickey+Attaque+Attaque", "Mode Dark", "Le même Tour, plus fort, et il désoriente."],
-  ["Impulsion, Dark Impulsion", "Duel", "Duel de 3 cartes gagné", "Projette puis écrase les ennemis."],
-  ["Maelström, Dark Maelström", "Duel", "Duel de 5 cartes gagné", "Concentre les coups sur un ennemi."],
-  ["Barrage, Dark Barrage", "Duel", "Duel de 7 cartes gagné", "Lance l'Âme-nivore. Très gros dégâts."]
+  ["Dark Break", "Attaque+Attaque+Attaque", "Total 5 à 15, mode Dark", "Jusqu'à six coups plongeants : appuie sur △ quand « Press! » s'affiche.", "rt0"],
+  ["Dark Brasier X", "Attaque+Attaque+Attaque", "Total 16 à 25, mode Dark", "Une explosion qui suit la cible. Ton Tour de base.", "rt1"],
+  ["Dark Aura", "Attaque+Attaque+Attaque", "Trois 9, mode Dark", "Le plus fort de tous.", "rt2"],
+  ["Miracle MM Niv.2", "Mickey+Mickey", "", "Soigne, étourdit tout le monde et recharge tes cartes.", "rt3"],
+  ["Miracle MM Niv.3", "Mickey+Mickey+Mickey", "", "La même chose, avec un très gros soin.", "rt4"],
+  ["Élan sidéral", "Mickey+Attaque+Attaque", "Mode normal", "Des tirs dos à dos avec Mickey : idéal contre les groupes.", "rt5"],
+  ["Élan inversé", "Mickey+Attaque+Attaque", "Mode Dark", "Le même Tour, plus fort, et il désoriente.", "rt6"],
+  ["Impulsion, Dark Impulsion", "Duel", "Duel de 3 cartes gagné", "Projette puis écrase les ennemis.", "rt7"],
+  ["Maelström, Dark Maelström", "Duel", "Duel de 5 cartes gagné", "Concentre les coups sur un ennemi.", "rt8"],
+  ["Barrage, Dark Barrage", "Duel", "Duel de 7 cartes gagné", "Lance l'Âme-nivore. Très gros dégâts.", "rt9"]
 ];
 /* Cartes Malus de Riku : dans le jeu imposé de chaque monde, ou gagnées sur un boss */
 const RMALUS = [

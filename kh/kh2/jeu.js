@@ -28,16 +28,19 @@ FORMES.forEach(([id, n, st, how, , mobn, , xp, lv]) => {
 THINGS.forEach(([id, k, t, w, st, d = "", o = {}]) => FINDS.push({ id, k, t, w, st, d, ...o }));
 FINDS.push({ id: "x-fin", k: "fin", w: "", st: 27, t: "Jeu terminé", d: "" });
 
-/* Étapes de l'histoire : { id, t, d, w, st, b, g, cap, warn } */
+/* Étapes de l'histoire : { id, t, d, w, st, b, g, cap, warn }. L'id vient des options (...o) ;
+   le rang ne sert qu'avec un ancien data.js resté en cache, comme pour l'atelier plus bas. */
 const STEPS = STORY.flatMap((s, st) => s.l.map(([t, d, o], n) => ({ id: `s${st}-${n}`, t, d, ...o, w: stW(st), st })));
 const stepsAt = st => STEPS.filter(s => s.st === st);
 const BOSSES = [...Object.entries(BOSS).map(([k, b]) => ({ id: "b-" + k, ...b, t: b.n })),
   ...REPLIQUES.map(([k, n, u, r, s]) => ({ id: "q-" + k, n: `Réplique de ${n}`, t: `Réplique de ${n}`, w: "ca", st: 28, x: "rep", u: `Jardin de l'Assemblée. ${u}`, r, s: [s], cap: (BOSS[k] || BOSS[k + "2"] || BOSS[k + "1"])?.cap || [] }))];
 const BY_ID = new Map([...FINDS, ...STEPS, ...BOSSES].map(i => [i.id, i]));
 /* Créations de l'atelier : la recette, puis sa version améliorée */
-const CRAFT = SYNTH.flatMap(([, l], a) => l.flatMap((r, b) => [{ id: `y${a}-${b}`, r }, ...(r[3] ? [{ id: `y${a}-${b}s`, r, up: 1 }] : [])]));
+SYNTH.forEach(([, l], a) => l.forEach((r, b) => { r[5] ||= `y${a}-${b}`; }));
+const CRAFT = SYNTH.flatMap(([, l]) => l.flatMap(r => [{ id: r[5], r }, ...(r[3] ? [{ id: r[5] + "s", r, up: 1 }] : [])]));
 const TRO = TROPHIES.map(([id, t, d, tip, auto]) => ({ id, t, d, tip, auto }));
 const BASE = new Set(FINDS.filter(i => i.base).map(i => i.id));
+/* Tous les id cochables, pour les tests */
 const KNOWN = new Set([...BY_ID.keys(), ...CRAFT.map(c => c.id), ...TRO.map(t => t.id)]);
 
 /* ---------- Liens : cocher une étape coche son boss et ce qu'elle donne ------------ */
@@ -55,10 +58,11 @@ function setDone(id, v, seen = new Set()) {
   (LINK[id] || []).forEach(x => setDone(x, v, seen));
   if (v) (IMPLY[id] || []).forEach(x => { if (!done(x)) setDone(x, true, seen); });
 }
-/* Remet un état chargé au format attendu : rien d'inconnu */
+/* Remet un état chargé au format attendu. Un id inconnu est gardé tel quel : si une version fautive
+   en perd un, ses coches reviennent dès qu'elle est corrigée */
 function load(o) {
   S = { ...structuredClone(DEFAULTS), ...o, v: 1, done: {}, stage: STAGES[o.stage] ? o.stage : 0 };
-  Object.keys(o.done || {}).filter(i => KNOWN.has(i)).forEach(i => S.done[i] = 1);
+  Object.keys(o.done || {}).forEach(i => S.done[i] = 1);
 }
 
 /* ---------- Ce qui est accessible, et ce qui manque --------------------------------- */
@@ -244,7 +248,7 @@ function synth(notes) {
     CRAFT.filter(c => !done(c.id)).forEach(({ r, up }) => { r[1].split(", ").forEach(p => { const m = p.match(/^(.+) (\d+)$/); sum[m[1]] = (sum[m[1]] || 0) + Number(m[2]); }); if (up) r[4].split(", ").forEach(p => { const m = p.match(/^(.+) (\d+)$/) || [0, p, 1]; sum[m[1]] = (sum[m[1]] || 0) + Number(m[2]); }); });
     return tabs + `<p class="note">Pour créer une fois chaque objet pas encore coché. Un cristal de fougue par création divise les quantités par deux.</p><div class="card in"><table><tr><th>Ingrédient</th><th>Reste</th></tr>${Object.entries(sum).sort((a, b) => a[0].localeCompare(b[0], "fr")).map(r => `<tr><td>${r[0]}</td><td class="n">${r[1]}</td></tr>`).join("")}</table></div>`;
   }
-  if (S.synthKind === "recipes") return tabs + SYNTH.map(([t, l], a) => `<div class="sec"><h2>${t}</h2></div><div class="card list">${l.map((r, b) => tick(`y${a}-${b}`, r[0], `${r[1]}. Rang ${r[2]}.`) + (r[3] ? tick(`y${a}-${b}s`, r[3], `La même recette, avec ${r[4]} en plus.`) : "")).join("")}</div>`).join("");
+  if (S.synthKind === "recipes") return tabs + SYNTH.map(([t, l]) => `<div class="sec"><h2>${t}</h2></div><div class="card list">${l.map(r => tick(r[5], r[0], `${r[1]}. Rang ${r[2]}.`) + (r[3] ? tick(r[5] + "s", r[3], `La même recette, avec ${r[4]} en plus.`) : "")).join("")}</div>`).join("");
   return tabs + notes(ATELIER);
 }
 

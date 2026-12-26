@@ -28,7 +28,15 @@
    ========================================================================== */
 "use strict";
 const $ = id => document.getElementById(id);
-const save = () => { try { localStorage.setItem(GUIDE.cle, JSON.stringify(S)); } catch { toast("Sauvegarde impossible sur ce navigateur."); } };
+const save = () => { try { localStorage.setItem(GUIDE.cle, JSON.stringify(S)); protege(); } catch { toast("Sauvegarde impossible sur ce navigateur."); } };
+/* Demande au navigateur de ne pas effacer les coches quand la place manque. Il peut refuser
+   sans rien dire : on réessaie donc à chaque ouverture, une seule fois, dès qu'il y a une coche. */
+let demandee = false;
+function protege() {
+  if (demandee || !Object.keys(S.done).length) return;
+  demandee = true;
+  navigator.storage?.persisted?.().then(oui => oui || navigator.storage.persist()).catch(() => {});
+}
 /* Recherche sans accents ni majuscules */
 const norm = s => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/œ/g, "oe").replace(/’/g, "'");
 
@@ -342,6 +350,7 @@ $("dl").onclick = async () => {
 function demarrer() {
   for (const [t, p] of Object.entries(GUIDE.onglets)) document.querySelector(`nav [data-tab=${t}] path`).setAttribute("d", p);
   $("src").innerHTML = GUIDE.sources;
-  const o = lire(GUIDE.cle); if (o) try { load(o); } catch { /* sauvegarde illisible : on repart de zéro */ }
+  /* Sauvegarde illisible : on repart de zéro, mais on la met de côté avant qu'une coche ne l'écrase */
+  const o = lire(GUIDE.cle), brut = JSON.stringify(o); if (o) try { load(o); } catch { ecrire(GUIDE.cle + "-secours", JSON.parse(brut)); }
   render();
 }

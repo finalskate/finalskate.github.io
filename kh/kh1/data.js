@@ -552,36 +552,37 @@ const BOSS = [
 /* ---------------------------------------------------------------------------
    6. SYNTHÈSE — recettes Final Mix (Atelier des Mogs, Ville de Traverse)
    ------------------------------------------------------------------------- */
+/* [nom, ingrédients, id définitif] */
 const SYNTH = [
   { l: "Liste 1", c: "Disponible dès le départ", items: [
-    ["Mégapotion", "Éclat d'audace 1, Éclat de force 1, Bout de mithril 4 (*)"], ["Pavillon", "Éclat hyalin 1, Éclat de vie 1"],
-    ["Bracelet d'énergie", "Éclat d'audace 2, Éclat de vie 1"], ["Chaîne d'argent", "Éclat de force 2, Éclat hyalin 1"],
-    ["Poignet magique", "Éclat ardent 3, Éclat glacial 3, Éclat grondant 3"],
-    ["Anneaux XP", "Gemme colère 1, Gemme force 1, Gemme mithril 1, Cristal serein 1, Matière noire 3"] ]},
+    ["Mégapotion", "Éclat d'audace 1, Éclat de force 1, Bout de mithril 4 (*)", "y00"], ["Pavillon", "Éclat hyalin 1, Éclat de vie 1", "y01"],
+    ["Bracelet d'énergie", "Éclat d'audace 2, Éclat de vie 1", "y02"], ["Chaîne d'argent", "Éclat de force 2, Éclat hyalin 1", "y03"],
+    ["Poignet magique", "Éclat ardent 3, Éclat glacial 3, Éclat grondant 3", "y04"],
+    ["Anneaux XP", "Gemme colère 1, Gemme force 1, Gemme mithril 1, Cristal serein 1, Matière noire 3", "y05"] ]},
   { l: "Liste 2", c: "Après 3 objets différents", items: [
-    ["Mégaéther", "Éclat ardent 1, Éclat glacial 1, Éclat grondant 1, Mithril 2"], ["Anneau d'artisan", "Éclat de vie 3, Éclat glacial 1, Bout de mithril 3"],
-    ["Bracelet d'ange", "Éclat grondant 3, Roc de vie 1"], ["Chaîne d'or", "Éclat ardent 3, Roc d'audace 1"],
-    ["Poignet runique", "Roc ardent 3, Roc glacial 3, Roc grondant 3"],
-    ["Badge Mog", "Gemme feu 1, Gemme glace 1, Gemme foudre 1, Mithril 5, Orichalque 3"] ]},
+    ["Mégaéther", "Éclat ardent 1, Éclat glacial 1, Éclat grondant 1, Mithril 2", "y10"], ["Anneau d'artisan", "Éclat de vie 3, Éclat glacial 1, Bout de mithril 3", "y11"],
+    ["Bracelet d'ange", "Éclat grondant 3, Roc de vie 1", "y12"], ["Chaîne d'or", "Éclat ardent 3, Roc d'audace 1", "y13"],
+    ["Poignet runique", "Roc ardent 3, Roc glacial 3, Roc grondant 3", "y14"],
+    ["Badge Mog", "Gemme feu 1, Gemme glace 1, Gemme foudre 1, Mithril 5, Orichalque 3", "y15"] ]},
   { l: "Liste 3", c: "Après 9 objets différents", items: [
-    ["Bonus PC", "Roc ardent 2, Roc glacial 2, Roc grondant 2, Mithril 4"], ["Bague Ténébra", "Roc hyalin 2, Roc de vie 2"],
-    ["Anneau de maître", "Éclat d'audace 5, Roc d'audace 3, Gemme colère 1"], ["Bracelet de Gaïa", "Éclat hyalin 5, Roc hyalin 3, Gemme foudre 1"],
-    ["Chaîne de platine", "Éclat de force 5, Roc de force 3, Gemme force 1"], ["Mithril", "Bout de mithril 5, Gemme mithril 1, Larme de joie 1"] ]},
+    ["Bonus PC", "Roc ardent 2, Roc glacial 2, Roc grondant 2, Mithril 4", "y20"], ["Bague Ténébra", "Roc hyalin 2, Roc de vie 2", "y21"],
+    ["Anneau de maître", "Éclat d'audace 5, Roc d'audace 3, Gemme colère 1", "y22"], ["Bracelet de Gaïa", "Éclat hyalin 5, Roc hyalin 3, Gemme foudre 1", "y23"],
+    ["Chaîne de platine", "Éclat de force 5, Roc de force 3, Gemme force 1", "y24"], ["Mithril", "Bout de mithril 5, Gemme mithril 1, Larme de joie 1", "y25"] ]},
   { l: "Liste 4", c: "Après 15 objets différents", items: [
-    ["Élixir", "Cristal fougue 1, Cristal pur 1, Cristal vie 2 (*), Orichalque 3"], ["Bonus Défense", "Éclat hyalin 3, Éclat de vie 3, Roc de vie 2, Cristal fougue 1, Orichalque 5"],
-    ["Protège-cœur", "Roc hyalin 3, Cristal hyalin 1, Cristal vie 1"], ["Tristella", "Roc de force 5, Larme de joie 3, Cristal pur 1"],
-    ["Poignet astral", "Éclat ardent 5, Éclat glacial 5, Éclat grondant 5, Larme de joie 1, Matière noire 3"],
-    ["Tiare de cristal", "Cristal hyalin 5, Cristal fougue 1, Cristal pur 1, Gemme feu 3, Gemme glace 3"] ]},
+    ["Élixir", "Cristal fougue 1, Cristal pur 1, Cristal vie 2 (*), Orichalque 3", "y30"], ["Bonus Défense", "Éclat hyalin 3, Éclat de vie 3, Roc de vie 2, Cristal fougue 1, Orichalque 5", "y31"],
+    ["Protège-cœur", "Roc hyalin 3, Cristal hyalin 1, Cristal vie 1", "y32"], ["Tristella", "Roc de force 5, Larme de joie 3, Cristal pur 1", "y33"],
+    ["Poignet astral", "Éclat ardent 5, Éclat glacial 5, Éclat grondant 5, Larme de joie 1, Matière noire 3", "y34"],
+    ["Tiare de cristal", "Cristal hyalin 5, Cristal fougue 1, Cristal pur 1, Gemme feu 3, Gemme glace 3", "y35"] ]},
   { l: "Liste 5", c: "Après 21 objets différents", items: [
-    ["Matière noire", "Éclat hyalin 9, Vent déchaîné 1, Mithril 2"], ["Mégalixir", "Roc hyalin 5, Cristal hyalin 3, Vent déchaîné 2, Matière noire 1"],
-    ["Bonus Attaque", "Éclat d'audace 5, Roc d'audace 3, Éclat de force 5, Roc de force 3, Matière noire 1"],
-    ["Amulette cosmique", "Éclat de vie 5, Roc de vie 3, Cristal vie 1, Gemme mithril 3"],
-    ["Bracelet XP", "Gemme fougue 1, Gemme pure 1, Gemme vent 1, Orichalque 8, Matière noire 3"],
-    ["Ruban", "Roc ardent 5 (*), Roc glacial 5 (*), Roc grondant 5 (*), Vent déchaîné 1, Cristal serein 3"] ]},
+    ["Matière noire", "Éclat hyalin 9, Vent déchaîné 1, Mithril 2", "y40"], ["Mégalixir", "Roc hyalin 5, Cristal hyalin 3, Vent déchaîné 2, Matière noire 1", "y41"],
+    ["Bonus Attaque", "Éclat d'audace 5, Roc d'audace 3, Éclat de force 5, Roc de force 3, Matière noire 1", "y42"],
+    ["Amulette cosmique", "Éclat de vie 5, Roc de vie 3, Cristal vie 1, Gemme mithril 3", "y43"],
+    ["Bracelet XP", "Gemme fougue 1, Gemme pure 1, Gemme vent 1, Orichalque 8, Matière noire 3", "y44"],
+    ["Ruban", "Roc ardent 5 (*), Roc glacial 5 (*), Roc grondant 5 (*), Vent déchaîné 1, Cristal serein 3", "y45"] ]},
   { l: "Liste 6", c: "Après les 30 objets précédents", items: [
-    ["Fantasista (Donald)", "Gemme colère 3, Gemme force 3, Gemme mithril 3, Gemme fougue 5"],
-    ["Sept éléments (Dingo)", "Gemme feu 3, Gemme glace 3, Gemme foudre 3, Gemme pure 5"],
-    ["★ Keyblade ULTIMA", "Roc grondant 5, Larme de joie 5, Cristal serein 3, Gemme vent 3, Matière noire 3"] ]}
+    ["Fantasista (Donald)", "Gemme colère 3, Gemme force 3, Gemme mithril 3, Gemme fougue 5", "y50"],
+    ["Sept éléments (Dingo)", "Gemme feu 3, Gemme glace 3, Gemme foudre 3, Gemme pure 5", "y51"],
+    ["★ Keyblade ULTIMA", "Roc grondant 5, Larme de joie 5, Cristal serein 3, Gemme vent 3, Matière noire 3", "y52"] ]}
 ];
 
 /* Sans-cœur spéciaux : n = nom, g = butin, w = lieu, h = méthode */

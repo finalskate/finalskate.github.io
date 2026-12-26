@@ -31,14 +31,15 @@ MALUSB.forEach(([id, t, pc, e, dur, src, w, d, need]) => {
   const b = BOSS[src]; put({ id, k: "malus", t, w: b ? b.w : w, fl: b?.hall, src: b ? "boss" : src, by: b ? src : "", s: `${e}. ${dur}, ${pc} PC`, d: b ? `Donnée par ${b.n}.` : d, need });
 });
 TOURS.forEach(([id, t, combo, note, e, src, x, fl]) => put({ id, k: "tour", t, combo, note, d: e, src, w: src === "niv" ? "" : x, lvl: src === "niv" ? x : 0, fl }));
-DUOS.forEach(([card, t2, t3, c, e], n) => [t2, t3].forEach((t, i) => put({ id: `d${n}-${i + 2}`, k: "tour", t, combo: Array(i + 2).fill(c).join("+"), d: e, src: "auto", by: card || (c === "Pluto" ? "vt4" : "vt1"), w: "" })));
-DUOX.forEach(([t, combo, e], n) => put({ id: `dx${n}`, k: "tour", t, combo, d: e, src: "auto", by: "vt1", w: "" }));
+/* Tours automatiques : leur id est dans data.js ; le rang ne sert qu'avec un ancien data.js resté en cache */
+DUOS.forEach(([card, t2, t3, c, e, id], n) => [t2, t3].forEach((t, i) => put({ id: `${id || "d" + n}-${i + 2}`, k: "tour", t, combo: Array(i + 2).fill(c).join("+"), d: e, src: "auto", by: card || (c === "Pluto" ? "vt4" : "vt1"), w: "" })));
+DUOX.forEach(([t, combo, e, id], n) => put({ id: id || `dx${n}`, k: "tour", t, combo, d: e, src: "auto", by: "vt1", w: "" }));
 Object.entries(BOSS).forEach(([b, o]) => { if (o.gad && o.h !== "riku") put({ id: `gad-${b}`, k: "gad", t: `Carte Gadget : ${o.n}`, w: o.w, src: "gad", boss: b, d: `${o.gad[0]} ${o.gad[1]}`, cap: o.cap }); });
 MAPS.forEach(([id, t, col, e, d]) => put({ id, k: "lieu", t, col, w: "", src: "lieu", d: [e, d].filter(Boolean).join(" ") }));
 GAMES.forEach(([id, t, need, score, , how, cap]) => put({ id, k: "game", t: `${t} : ${score}`, w: "fr", src: "score", how, cap, d: `Histoire : ${need}.<ps> Trophée : ${score}.</ps>` }));
 KINDS.game = ["Score de mini-jeu", "Scores de mini-jeux"];
 /* Riku */
-RTOURS.forEach(([t, combo, note, e], n) => put({ id: `rt${n}`, h: "riku", k: "tour", t, combo, note, d: e, src: "hist", by: "rh1", w: "" }));
+RTOURS.forEach(([t, combo, note, e, id], n) => put({ id: id || `rt${n}`, h: "riku", k: "tour", t, combo, note, d: e, src: "hist", by: "rh1", w: "" }));
 RMALUS.forEach(([id, t, w, e, boss]) => put({ id, h: "riku", k: "malus", t, w: boss ? BOSS[boss].w : w, fl: boss ? BOSS[boss].hall : 0, by: boss || "", src: boss ? "boss" : "hist", s: e, d: boss ? `Donnée par ${BOSS[boss].n}.` : "Dans le jeu imposé de ce monde." }));
 put({ id: "f-roi", h: "riku", k: "ami", t: "Le Roi Mickey", w: "", src: "hist", d: "Te soigne, recharge tes cartes et étourdit les ennemis." });
 MAPS.filter(m => !["l-extra", "l-blanche", "l-apaisant", "l-protegee", "l-trompeur", "l-mogs"].includes(m[0])).forEach(([id, t, col, e]) => put({ id: "r" + id, h: "riku", k: "lieu", t, col, w: "", src: "lieu", d: id === "l-noire" ? `${e} Pour Riku, seulement à la Forteresse Oubliée.` : e }));
@@ -56,6 +57,7 @@ const floorIt = i => i.fl || (i.w ? floorOf(i.w, i.h) : i.ws ? Math.min(...i.ws.
 const TRO = TROPHIES.map(([id, t, d, tip, auto, miss]) => ({ id, t, d, tip, auto, miss }));
 const FLAGS = ["x-finsora", "x-finriku"];
 const BASE = new Set(FINDS.filter(i => i.base).map(i => i.id));            // cartes de départ : toujours acquises
+/* Tous les id cochables, pour les tests */
 const KNOWN = new Set([...BY_ID.keys(), ...TRO.map(t => t.id), ...FLAGS]);
 const mine = () => FINDS.filter(i => i.h === H());
 
@@ -72,10 +74,12 @@ function setDone(id, v, seen = new Set()) {
   if (v) S.done[id] = 1; else delete S.done[id];
   (LINK[id] || []).forEach(x => setDone(x, v, seen));
 }
-/* Remet un état chargé au format attendu : rien d'inconnu, un ordre des mondes toujours valide */
+/* Remet un état chargé au format attendu, avec un ordre des mondes toujours valide.
+   Un id inconnu est gardé tel quel : si une version fautive
+   en perd un, ses coches reviennent dès qu'elle est corrigée */
 function load(o) {
   const n = { ...fresh(), ...o, v: 1, done: {}, stage: { ...DEFAULTS.stage, ...o.stage }, order: structuredClone(ORDER) };
-  Object.keys(o.done || {}).filter(i => KNOWN.has(i)).forEach(i => n.done[i] = 1);
+  Object.keys(o.done || {}).forEach(i => n.done[i] = 1);
   for (const h of ["sora", "riku"]) {
     const w = o.order?.[h];
     if (w && FREE[h].every(g => g.map(f => w[f]).sort().join() === g.map(f => ORDER[h][f]).sort().join())) FREE[h].flat().forEach(f => n.order[h][f] = w[f]);

@@ -1,7 +1,7 @@
 /* guides.spec.js — tous les guides, à chaque largeur : affichage, coches, sauvegarde, hors ligne. */
 "use strict";
 const { test, expect } = require("@playwright/test");
-const { GUIDES, lireRef, sansReseau, ecoute, ouvre, releveIds, parcours } = require("./outils.js");
+const { GUIDES, lireRef, sansReseau, ecoute, ouvre, idsEnDur, releveIds, parcours } = require("./outils.js");
 const { demarre } = require("./serveur.js");
 const ids = o => Object.keys(o).filter(i => !i.startsWith("étape n° "));
 
@@ -30,6 +30,40 @@ for (const { id, cle } of GUIDES) test.describe(id, () => {
     /* Une sauvegarde complète d'un joueur doit revenir entière */
     const perdus = await page.evaluate(l => { load({ ...structuredClone(DEFAULTS), done: Object.fromEntries(l.map(i => [i, 1])) }); return l.filter(i => !done(i)); }, ids(avant));
     expect(perdus).toEqual([]);
+  });
+
+  test("id écrits en dur dans data.js, sans doublon", () => {
+    const l = idsEnDur(id), vus = new Set();
+    expect(l.filter(([, i]) => typeof i !== "string" || !i).map(x => x[0]), "sans id").toEqual([]);
+    expect(l.filter(([, i]) => vus.has(i) || !vus.add(i)).map(x => x.join(" : ")), "id en double").toEqual([]);
+  });
+
+  test("coche d'un id inconnu : gardée, sans fausser le total", async ({ page, context }) => {
+    await sansReseau(context); await ouvre(page, id);
+    const r = await page.evaluate(() => {
+      const total = () => JSON.stringify(JEU.total()), avant = total();
+      load({ ...structuredClone(DEFAULTS), done: { "id-perdu": 1 } }); save(); render();
+      const garde = !!lire(GUIDE.cle).done["id-perdu"], copie = JEU.exporter();
+      const apres = total(); JEU.effacer(); JEU.importer(copie);
+      return { garde, importe: !!lire(GUIDE.cle).done["id-perdu"], egal: apres === avant };
+    });
+    expect(r).toEqual({ garde: true, importe: true, egal: true });
+  });
+
+  test("sauvegarde illisible : mise de côté", async ({ page, context }) => {
+    await sansReseau(context); await ouvre(page, id);
+    await page.evaluate(c => { load = () => { throw 0; }; localStorage.setItem(c, '{"done":{"x":1}}'); demarrer(); }, cle);
+    expect(await page.evaluate(c => lire(c + "-secours"), cle)).toEqual({ done: { x: 1 } });
+  });
+
+  for (const deja of [false, true]) test(`stockage protégé : ${deja ? "déjà accordé, rien n'est demandé" : "demandé une fois, dès la première coche"}`, async ({ page, context }) => {
+    await sansReseau(context);
+    await page.addInitScript(oui => { window.demandes = 0; Object.defineProperty(navigator, "storage", { value: { persisted: async () => oui, persist: async () => { window.demandes++; return false; } } }); }, deja);
+    await ouvre(page, id);
+    const nav = page.locator("nav [data-tab=story]"); await nav.click();
+    expect(await page.evaluate(() => demandes), "sans coche").toBe(0);
+    await page.evaluate(async l => { for (const i of l) { setDone(i, true); save(); await 0; } await new Promise(ok => setTimeout(ok, 50)); }, Object.keys(lireRef(id).ids).slice(0, 3));
+    expect(await page.evaluate(() => demandes)).toBe(deja ? 0 : 1);
   });
 
   test("sauvegarde : cocher, recharger, copier, effacer, importer", async ({ page, context }) => {

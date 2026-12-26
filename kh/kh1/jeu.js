@@ -5,7 +5,7 @@
    ========================================================================== */
 "use strict";
 /* ---------- Éléments suivis -------------------------------------------------- */
-SYNTH.forEach((l, i) => l.items.forEach((r, j) => r.push(`y${i}${j}`)));   // r = [nom, recette, id]
+SYNTH.forEach((l, i) => l.items.forEach((r, j) => { r[2] ||= `y${i}${j}`; }));   // r = [nom, recette, id] ; le rang ne sert qu'avec un ancien data.js resté en cache
 const signed = n => (n > 0 ? "+" : n < 0 ? "−" : "") + Math.abs(n);
 const BLADES = KEYS.map(k => { const [id, w, by] = KEYX[k[0]]; return { id, w, by, st: k[5], t: k[0], s: `Att. +${k[1]}, MP ${signed(k[2])}, portée ${k[3].toLowerCase()}`, d: KEYHOW[k[0]] || k[4] + ".", base: k[0] === "Chaîne royale" }; });
 const flat = l => l.flatMap(g => g.items.map(i => ({ ...i, w: g.w })));
@@ -32,6 +32,7 @@ const SITE = { game: "quetes-foret-des-reves-bleus", rap: "quetes-rapports-ansem
 const guideOf = i => i.url || (SITE[i.k] ? KHD + SITE[i.k] + ".html" : (STORY.filter(s => s.w.startsWith(i.w)).at(-1) || STORY[1]).url);
 const BASE = new Set(FINDS.filter(i => i.base).map(i => i.id));            // armes de départ : toujours acquises
 const ALL = [...FINDS, ...BOSS, ...STEPS].map(i => i.id).concat(synthIds()).filter(i => !BASE.has(i));
+/* Tous les id cochables, pour les tests */
 const KNOWN = new Set([...ALL, ...TROPHIES.map(t => t.id).filter(Boolean)]);
 
 /* ---------- Liens entre éléments (voir LINKS dans data.js) -------------------- */
@@ -58,10 +59,12 @@ function setDone(id, v, seen = new Set()) {
   (LINK[id] || []).forEach(x => setDone(x, v, seen));
   if (v) (IMPLY[id] || []).forEach(x => { if (!done(x)) setDone(x, true, seen); });
 }
-/* Remet un état chargé au format actuel, quelle que soit la version d'origine */
+/* Remet un état chargé au format actuel, quelle que soit la version d'origine.
+   Un id inconnu est gardé tel quel : si une version fautive
+   en perd un, ses coches reviennent dès qu'elle est corrigée */
 function load(o) {
   if (!o.v) o.stage = (o.stage || 0) + 8;                                 // 1re version : l'étape 0 était Atlantica
-  const list = Object.keys(o.done || {}).filter(i => KNOWN.has(i));
+  const list = Object.keys(o.done || {});
   if (o.jaune) list.push("c3");                                           // ancienne case « J'ai la Trio jaune »
   const old = (o.v || 0) < 4;
   S = { ...DEFAULTS, ...o, v: 7, done: {}, stage: STAGES[o.stage] ? o.stage : 0 };

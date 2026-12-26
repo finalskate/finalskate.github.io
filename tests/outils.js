@@ -24,6 +24,15 @@ async function ouvre(page, id) {
   await page.locator("#app > *").first().waitFor();
 }
 
+/* Les id que data.js doit écrire en dur (jeu.js les calculerait par rang s'ils manquaient) : [où, id] */
+function idsEnDur(id) {
+  const lit = l => vm.runInNewContext(fs.readFileSync(path.join(RACINE, "kh", id, "data.js"), "utf8") + ";" + l);
+  if (id === "kh1") return lit("SYNTH.flatMap(l => l.items.map(r => [r[0], r[2]]))");
+  if (id === "com") return lit("[...DUOS.map(r => [r[1], r[5]]), ...DUOX.map(r => [r[0], r[3]]), ...RTOURS.map(r => [r[0], r[4]])]");
+  if (id === "kh2") return lit("[...STORY.flatMap(s => s.l.map(r => [r[0], r[2]?.id])), ...SYNTH.flatMap(([, l]) => l.map(r => [r[0], r[5]]))]");
+  return [];                                                               // guide plus récent : aucun calcul par rang dans son jeu.js
+}
+
 /* --- Les fonctions ci-dessous s'exécutent DANS la page d'un guide --------------------- */
 
 /* id → titre, pour tout ce qui peut être coché. Un id qui change de titre = un décalage probable. */
@@ -89,4 +98,4 @@ function parcours(version) {
   }
   return { ecrans, defauts: [...defauts] };
 }
-module.exports = { RACINE, GUIDES, fichierRef, lireRef, sansReseau, ecoute, ouvre, releveIds, parcours };
+module.exports = { RACINE, GUIDES, fichierRef, lireRef, sansReseau, ecoute, ouvre, idsEnDur, releveIds, parcours };

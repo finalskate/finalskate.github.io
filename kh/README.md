@@ -23,7 +23,7 @@ Dans chaque dossier de jeu :
 | `style.css` | Couleurs et formes propres au jeu |
 | `icone.png` | Son médaillon |
 
-La progression reste sur chaque téléphone. Les emplacements `kh15-guide-v2` et `khcom-guide-v1` datent des deux applications séparées : ne pas les renommer, sinon les coches sont perdues.
+La progression reste sur chaque téléphone. Elle est rangée sous `kh15-guide-v2` (KH1), `khcom-guide-v1` (Chain of Memories) et `kh2-guide-v1` (KH2) : ne jamais renommer ces emplacements, sinon les coches sont perdues.
 
 Les captures ne sont pas copiées ici : elles s'affichent depuis leurs sites, cités dans les réglages de chaque guide, et sont gardées dans le cache du téléphone. Projet non officiel ; Kingdom Hearts appartient à Square Enix et Disney.
 
