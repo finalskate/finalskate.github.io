@@ -1,0 +1,11 @@
+{
+  "name": "tests-guides-kh",
+  "private": true,
+  "scripts": {
+    "test": "playwright test",
+    "reference": "node reference.js"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1"
+  }
+}
