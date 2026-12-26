@@ -153,11 +153,15 @@ const mobility = () => `<div class="sec"><h2>Ta mobilité</h2></div><p class="di
   <div class="mobs">${[...Object.entries(MOBI).map(([c, [n, f]]) => [n, f, mob(c)]), ["Roulade", "f-sou", done("f-sou7") ? 3 : done("f-sou5") ? 2 : done("f-sou3") ? 1 : 0]]
     .map(([n, f, v]) => `<button class="mobi" data-mobi="${f}" aria-label="${n}, niveau ${v}"><b>${n}</b><span>${[1, 2, 3].map(x => `<i class="${x <= v ? "on" : ""}"></i>`).join("")}</span></button>`).join("")}</div>`;
 
+/* Résumé de Chain of Memories : sur l'accueil pendant le Prologue, et toujours dans Histoire, sous le Prologue */
+const recap = () => `<div class="in">${RECAP.map(p => `<p>${p}</p>`).join("")}</div>`;
+
 /* ---------- Onglets ----------------------------------------------------------------------------- */
 const VIEWS = {
   home() {
     const st = S.stage, l = stepsAt(st), next = l.find(s => !done(s.id)), n = backlog().length, w = stW(st);
     let h = atlas() + `<label class="where"><span>Où en es-tu ?</span><select data-stage>${STAGES.map((s, i) => `<option value="${i}" ${i === st ? "selected" : ""}>${s[1]}</option>`).join("")}</select></label>`;
+    if (!st) h += `<details class="card sub"><summary><span class="g"><b>Pas fini Chain of Memories ?</b><small>Lis son résumé avant de commencer</small></span></summary>${recap()}</details>`;
     h += next ? `<section class="next"><small>${glyph(w)}Prochaine étape, ${stN(st)}</small><h2>${next.t}</h2>${warn(next.warn)}<p>${next.d}</p>${shots(next.cap, next.t)}
         <div class="two"><button class="btn main" data-step="${next.id}">Fait ✓</button>${next.b ? `<button class="btn" data-boss="b-${next.b}">Battre ce boss</button>` : `<button class="btn" data-go="story">Voir tout</button>`}</div></section>`
       : `<section class="next"><small>${glyph(w)}${stN(st)}</small><h2>${st < LAST ? "Cette visite est finie" : "Tout est accompli"}</h2><p>${st < LAST ? "Fais d'abord les détours utiles, ou passe à la suite." : "Il reste la complétion, juste en dessous."}</p>
@@ -196,7 +200,7 @@ const VIEWS = {
       const l = stepsAt(st), page = STAGES[st][2];
       return `<details class="card" id="st-${st}" ${st === S.stage ? "open" : ""}><summary>${glyph(stW(st))}<span class="g"><b>${stN(st)}</b>${LEVELS[st] ? `<small>Ennemis de niveau ${LEVELS[st]}</small>` : ""}</span><small data-count="${st}">${count(l)}/${l.length}</small></summary>
         <p class="in dim">${STORY[st].tip}</p>
-        ${st ? "" : `<details class="sub"><summary>Pas fini Chain of Memories ? Le résumé</summary><div class="in">${RECAP.map(p => `<p>${p}</p>`).join("")}</div></details>`}
+        ${st ? "" : `<details class="sub"><summary>Pas fini Chain of Memories ? Le résumé</summary>${recap()}</details>`}
         <div class="list">${l.map(step).join("")}</div>${page ? `<div class="in">${ext(KHD + "solution-" + page + ".html", "Lire aussi la soluce KHDestiny ↗")}</div>` : ""}</details>`;
     };
     const past = STAGES.map((_, i) => i).filter(i => i < S.stage), next = STAGES.map((_, i) => i).filter(i => i > S.stage);
