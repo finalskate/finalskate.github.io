@@ -220,7 +220,7 @@ const STORY = [
     ["Fouiller la ville, puis aller à la gare", "Le Circuit du tram cache un Bonus PC au bout des toits verts : monte par le passage de gauche. À la gare, tiens bon contre les Simili jusqu'à l'arrivée du Roi. Tu reçois une Bourse, une Boule de cristal et un rapport.", { id: "s1-1", g: ["rap2"], warn: "Ouvre les coffres de la ville et de la gare avant de monter dans le train : tu ne reviendras pas ici avant longtemps." }],
     ["La Tour mystérieuse", "Trois coffres entourent la tour. Bats les Sans-cœur que Pat t'envoie, puis monte étage par étage jusqu'au bureau de Yensid.", { id: "s1-2", cap: ["ombres"] }],
     ["Parler à Yensid, puis aux trois Bonnes Fées", "Ouvre le coffre de la Carte, lis le livre sur le bureau, puis passe dans la pièce voisine. Les fées te donnent ta nouvelle tenue, la fusion Vaillance et la Keyblade Stella.", { id: "s1-3", g: ["k-stella", "f-vai", "p-cr17"] }],
-    ["Prendre le vaisseau gummi", "La couronne posée près de la fenêtre est ta première pièce de puzzle à ramasser. Ressors de la tour pour monter dans le vaisseau.", { id: "s1-4", cap: ["pieces"] }]] },
+    ["Prendre le vaisseau gummi", "Ta première pièce de puzzle t'est donnée automatiquement, dans une scène, après avoir reçu ta nouvelle tenue. Ressors ensuite de la tour pour monter dans le vaisseau.", { id: "s1-4", warn: "Deux autres pièces ne peuvent pas être prises pendant cette première visite : celle du rebord de la fenêtre, chez les fées, et celle qui flotte dehors, devant l'entrée. Laisse-les, tu les prendras bien plus tard.", cap: ["pieces"] }]] },
   { tip: "Le monde de Léon et ses amis. Tu y reviendras cinq fois : c'est le cœur du jeu.", l: [
     ["Descendre en ville", "Prends la pièce de puzzle à gauche de l'arrivée, puis descends au Centre-ville. L'Atelier des Mogs y est déjà ouvert. Avance vers les Faubourgs : Youfie t'aide contre les Simili.", { id: "s2-0" }],
     ["La maison de Merlin", "C'est la porte à gauche dans les Faubourgs. Tu reçois une carte de membre et ta magie Glacier.", { id: "s2-1", g: ["m-gla1"], cap: ["magie"] }],
@@ -475,9 +475,9 @@ cr11|Manoir, hall|Au rez-de-chaussée.||5|26
 cr12|Manoir, salon blanc|Sur la grande table.||6|26
 cr13|Manoir, salle de contrôle|Dans la Cité virtuelle seulement, une fois passé le faisceau.||5|26
 cr14|Manoir, salle de la capsule|Devant la capsule centrale.||5|26
-cr15|La Tour, dehors|En hauteur, devant l'entrée. Saute depuis les escaliers.|S2|6|2
-cr16|La Tour, vestiaire|Sur le rebord de la fenêtre.||6|1
-cr17|La Tour, vestiaire|Donnée par l'histoire.||1|1
+cr15|La Tour, dehors|En hauteur, devant l'entrée. Saute depuis les escaliers.|S2|6|13
+cr16|La Tour, vestiaire|Sur le rebord de la fenêtre. Impossible à prendre pendant la première visite.||6|13
+cr17|La Tour, vestiaire|Donnée automatiquement dans une scène, après la nouvelle tenue.||1|1
 cr18|Tunnel|Au coin nord-ouest, devant la chute d'eau.||6|26
 cr19|Passage souterrain|Sur le muret du sud-ouest. Prends de l'élan en skateboard, ou saute.|S1|6|26
 cr20|Passage souterrain|Sur le rebord du nord-est.||6|26
