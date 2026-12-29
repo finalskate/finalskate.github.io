@@ -7,6 +7,7 @@
    - Gamer Guides (EN)  : captures, boss, silhouettes, entraînements
    - Guide de Thundaka (EN) : les 144 pièces de puzzle et la mobilité qu'elles demandent
    - KHGuides, StrategyWiki, Destiny Islands (EN) : petits boulots, compétences par niveau
+   - KH Wiki, KH Database, Underbuffed (EN) : recoupement des pièces visite par visite, niveaux des compétences
 
    `st` = rang dans STAGES à partir duquel la chose est accessible.
    Mobilité : S Super saut, D Double saut, V Vol plané, P Sprint, suivi du niveau (S2 = Super saut niveau 2).
@@ -246,7 +247,7 @@ const STORY = [
   { tip: "Une courte étape, obligatoire si tu as terminé les Dragons et la Bête.", l: [
     ["Entrer dans le livre de Winnie", "Va chez Merlin et examine le livre. Dans la Forêt des Rêves Bleus, entre dans la maison à gauche : Carte, Pierre de mithril et Bonus PC. Parle à Winnie.", { id: "s5-0", warn: "Mets Soin en raccourci avant tout : tu en auras besoin jusqu'à la fin du jeu." }],
     ["Chasser les voleurs de pages", "Bats les Sans-cœur devant chez Merlin, retourne dans le livre, puis reparle à Merlin. Tu reçois le Pendentif batte, ta première invocation.", { id: "s5-1", g: ["i-chicken"] }]] },
-  { tip: "Aux Enfers, les fusions et les invocations sont coupées jusqu'à la Pierre de l'Olympe.", l: [
+  { tip: "Aux Enfers, les fusions et les invocations sont coupées jusqu'à la Pierre de l'Olympe. Quatre pièces de puzzle, et le défi du Bolet dans l'atrium, sont hors de portée pendant cette visite : laisse-les pour bien plus tard.", l: [
     ["Sauver Mégara et entrer aux Enfers", "Avance dans la Caverne du Trépas en longeant le mur de gauche : une pièce de puzzle flotte là.", { id: "s6-0" }],
     ["Trouver l'antre d'Hadès", "Au croisement, le second chemin donne un Bonus PC. Prends la Carte avant la Vallée des morts. Devant Hadès, ne combats pas : il est invincible.", { id: "s6-1", warn: "Une sphère noire marquée d'un livre apparaît sur ta route. C'est un boss secret très fort : passe à côté pour l'instant." }],
     ["Fuir avec Auron", "Mets Donald dans l'équipe. Trois barrières te bloquent : bats les Sans-cœur pour les briser, sans t'occuper d'Hadès. Sauvegarde avant la dernière salle.", { id: "s6-2" }],
@@ -346,7 +347,7 @@ const STORY = [
     ["La tour et la fuite", "Prends les Pages déchirées et la Carte dans la Salle dévastée. Iago touche un levier : le tapis fonce, bats ce qui te barre la route.", { id: "s21-3", g: ["pg5"] }],
     ["Jafar", "Fais tes achats au marchand, puis avance dans la ruelle. Tu gagnes Brasier X et la Keyblade Lampe magique.", { id: "s21-4", b: "jafar", g: ["m-bra3", "k-lampe"] }]] },
   { tip: "Quelqu'un vole les cadeaux.", l: [
-    ["Mener l'enquête", "Retrouve Jack dans la Forêt, passe chez le Père Noël, puis suis le bruit jusqu'à l'usine. Deux pièces de puzzle sont au Centre de tri.", { id: "s22-0" }],
+    ["Mener l'enquête", "Retrouve Jack dans la Forêt, passe chez le Père Noël, puis suis le bruit jusqu'à l'usine. Deux pièces de puzzle sont au Centre de tri ; l'une des deux demande un skateboard ou Super saut niveau 2.", { id: "s22-0" }],
     ["Attraper Am, Stram et Gram", "Vide leur vie, puis envoie une boîte sur chacun avec △. Prends-les à peu près en même temps : un garnement laissé seul s'échappe.", { id: "s22-1" }],
     ["Les cadeaux volés", "Place de la guillotine, bats les Sans-cœur qui portent un paquet (une bulle l'indique), et récupères-en quatre.", { id: "s22-2" }],
     ["Emballer des cadeaux", "Salle d'emballage : tire les jouets dans les boîtes, les grosses d'abord. △ recharge. Un tir étourdit Am, Stram et Gram.", { id: "s22-3" }],
@@ -486,10 +487,10 @@ fo2|Poterne|Tout en haut du passage qui tourne autour du pilier.||5|14
 fo3|Poterne|Au-dessus de l'entrée des Couloirs.|S2 D1|4|14
 fo4|Fortifications|Dans les escaliers.||3|14
 fo5|Faubourgs|Sur le rebord au-dessus des escaliers, près des Fortifications.||1|2
-fo6|Faubourgs|Au-dessus d'une cheminée, au centre.|D1|6|2
+fo6|Faubourgs|Au-dessus d'une cheminée, au centre. Grimpe sur le mur d'enceinte, suis-le, puis saute vers le toit.|S2|6|2
 fo7|Centre-ville|Au-dessus de la boutique d'objets.|S2|2|2
 fo8|Centre-ville|À gauche en arrivant, sur le toit de l'échoppe.||1|2
-fo9|Couloirs|Dans le couloir de l'ouest. En skateboard, ou en sautant.|D1|6|14
+fo9|Couloirs|Dans le premier couloir à l'ouest, en hauteur. Saute depuis l'escalier.|S2|6|14
 fo10|Usine de Sans-cœur|En entrant dans la salle.||5|24
 fo11|Maison de Merlin|Au-dessus du lit.||1|2
 fo12|Fortifications|Très haut, droit devant en venant des Faubourgs.|D1 V3|6|14
@@ -515,9 +516,9 @@ be8|Passage secret|Au deuxième virage, dans le coin sud.||1|4
 be9|Pont|Au sud du pont.||6|18
 co1|Caverne du Trépas, entrée|Flotte près du mur de gauche.||2|6
 co2|Abîmes infernaux, entrée|Dès que tu entres : saute dans le vide en frappant.||2|6
-co3|Abîmes infernaux, entrée|Sur la corniche du grand pilier central.|S2|5|6
+co3|Abîmes infernaux, entrée|Derrière le grand pilier du fond. L'escalier de gauche du dédale mène à la corniche d'où l'on saute. Selon d'autres guides, Double saut suffit aussi.|S2|5|6
 co4|Salle du sceau|Au sol, dans la salle.||3|6
-co5|Caverne du Trépas, galerie|En hauteur, à l'ouest après l'embranchement. En skateboard, ou en planant.||5|6
+co5|Caverne du Trépas, galerie|En hauteur, à l'ouest après l'embranchement. Saute du point le plus haut et plane jusqu'à elle. [Les guides citent aussi le skateboard, mais aucun ne dit où en trouver un ici. Ne le cherche pas : attends Vol plané.]|V1|5|6
 co6|Abîmes infernaux, dédale|Au-dessus du pilier rocheux du sud-ouest.|S2 D1|5|6
 co7|Abîmes infernaux, dédale|Au-dessus du pilier rocheux du nord-est.|S2 D1|5|6
 co8|Abîmes infernaux, dédale|Dans le passage du sud.||3|6
@@ -528,7 +529,7 @@ ag3|Marché|Dans un stand en haut des escaliers. Détruis-le avec Brasier.||4|10
 ag4|Marché|Au-dessus de la porte du Mur d'enceinte.|S2|6|10
 ag5|Caverne aux Merveilles, entrée|Derrière la Tête de Tigre.||5|10
 ag6|Caverne, salle du trésor|Au coin sud-ouest.||5|10
-ag7|Caverne, salle du trésor|Au-dessus du tas d'or, à droite de l'entrée.|S2|6|10
+ag7|Caverne, salle du trésor|Au-dessus du tas d'or, à droite de l'entrée.|S3|6|10
 ag8|Caverne, Vallée des géants|En bas de la pente. Saute depuis la plate-forme violette.||4|10
 ag9|Caverne, salle de l'épreuve|Au-dessus de la dernière plate-forme. [Reste au centre de la quatrième quand elle disparaît, et tombe dessus. Avec Vol plané niveau 3, on y va depuis le point de sauvegarde.]||5|10
 ag10|Caverne, salle de l'épreuve|Au-dessus de la deuxième plate-forme, pendant la chute.||5|10
@@ -539,7 +540,7 @@ ag14|Ruines ensevelies|Sous la première arche, près de l'entrée.||6|21
 dr1|Campement|À côté du mirador du sud-est. Saute et frappe en l'air.||2|3
 dr2|Campement|Très haut, au nord-ouest. Plane depuis la charpente près de la sortie.|D1 V2|6|3
 dr3|Sentier|Au-dessus du plus haut rocher, au centre.|S2 D1|4|3
-dr4|Village|Sur un toit : saute sur le chariot, à côté du tas de foin.||2|3
+dr4|Village|Sur un toit : saute sur le chariot, à côté du tas de foin. [Prends-la avant d'entrer dans la grotte. Le village brûle juste après, et il faut alors Super saut ou la fusion Vaillance, jusqu'à la fin de la 2e visite.]||2|3
 dr5|Village|Au-dessus du tas de foin, au coin sud-est.||1|3
 dr6|Village|Au-dessus du clocher. [La fusion Vaillance y arrive dès la première visite.]|S2|5|3
 dr7|Ligne de crête|Au nord-est, en hauteur : monte par le petit tourbillon.||1|3
@@ -562,15 +563,15 @@ li7|Terres arides|Au deuxième virage en venant de la Vallée des gnous.||5|12
 li8|Terres arides|Au dernier virage avant la Jungle.||5|12
 li9|Jungle|Près de la sortie vers l'Oasis : saute et frappe en l'air.||5|12
 li10|Oasis|En hauteur, face à la cascade. [La plus difficile du jeu. Active Maître des combos, donné par Roxas à Illusiopolis, saute de la plate-forme la plus haute et enchaîne les coups pour rester en l'air.]||5|27
-at1|Trône de Triton|Derrière le trône, au-dessus des bulles de l'ouest.||4|11
-at2|Trône de Triton|Derrière le trône, au-dessus des bulles de l'est.||4|11
+at1|Trône de Triton|Derrière le trône, au-dessus des bulles de l'ouest.||4|8|h6
+at2|Trône de Triton|Derrière le trône, au-dessus des bulles de l'est.||4|8|h6
 at3|Jardin sous-marin|Derrière la colonne rocheuse de l'est.||3|8
 di1|Colonnades|Très haut, au-dessus de la porte du Jardin. [La fusion Vaillance y arrive dès la première visite.]|S2|5|7
 di2|Jardin|Sur le château végétal, au-dessus de la porte du Hangar.||2|7
 di3|Jardin|Au-dessus du trompettiste de l'est.||2|7
 di4|Jardin|Au coin nord-ouest : saute depuis le trombone.||3|7
 di5|Hangar|En haut d'une arche jaune, près de Tic et Tac. [La fusion Vaillance y arrive dès la première visite.]|S2|3|7
-ri1|Embarcadère|Au-dessus de l'arbre. Prends la rampe en skateboard, ou saute.||3|8
+ri1|Embarcadère|Au-dessus de l'arbre, à l'arrivée. [La fusion Vaillance y arrive aussi, une fois les fusions rétablies.]|S2|3|8
 ri2|Embarcadère|Entre le ponton et la sortie vers la Rive.||4|8
 ri3|Rive|Tout au fond, près de l'écluse.||2|8
 po1|Remparts|Près du canon du nord-est.||2|9
@@ -578,12 +579,12 @@ po2|Port|Très haut, dans le renfoncement de l'est. Grimpe d'abord sur les caiss
 po3|Ville|À l'ouest, près des barils.||3|9
 po4|Ville|En hauteur, au-dessus de la porte de l'est. [La fusion Vaillance y arrive dès la première visite.]|S2|4|9
 po5|Black Pearl|À la poupe, derrière le gouvernail.||5|9
-po6|Black Pearl|Très haut, derrière la grande voile.|S3 D1 V3|5|9
+po6|Black Pearl|Très haut, derrière la grande voile. Saute depuis la rambarde de la poupe, vers le mât central.|D2|5|9
 po7|Black Pearl, cabine|Sur la table.||5|9
 po8|Épaves, cale de l'Intercepteur|Au sol.||6|19
 po9|Île de la Muerta, Poudrière|Derrière un tas de barils : fais-les sauter.||2|9
 po10|Île de la Muerta, Poudrière|Derrière l'autre tas de barils.||3|9
-po11|Épaves, forteresse de débris|Au-dessus de la grosse ancre. Un combo en l'air la fait descendre.|S2|6|19
+po11|Épaves, forteresse de débris|Derrière la grosse ancre : frappe l'ancre pour libérer la pièce.||6|19
 po12|Épaves, forteresse de débris|À l'étage, dans un trou du mur.||5|19
 po13|Épaves, allée de débris|Au centre, sur la plate-forme ronde.||6|19
 ha1|Place de la guillotine|En hauteur, au nord. Une bouche d'égout te projette : frappe en l'air.||3|11
@@ -593,7 +594,7 @@ ha4|Colline de Noël|Derrière l'arbre à la citrouille.||5|11
 ha5|Maison du Père Noël|Sur un meuble, au nord-est.||5|11
 ha6|Maison du Père Noël|Sur un meuble, au sud-est.||4|11
 ha7|Usine, centre de tri|Au-dessus de la sortie vers la maison.||5|22
-ha8|Usine, centre de tri|Sur le mur de briques, près du tapis de l'est.||6|22
+ha8|Usine, centre de tri|Sur le mur de briques, près du tapis de l'est. Saute de table en table depuis le haut des escaliers. [Sans Super saut niveau 2, prends un skateboard et enchaîne les figures depuis le haut de la rampe.]|S2|6|22
 sp1|Canyon|Au-dessus de l'entrée de la cellule. Plane depuis le haut.|V3|6|15
 sp2|Canyon|Sur le rebord du nord, face au téléporteur de la Tour E/S.||5|15
 sp3|Voilier solaire|Sur la plate-forme, devant le panneau.||6|25
@@ -636,7 +637,7 @@ const THINGS = [
   ["k-abime", "key", "Mystérieux abîme", "at", 19, "Donnée à la fin du 4e chant.", { by: "h9", stat: "Force 3, magie 3. Glacier plus fort" }],
   ["k-fatalis", "key", "Fatalis", "co", 27, "Récompense de la Coupe de la Destinée.", { by: "c4", stat: "Force 3, magie 5. Combos sans fin pendant la recharge des MP" }],
   ["k-fenrir", "key", "Fenrir", "fo", 25, "Bats Sephiroth, parle à Cloud sur la place du Jardin Radieux, puis retourne au Précipice des Ténèbres.", { need: ["b-sephiroth"], stat: "Force 7, magie 1. Un coup de moins par combo : les coups de grâce viennent plus vite" }],
-  ["k-ultima", "key", "Ultima", "cr", 26, "À créer à l'atelier. Il faut la Formule ultime, 13 Orichalque + (7 avec un Cristal de fougue) et un Mog bien entraîné. Le détail est dans Équiper, Atelier.", { need: ["r-ulti"], stat: "Force 6, magie 4. Recharge des MP très rapide" }],
+  ["k-ultima", "key", "Ultima", "cr", 26, "À créer à l'atelier. Il faut la Formule ultime, 13 Orichalque + (7 avec un Cristal de fougue) et un Mog bien entraîné. Le détail est dans Équiper, Atelier.", { need: ["r-ulti", "o-sp", "o-cr", "o-il", "o-re", "o-at", "o-co", "o-mog"], stat: "Force 6, magie 4. Recharge des MP très rapide" }],
   ["k-fongus", "key", "Treize fongus", "fo", 28, "Récompense des 13 Bolets.", { by: "n13", stat: "Force 5, magie 7. Aucune expérience gagnée" }],
   /* Magies */
   ["m-bra1", "mag", "Brasier", "fo", 2], ["m-bra2", "mag", "Brasier +", "li", 12], ["m-bra3", "mag", "Brasier X", "ag", 21], ["m-gla1", "mag", "Glacier", "fo", 2], ["m-gla2", "mag", "Glacier +", "fo", 16],
@@ -660,7 +661,7 @@ const THINGS = [
   /* Les sept Orichalque +, pour Ultima */
   ["o-sp", "ori", "Orichalque + : Space Paranoids", "sp", 25], ["o-cr", "ori", "Orichalque + : Terrasse du Couchant", "cr", 26], ["o-il", "ori", "Orichalque + : Précipice du Désespoir", "il", 27],
   ["o-re", "ori", "Orichalque + : Butte aux étoiles", "re", 5, "Récompense du dernier jeu de la Forêt.", { by: "h5" }], ["o-at", "ori", "Orichalque + : Atlantica", "at", 23, "Récompense du 5e chant.", { by: "h10" }],
-  ["o-co", "ori", "Orichalque + : Coupe de la Destinée", "co", 27, "Récompense de la coupe.", { by: "c4" }], ["o-mog", "ori", "Orichalque + : Atelier des Mogs", "fo", 2, "Donné quand tu as apporté 60 sortes d'ingrédients différentes. Vends-en ou garde-en : seule la découverte compte."],
+  ["o-co", "ori", "Orichalque + : Coupe de la Destinée", "co", 27, "Récompense de la coupe.", { by: "c4" }], ["o-mog", "ori", "Orichalque + : Atelier des Mogs", "fo", 2, "Donné quand tu as apporté les 60 sortes d'ingrédients, c'est-à-dire toutes celles du jeu. Dépense-les sans crainte : seule la découverte compte. Quitte l'atelier pour recevoir la récompense."],
   /* Formules */
   ["r-recup", "form", "Formule de récupération", "dr", 3], ["r-soin", "form", "Formule de soin", "be", 4], ["r-elixir", "form", "Formule d'élixir", "di", 7], ["r-comp", "form", "Formule de compétences (Bonus PC)", "fo", 14], ["r-lune", "form", "Formule lunaire", "fo", 16],
   ["r-queen", "form", "Formule souveraine (sceptre Save the Queen)", "dr", 17], ["r-king", "form", "Formule royale (bouclier Save the King)", "po", 19], ["r-ulti", "form", "Formule ultime", "cr", 26],
@@ -673,12 +674,12 @@ const THINGS = [
   ["a-lance", "arme", "Lance de Simili, sceptre", "il", 27, "Laissée parfois par les Chimères."], ["a-simili", "arme", "Bouclier de Simili", "il", 27, "Laissé parfois par les Joueurs."], ["a-aka", "arme", "Recueil akashic, bouclier", "fo", 14, "Laissé parfois par les Bouquinistes. Une version + existe, plus rare."],
   ["a-cepe", "arme", "Cèpe luxueux, sceptre", "", 28, "Le meilleur score chez un Bolet impair. C'est le sceptre le plus fort en magie."], ["a-rare", "arme", "Bolet rare, bouclier", "", 28, "Le meilleur score chez un Bolet pair. Réduit les dégâts de 40 %."],
   /* Coupes du Colisée */
-  ["c1", "cup", "Coupe Peine et Panique", "co", 8, "Niveau 25. Équipe complète, pas de jauge de Flux, coopérations moins chères. Dernier match : Léon et Youfie. Bats Léon d'abord, avec Glacier. Récompense : Ceinturon."],
-  ["c2", "cup", "Coupe Cerbère", "co", 12, "Niveau 30. Sora seul, avec fusions, contre la montre (3 minutes). Passe en Vaillance ou en Sagesse dès le début. Dernier match : Cerbère. Récompense : Dragon volant pour Donald."],
-  ["c3", "cup", "Coupe Titan", "co", 20, "Niveau 40. Sora seul, invocations permises. Un compteur de 500 points baisse à chaque coup reçu. Stitch et le Génie aident beaucoup. Dernier match : Hercule. Récompenses : Bouclier Genji et Anneau d'onyx."],
-  ["c4", "cup", "Coupe de la Destinée", "co", 27, "Niveau 53. Après les trois premières et le premier combat contre Xemnas. Les règles changent à chaque match : Aimant X et Foudre X pour ceux à temps limité. Dernier match : Hadès.", { need: ["c1", "c2", "c3", "b-xemnas1"] }],
-  ["c5", "cup", "Peine et Panique Paradoxe", "co", 27, "Niveau 60. Ennemis bien plus forts, mêmes règles que l'originale.", { need: ["c4"] }], ["c6", "cup", "Cerbère Paradoxe", "co", 27, "Niveau 70. Demande tes fusions au niveau 5. Fusion Suprême et Foudre X.", { need: ["f-vai5", "f-sag5", "f-sou5", "f-mai5"] }],
-  ["c7", "cup", "Titan Paradoxe", "co", 27, "Niveau 80. Demande les invocations au niveau 5. Pare Hercule ou renvoie ses coups avec Miroir.", { need: ["v5"] }], ["c8", "cup", "Hadès Paradoxe", "co", 27, "Niveau 99 conseillé. 50 matchs, fusions et invocations au niveau 7. Équipe Lampe magique et Profusion, garde Stitch pour les MP.", { need: ["c5", "c6", "c7", "v7", "f-vai7", "f-sag7", "f-sou7", "f-mai7", "f-sup7"] }],
+  ["c1", "cup", "Coupe Peine et Panique", "co", 8, "Niveau 25. Équipe complète, pas de jauge de Flux, coopérations moins chères. Dernier match : Léon et Youfie. Bats Léon d'abord, avec Glacier. Objectif du Carnet : 2 000 points. Récompense : Ceinturon.", { need: ["b-patquai"] }],
+  ["c2", "cup", "Coupe Cerbère", "co", 12, "Niveau 30. Sora seul, avec fusions, contre la montre (3 minutes). Passe en Vaillance ou en Sagesse dès le début. Dernier match : Cerbère. Objectif du Carnet : 1 000 points. Récompense : Dragon volant pour Donald.", { need: ["b-poussah", "b-oogie", "b-scar"] }],
+  ["c3", "cup", "Coupe Titan", "co", 20, "Niveau 40. Sora seul, invocations permises. Un compteur de 500 points baisse à chaque coup reçu. Stitch et le Génie aident beaucoup. Dernier match : Hercule. Objectif du Carnet : 5 000 points. Récompenses : Bouclier Genji et Anneau d'onyx.", { need: ["b-hades"] }],
+  ["c4", "cup", "Coupe de la Destinée", "co", 27, "Niveau 53. Après les trois premières et le premier combat contre Xemnas. Les règles changent à chaque match : Aimant X et Foudre X pour ceux à temps limité. Dernier match : Hadès. Objectif du Carnet : 3 000 points.", { need: ["c1", "c2", "c3", "b-xemnas1"] }],
+  ["c5", "cup", "Peine et Panique Paradoxe", "co", 27, "Niveau 60. Ennemis bien plus forts, mêmes règles que l'originale. Objectif du Carnet : 2 500 points.", { need: ["c4"] }], ["c6", "cup", "Cerbère Paradoxe", "co", 27, "Niveau 70. Demande tes fusions au niveau 5. Fusion Suprême et Foudre X. Objectif du Carnet : 1 300 points.", { need: ["f-vai5", "f-sag5", "f-sou5", "f-mai5"] }],
+  ["c7", "cup", "Titan Paradoxe", "co", 27, "Niveau 80. Demande les invocations au niveau 5. Pare Hercule ou renvoie ses coups avec Miroir. Objectif du Carnet : 10 000 points.", { need: ["v5"] }], ["c8", "cup", "Hadès Paradoxe", "co", 27, "Niveau 99 conseillé. 50 matchs, fusions et invocations au niveau 7. Équipe Lampe magique et Profusion, garde Stitch pour les MP. Objectif du Carnet : 15 000 points.", { need: ["c5", "c6", "c7", "v7", "f-vai7", "f-sag7", "f-sou7", "f-mai7", "f-sup7"] }],
   /* Forêt des Rêves Bleus et Atlantica */
   ["h1", "jeu", "Sauvetage aérien : 18 000 points", "re", 5, "Maison de Porcinet. Frappe les obstacles et entre dans les tornades avec △ : les orbes viennent de là. Garde Winnie avec toi, sans lui rien n'est ramassé.", { need: ["#1"] }],
   ["h2", "jeu", "Chasse au miel : 8 000 points", "re", 5, "Maison de Coco Lapin. Évite les obstacles. La taupe au ballon rouge, attrapée avec △, absorbe un choc.", { need: ["#2"] }], ["h3", "jeu", "Saute-ballons : 2 000 points", "re", 5, "Maison de Maman Gourou. Enchaîne les rebonds. Les ballons verts envoient très haut, l'orange rapporte le plus.", { need: ["#3"] }],
@@ -693,7 +694,7 @@ const THINGS = [
   ["j5", "jeu", "Extermination : moins de 10 s", "cr", 13, "Panneau du Circuit du tram. Aimant X, puis Foudre X."], ["j6", "jeu", "Déblayage : moins de 6 coups", "cr", 13, "Panneau du Circuit du tram. Seul le coup de grâce casse la ferraille : active Combo négatif."],
   ["j7", "jeu", "Skate, Rue de la gare : 1 000 points", "cr", 13, "Parle à la femme près de la boutique. Un 360 (✕) sur la rampe rapporte 200 points."], ["j8", "jeu", "Struggle : Hayner, 100 points d'écart", "cr", 13, "Panneau orange de la Place des fêtes. Virevolte suffit. Bats-le dix fois pour ouvrir Setzer."],
   ["j9", "jeu", "Struggle : Setzer, 150 points d'écart", "cr", 13, "Frappe quand il se recoiffe. Bats-le dix fois pour ouvrir Seifer.", { need: ["j8"] }], ["j10", "jeu", "Struggle : Seifer, 200 points d'écart", "cr", 13, "Il pare souvent : passe dans son dos.", { need: ["j9"] }],
-  ["j11", "jeu", "Skate festival : 200 points", "fo", 16, "Parle à Picsou au Centre-ville. Enchaîne les rampes."], ["j12", "jeu", "Entraînement de Phil : 1 000 points", "co", 6, "Portes du Colisée. Lampe magique, Profusion et Attraction. Combo négatif contre les gros pots."],
+  ["j11", "jeu", "Skate festival : 200 points", "fo", 16, "Parle à Picsou au Centre-ville. Enchaîne les rampes."], ["j12", "jeu", "Entraînement de Phil : 1 000 points", "co", 6, "Portes du Colisée, en mode maniaque : 90 secondes. Envoie chaque gros pot dans un groupe de petits. Équipe Lampe magique, Profusion et Attraction. Coupe tes compétences de combo et garde Combo négatif : seul le coup de grâce casse les pots. Le Carnet demande aussi d'essayer une fois chacun des deux modes."],
   ["j13", "jeu", "L'épreuve de la Caverne aux Merveilles", "ag", 10, "Refais l'épreuve : tous les ennemis en 2 minutes."], ["j14", "jeu", "Tapis volant : 65 ennemis", "ag", 21, "Interrupteur de la Salle dévastée. Coupe tes compétences de combo, garde Combo négatif et Finish Plus."],
   ["j15", "jeu", "Skate des sables : 10 cristaux", "ag", 10, "Boutique du marchand. Trente secondes : mémorise leur place."], ["j16", "jeu", "Confection de cadeaux : 150 points", "ha", 22, "Parle au lutin de la salle d'emballage. Vise les grosses boîtes, et étourdis Am, Stram et Gram."],
   ["j17", "jeu", "Skate à l'usine : 1 000 points", "ha", 11, "Parle à Am, sur la Colline de Noël. Glisse sur le bord des tapis.<ps> Aussi l'endroit le plus rapide pour les 5 000 points du trophée.</ps>"], ["j18", "jeu", "Skate contre la montre : 23 cristaux en 40 s", "po", 9, "Parle à Will Turner sur les Remparts. Mémorise le circuit."],
@@ -702,13 +703,31 @@ const THINGS = [
   ["v5", "jeu", "Invocations au niveau 5", "", 15, "89 points d'expérience, un par jauge utilisée. Invoque dès que tu peux, et n'arrête jamais une invocation avant la fin."], ["v7", "jeu", "Invocations au niveau 7", "", 19, "250 points. Stitch, près d'un point de sauvegarde, reste la méthode la plus simple.", { need: ["v5"] }],
   /* Bolets XIII */
   ["n1", "bolet", "Bolet 1 : 70 coups en 30 s", "il", 28, "Tour du Souvenir. Fusion Suprême, et △ pour passer dans son dos."], ["n2", "bolet", "Bolet 2 : 80 sphères renvoyées", "ha", 22, "Place du sapin. Miroir en boucle, avec Stitch pour les MP.", { cap: ["bolet2"] }],
-  ["n3", "bolet", "Bolet 3 : 450 orbes", "be", 18, "Sur le pont. Attraction, Sprint et Vol plané.", { cap: ["bolet3"] }], ["n4", "bolet", "Bolet 4 : 85 touches sans être blessé", "dr", 3, "Portes du palais. Sagesse, en tournant autour d'eux. Trop dur lors de la première visite."],
+  ["n3", "bolet", "Bolet 3 : 450 orbes", "be", 18, "Sur le pont. Attraction, Sprint et Vol plané.", { cap: ["bolet3"] }], ["n4", "bolet", "Bolet 4 : 85 touches sans être blessé", "dr", 3, "Portes du palais. Sagesse, en tournant autour d'eux."],
   ["n5", "bolet", "Bolet 5 : moins de 10 s", "ag", 21, "Salle du trésor. Foudre X en boucle, fusion Suprême."], ["n6", "bolet", "Bolet 6 : tous les Bolets en 45 s", "co", 6, "Atrium des Abîmes. Foudre X et des Éthers.", { cap: ["bolet6"] }], ["n7", "bolet", "Bolet 7 : moins de 10 s", "cr", 27, "Dans le tunnel, après le premier combat contre Xemnas. Sagesse et Glacier X.", { need: ["b-xemnas1"] }],
   ["n8", "bolet", "Bolet 8 : 85 coups sans qu'il touche le sol", "cr", 27, "Devant la Tour mystérieuse. Fatalis et Charge Furie, avec les MP vides.", { need: ["b-xemnas1"] }], ["n9", "bolet", "Bolet 9 : 75 tours", "fo", 16, "Porte du château. Rose de combat, Combo négatif et Charge Furie."], ["n10", "bolet", "Bolet 10 : le bon Bolet en 55 s", "po", 19, "Salle du clair de lune. Suis le vrai des yeux. Fenrir."],
-  ["n11", "bolet", "Bolet 11 : 99 coups en 19 s", "ri", 28, "Sur la Rive. Sagesse et tirs rapides."], ["n12", "bolet", "Bolet 12 : 40 Bolets en 30 s", "cr", 26, "Devant le manoir. Sagesse et Foudre pour ceux que tu ne vois pas."],
+  ["n11", "bolet", "Bolet 11 : 99 coups en 19 s", "ri", 8, "Sur la Rive. Sagesse et tirs rapides."], ["n12", "bolet", "Bolet 12 : 40 Bolets en 30 s", "cr", 13, "Devant le manoir. Sagesse et Foudre pour ceux que tu ne vois pas."],
   ["n13", "bolet", "Bolet 13 : la dernière rencontre", "fo", 28, "Au Grand vallon, une fois les douze autres réussis. Parle-leur avec △. Donne la Keyblade Treize fongus et la Preuve de tranquillité.", { need: ["n1", "n2", "n3", "n4", "n5", "n6", "n7", "n8", "n9", "n10", "n11", "n12"] }]
 ];
 const KINDS = { puz: ["Pièce de puzzle", "Pièces de puzzle"], key: ["Keyblade", "Keyblades"], tres: ["Trésor utile", "Trésors utiles"], ori: ["Orichalque +", "Orichalques +"], page: ["Page déchirée", "Pages déchirées"], cup: ["Coupe", "Coupes"], jeu: ["Mini-jeu", "Mini-jeux"], bolet: ["Bolet XIII", "Bolets XIII"], form: ["Formule", "Formules"], arme: ["Arme d'équipe", "Armes d'équipe"], mag: ["Magie", "Magies"], inv: ["Invocation", "Invocations"], fus: ["Niveau de fusion", "Niveaux de fusion"], rap: ["Rapport", "Rapports"] };
+
+/* ---------- Déjà ouvert, mais trop tôt : id → [étape conseillée, raison] ------------------------------------
+   `st` dit quand on peut Y ALLER ; ceci dit quand on peut RÉUSSIR. Avant cette étape, l'élément n'est ni dans
+   les tournées, ni dans « Faisable maintenant » : il est rangé à part, avec sa raison. */
+const TROP_TOT = {
+  ...Object.fromEntries([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map(n => ["n" + n, [28, "Tu peux tenter le défi dès que tu croises ce Bolet, mais sa limite demande des magies X et des fusions bien montées. Un échec ne coûte rien."]])),
+  ...Object.fromEntries(["p-fo13", "p-fo14", "p-fo15", "p-fo16", "p-fo17", "p-fo18", "p-fo19", "p-fo20", "p-fo21", "p-fo22", "p-fo23", "t-att2", "t-mag2", "a-shaman2"].map(i => [i, [28, "Les ennemis de la Caverne du Souvenir sont bien plus forts que les autres : KHDestiny conseille le niveau 65."]])),
+  j12: [22, "Les guides ne sont pas d'accord : un joueur dit y arriver dès la première visite, un autre qu'il faut attendre très longtemps. Lampe magique s'obtient à la fin d'Agrabah, 2e visite. Profusion arrive au niveau 36 avec le bouclier, 44 avec le sceptre, 73 avec l'épée. Combo négatif arrive au niveau 36 avec le sceptre, 44 avec l'épée, 73 avec le bouclier."],
+  j2: [28, "Combo négatif ou la Keyblade Fenrir aident beaucoup : tu les auras surtout en fin de partie."],
+  j3: [28, "Charge Furie arrive au niveau 49 avec le sceptre, 65 avec l'épée, 85 avec le bouclier. La Keyblade Fatalis la donne aussi."],
+  j4: [28, "Il faut à la fois Sprint, Double saut et Vol plané pour voler de mur en mur."],
+  j5: [28, "La méthode conseillée demande Aimant X et Foudre X, deux magies de fin de partie."],
+  j6: [28, "Combo négatif ou la Keyblade Fenrir aident beaucoup : tu les auras surtout en fin de partie."],
+  j14: [28, "L'un des mini-jeux les plus durs : il y a à peine plus de 65 ennemis sur le parcours. La Keyblade Fenrir est conseillée."],
+  "o-mog": [28, "Quatre sortes ne viennent que des Bolets XIII, et quatre autres que de la Caverne du Souvenir."],
+  c1: [12, "Elle s'ouvre après la Rivière intemporelle, mais le niveau 25 est conseillé."], c2: [16, "Elle s'ouvre après la Terre des Lions, mais le niveau 30 est conseillé."], c3: [21, "Le niveau 40 est conseillé."],
+  c5: [28, "Le niveau 60 est conseillé."], c6: [28, "Le niveau 70 est conseillé."], c7: [28, "Le niveau 80 est conseillé."], c8: [28, "Le niveau 99 est conseillé."]
+};
 
 /* ---------- Pourquoi un détour vaut le coup : id → [poids, raison] ----------------------------------------- */
 const GAIN = {
@@ -751,7 +770,7 @@ const FARM = [
   ["Sérénité (améliore l'objet)", "Centaurus, Chauffard, Gros bandit, Rondouillard", "Jazz pourpre, Dévastator, Carcasse, Roto-tank, Reflet", "Ennemis de la Caverne du Souvenir, Tirette", "Tirette, puzzle Cœur, synthèse"], ["Souvenir", "Crochiroptère, Marteau-piqueur, Mortier (Caverne)", "Viking volant, Piquier, Nécromancien (Caverne)", "Métal turquoise, Archimage, Bolide fou (Caverne)", "Survolté (Caverne)"], ["Tranquillité", "Bolets XIII", "Bolets XIII", "Bolets XIII", "Bolets XIII"]
 ];
 const ATELIER = [["Ultima, pas à pas", ["Prends la Formule ultime au sous-sol du manoir (Cité du Crépuscule, 3e visite).", "Réunis les sept Orichalque + du jeu : ils sont listés dans Trouver, type Orichalque +.", "Ajoute un Cristal de fougue pendant la création : il en faut 7 au lieu de 13. Une partie n'en contient que 7, ce cristal est donc obligatoire.", "Monte le Mog en créant de tout : une fois chaque recette suffit à l'amener au niveau maximal."]],
-  ["Ce qui rapporte vraiment", ["Apporte une nouvelle sorte d'ingrédient dès que possible. À 10, 25, 35 et 45 sortes : Bonus PC. À 30 : Bonus Défense. À 40 : Bonus Attaque. À 50 : Bonus Magie. À 60 : Orichalque +.", "À 5 sortes, la conception libre s'ouvre : tu fabriques des bagues et des armures sans formule."]],
+  ["Ce qui rapporte vraiment", ["Apporte une nouvelle sorte d'ingrédient dès que possible. À 10, 25, 35 et 45 sortes : Bonus PC. À 30 : Bonus Défense. À 40 : Bonus Attaque. À 50 : Bonus Magie. À 55 : Orichalque. À 60, donc avec toutes les sortes du jeu : Orichalque +. Ce dernier palier attend la toute fin de la partie.", "À 5 sortes, la conception libre s'ouvre : tu fabriques des bagues et des armures sans formule."]],
   ["Tirette, l'ami des Orichalques", ["Un message annonce « un drôle de Sans-cœur » : détruis un chariot (Poste de contrôle), une armure (Hall ouest du Château de la Bête), une torche (Caverne du Trépas), un stand (Marché d'Agrabah), ou tourne le manège (Halloween).", "Il reste 40 secondes. Plus tu attends avant d'appuyer sur △, meilleur est l'objet : jusqu'à un Cristal de sérénité, et parfois un Orichalque."]]];
 
 /* ---------- Conseils --------------------------------------------------------------------------------------------- */

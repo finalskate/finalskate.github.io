@@ -19,13 +19,15 @@ const FINDS = [];
 PIECES.trim().split("\n").forEach(l => {
   const [id, zone, text, mob, pz, st, pg] = l.split("|"), m = text.match(/^(.*?)\s*\[(.*)\]$/);
   /* Les pièces de la Caverne du Souvenir sont rangées avec elle, pas avec la ville */
-  FINDS.push({ id: "p-" + id, k: "puz", w: /^fo(1[3-9]|2\d)$/.test(id) ? "ca" : id.slice(0, 2), zone, t: `Puzzle ${PUZZLES[pz - 1][0]} : ${zone}`, d: m ? m[1] : text, tip: m ? m[2] : "", mob, pz: Number(pz), st: Number(st), need: pg ? ["#" + pg.slice(2)] : [] });
+  FINDS.push({ id: "p-" + id, k: "puz", w: /^fo(1[3-9]|2\d)$/.test(id) ? "ca" : id.slice(0, 2), zone, t: `Puzzle ${PUZZLES[pz - 1][0]} : ${zone}`, d: m ? m[1] : text, tip: m ? m[2] : "", mob, pz: Number(pz), st: Number(st), need: pg ? [pg.startsWith("pg") ? "#" + pg.slice(2) : pg] : [] });
 });
 FORMES.forEach(([id, n, st, how, , mobn, , xp, lv]) => {
   FINDS.push({ id, k: "fus", w: "", st, t: `Fusion ${n}`, d: id === "f-sup" ? SUPREME : how });
   [[3, 1], [5, 3], [7, 5]].forEach(([niv, x], i) => FINDS.push({ id: id + niv, k: "fus", w: "", st: Math.max(st, [1, 13, 27][i]), f: id, t: `${n} niveau ${niv} : ${mobn} niveau ${i + 1}`, d: `${lv[x]} points. ${xp}`, need: i ? [id + (niv - 2)] : [id] }));
 });
 THINGS.forEach(([id, k, t, w, st, d = "", o = {}]) => FINDS.push({ id, k, t, w, st, d, ...o }));
+/* tard : [étape conseillée, raison] pour ce qui est déjà ouvert mais trop dur (absent d'un ancien data.js en cache) */
+if (typeof TROP_TOT !== "undefined") FINDS.forEach(i => { i.tard = TROP_TOT[i.id]; });
 FINDS.push({ id: "x-fin", k: "fin", w: "", st: 27, t: "Jeu terminé", d: "" });
 
 /* Étapes de l'histoire : { id, t, d, w, st, b, g, cap, warn }. L'id vient des options (...o) ;
@@ -82,7 +84,9 @@ function lack(i) {
   if (i.pz && i.k !== "puz" && FINDS.some(p => p.k === "puz" && p.pz === i.pz && !done(p.id))) l.push(`toutes les pièces du puzzle ${PUZZLES[i.pz - 1][0]}`);
   return l.length > 4 ? [...l.slice(0, 3), `et ${l.length - 3} autres`] : l;
 }
-const reachable = i => i.st <= S.stage && !lack(i).length;
+/* Étape à partir de laquelle l'élément est vraiment faisable, et non plus seulement ouvert */
+const quand = i => Math.max(i.st, i.tard?.[0] || 0);
+const reachable = i => quand(i) <= S.stage && !lack(i).length;
 /* À chercher soi-même : ni acquis d'office, ni donné par une étape, ni par un autre élément */
 const hunt = i => !i.base && !FROM[i.id] && !i.by && i.k !== "fin";
 const gain = i => !done(i.id) && GAIN[i.id] && reachable(i) ? GAIN[i.id][0] : 0;
@@ -119,11 +123,11 @@ const warn = t => t ? `<div class="warn plain"><b>À savoir avant</b><p>${t}</p>
 /* D'où vient un élément donné par l'histoire ou par un autre */
 const origin = i => FROM[i.id] ? `Donné par l'histoire : ${stN(FROM[i.id].st)}, étape « ${FROM[i.id].t} ».` : i.by && !i.d ? `Obtenu avec : ${nameOf(i.by)}.` : "";
 const kindOf = i => {
-  const l = lack(i), late = i.st > S.stage;
+  const l = lack(i), late = quand(i) > S.stage;
   return `<span class="kind">${KINDS[i.k]?.[0] || ""}${i.w ? " · " + WORLDS[i.w].n : ""}</span>`
-    + (done(i.id) ? "" : late ? `<span class="late">Plus tard : ${stN(i.st)}</span>` : "") + (l.length && !done(i.id) ? `<span class="late">Il te faut : ${l.join(", ")}</span>` : "");
+    + (done(i.id) ? "" : late ? `<span class="late">${i.st > S.stage ? "Plus tard" : "Déjà ouvert, mais trop tôt. Reviens à l'étape"} : ${stN(quand(i))}</span>` : "") + (l.length && !done(i.id) ? `<span class="late">Il te faut : ${l.join(", ")}</span>` : "");
 };
-const body = i => `${i.stat ? `<span class="d stat1">${i.stat}.</span>` : ""}${i.d ? `<span class="d">${i.d}</span>` : ""}${i.tip ? `<span class="d tipin">${i.tip}</span>` : ""}${origin(i) ? `<span class="d">${origin(i)}</span>` : ""}`;
+const body = i => `${i.stat ? `<span class="d stat1">${i.stat}.</span>` : ""}${i.d ? `<span class="d">${i.d}</span>` : ""}${i.tip ? `<span class="d tipin">${i.tip}</span>` : ""}${i.tard && quand(i) > S.stage && !done(i.id) ? `<span class="d tipin">${i.tard[1]}</span>` : ""}${origin(i) ? `<span class="d">${origin(i)}</span>` : ""}`;
 const row = i => `<article class="row"><button class="tick" role="checkbox" aria-checked="${done(i.id)}" data-tick="${i.id}"><span class="box">✓</span><span>${kindOf(i)}<b>${i.t}</b>${body(i)}</span></button>${shots(capOf(i), i.t)}</article>`;
 /* L'avertissement passe avant le texte : il doit être lu avant d'agir */
 const step = s => `<article class="row step">${warn(s.warn)}${tick(s.id, s.t, s.d)}${s.b ? `<button class="link inl" data-boss="b-${s.b}">Voir comment le battre</button>` : ""}${shots(s.cap, s.t)}</article>`;
@@ -217,7 +221,7 @@ const VIEWS = {
 
   boss() {
     const kind = BOSSES.filter(b => S.bossKind === "story" ? !b.x : b.x === S.bossKind), seen = kind.filter(b => S.future || b.st <= S.stage), left = seen.filter(b => !done(b.id)), beat = seen.filter(b => done(b.id));
-    const card = b => `<details class="card" id="card-${b.id}"><summary>${glyph(b.w)}<span class="g"><b>${b.n}</b><small>${b.x === "rep" ? "Niveau 99 conseillé" : stN(b.st)}</small></span></summary><div class="in">${shots(b.cap, b.n)}${b.u ? `<p><b>Y aller :</b> ${b.u}</p>` : ""}<ul>${b.s.map(x => `<li>${x}</li>`).join("")}</ul>
+    const card = b => `<details class="card" id="card-${b.id}"><summary>${glyph(b.w)}<span class="g"><b>${b.n}</b><small>${b.x === "rep" ? "Niveau 99 conseillé" : stN(b.st) + (b.x === "sil" ? ", vers le niveau 50" : "")}</small></span></summary><div class="in">${shots(b.cap, b.n)}${b.u ? `<p><b>Y aller :</b> ${b.u}</p>` : ""}<ul>${b.s.map(x => `<li>${x}</li>`).join("")}</ul>
       ${b.bon ? `<p><b>Sora gagne :</b> ${b.bon}.</p>` : ""}${b.r ? `<p><b>Récompense :</b> ${b.r}.</p>` : ""}${b.mk ? `<p class="dim">Le Roi peut venir t'aider si tu perds.</p>` : ""}</div>${tick(b.id, "Vaincu")}</details>`;
     const intro = { sil: "Cinq membres de l'Organisation, battus au Manoir Oblivion. Très forts lors de ta première visite : reviens vers le niveau 50. Chacun ouvre sa Réplique.", sec: "Les deux plus grands combats du jeu.", rep: "Treize combats au bout de la Caverne du Souvenir. Fusions au niveau 7 conseillées." }[S.bossKind];
     return chips("bossKind", [["story", "Histoire"], ["sil", "Silhouettes"], ["sec", "Secrets"], ["rep", "Répliques"]]) + (intro ? `<p class="note">${intro}</p>` : "") + left.map(card).join("")
@@ -268,12 +272,15 @@ function results(q) {
     return hit.length ? `<p class="dim">${hit.length} résultat${hit.length > 1 ? "s" : ""}</p><div class="card list">${hit.slice(0, 60).map(i => i.z === "find" ? row(i)
       : `<button class="world" ${i.z === "boss" ? `data-boss="${i.id}"` : `data-visit="${i.st}"`}>${glyph(i.w)}<span><small>${i.z === "boss" ? "Boss" : "Histoire"}, ${stN(i.st)}</small><b>${i.t}</b></span><strong>›</strong></button>`).join("")}</div>` : `<p class="note">Rien trouvé. Essaie un mot plus court.</p>`;
   }
-  const l = FINDS.filter(i => !i.base && i.k !== "fin" && (S.kind === "all" ? hunt(i) : i.k === S.kind) && (S.world === "all" || i.w === S.world) && (!S.now || reachable(i)) && (!S.hide || !done(i.id)));
-  if (!l.length) return `<p class="note">Rien à afficher ici.${S.hide || S.now ? " Tout est trouvé, ou se débloque plus tard." : ""}</p>`;
+  const tout = FINDS.filter(i => !i.base && i.k !== "fin" && (S.kind === "all" ? hunt(i) : i.k === S.kind) && (S.world === "all" || i.w === S.world) && (!S.hide || !done(i.id))), l = tout.filter(i => !S.now || reachable(i));
+  /* Ouvert mais trop dur : rangé à part, pour qu'on sache quoi laisser sans le chercher */
+  const tot = S.now ? tout.filter(i => i.st <= S.stage && quand(i) > S.stage && !lack(i).length) : [];
+  const attente = tot.length ? `<details class="fold"><summary>Déjà ouvert, mais trop tôt (${tot.length})</summary><div class="card list">${tot.map(row).join("")}</div></details>` : "";
+  if (!l.length) return `<p class="note">Rien à afficher ici.${S.hide || S.now ? " Tout est trouvé, ou se débloque plus tard." : ""}</p>` + attente;
   const far = S.now && FINDS.filter(i => i.k === "puz" && i.st <= S.stage && !done(i.id) && lack(i).length).length;
   return (far && ["all", "puz"].includes(S.kind) ? `<p class="note dim">${far} pièce${far > 1 ? "s" : ""} de puzzle attend${far > 1 ? "ent" : ""} une meilleure mobilité.</p>` : "")
     + [...ROUTE, ""].map(w => {
-      const g = l.filter(i => i.w === w).sort((a, b) => RANK.indexOf(a.k) - RANK.indexOf(b.k)); return g.length ? `<div class="sec">${glyph(w)}<h2>${w ? WORLDS[w].n : "Partout"}</h2>${w && todo(w).length ? `<button class="btn small" data-tour="${w}">Tournée</button>` : ""}</div><div class="card list">${g.map(row).join("")}</div>` : ""; }).join("");
+      const g = l.filter(i => i.w === w).sort((a, b) => RANK.indexOf(a.k) - RANK.indexOf(b.k)); return g.length ? `<div class="sec">${glyph(w)}<h2>${w ? WORLDS[w].n : "Partout"}</h2>${w && todo(w).length ? `<button class="btn small" data-tour="${w}">Tournée</button>` : ""}</div><div class="card list">${g.map(row).join("")}</div>` : ""; }).join("") + attente;
 }
 
 /* ---------- Réponses au moteur (rôle de chacune : voir moteur.js) ------------------- */
@@ -295,7 +302,7 @@ const JEU = {
   clic(d) {
     if (d.world) {
       if (todo(d.world).length) openTour(d.world);
-      else { const l = FINDS.filter(i => i.w === d.world && hunt(i) && !done(i.id)); toast(!l.length ? `${WORLDS[d.world].n} : tout est pris.` : l.some(i => i.st <= S.stage) ? `${WORLDS[d.world].n} : le reste demande une meilleure mobilité, ou une autre quête.` : `${WORLDS[d.world].n} : plus tard dans l'histoire.`); }
+      else { const l = FINDS.filter(i => i.w === d.world && hunt(i) && !done(i.id)); toast(!l.length ? `${WORLDS[d.world].n} : tout est pris.` : l.some(i => i.st <= S.stage) ? `${WORLDS[d.world].n} : le reste est trop dur pour l'instant, ou demande une meilleure mobilité ou une autre quête.` : `${WORLDS[d.world].n} : plus tard dans l'histoire.`); }
     } else if (d.go) { S.tab = d.go; save(); render(true); }
     else if (d.visit) { S.tab = "story"; save(); render(true); deplie("st-" + d.visit); }
     else if (d.mobi) {
@@ -310,7 +317,7 @@ const JEU = {
     if (t === "find") Object.assign(S, { kind: k, world: "all", now: false }); else S[t === "gear" ? "gearKind" : "bossKind"] = k;
   },
   boss(id) { const b = BY_ID.get(id); S.tab = "boss"; S.bossKind = b.x || "story"; if (b.st > S.stage) S.future = true; },
-  suite() { S.stage++; save(); render(true); const n = FINDS.filter(i => i.st === S.stage && gain(i)).length; if (n) toast(`${n} nouveau${n > 1 ? "x" : ""} détour${n > 1 ? "s" : ""} utile${n > 1 ? "s" : ""}.`); },
+  suite() { S.stage++; save(); render(true); const n = FINDS.filter(i => quand(i) === S.stage && gain(i)).length; if (n) toast(`${n} nouveau${n > 1 ? "x" : ""} détour${n > 1 ? "s" : ""} utile${n > 1 ? "s" : ""}.`); },
   change(el) { if (el.matches("[data-stage]")) { S.stage = Number(el.value); save(); render(); } },
   types: () => [["all", "À chercher"], ...Object.entries(KINDS).map(([k, v]) => [k, v[1]])], mondes: () => ROUTE, nom: w => WORLDS[w].n,
   vues: d => vues(d.view.split(","), d.title), vuesDe: i => vues(capOf(i), i.t),
